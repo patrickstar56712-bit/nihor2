@@ -1,18 +1,38 @@
 /* The Discord bot: answers with Gemini when someone tags it.
    Runs on its own computer (npm start). Settings come from preju.vercel.app/discord every 30 s. */
 import { Client, GatewayIntentBits, Partials } from "discord.js";
-import { GoogleGenAI } from "@google/genai";
-import { Agent, setGlobalDispatcher } from "undici";
+import https from "node:https";
 
 /* Some networks/antivirus break reused TLS connections (ERR_SSL_INVALID_SESSION_ID, ECONNRESET):
-   open a fresh connection for every request, without TLS session reuse, and retry network failures */
-setGlobalDispatcher(new Agent({ pipelining: 0, keepAliveTimeout: 1, keepAliveMaxTimeout: 1, connect: { maxCachedSessions: 0 } }));
-const netErr = e => e?.message === "fetch failed" || /ECONNRESET|ETIMEDOUT|ERR_SSL|EPIPE|UND_ERR/.test(String(e?.cause?.code || e?.code || ""));
+   every request below opens a fresh connection without TLS session reuse, and network failures are tried 3 times */
+const agent = new https.Agent({ keepAlive: false, maxCachedSessions: 0 });
+function request(url, { method = "GET", headers = {}, body } = {}) {
+  return new Promise((ok, fail) => {
+    const req = https.request(url, { method, headers, agent, timeout: 60_000 }, res => {
+      const bufs = [];
+      res.on("data", d => bufs.push(d));
+      res.on("end", () => ok({ status: res.statusCode, buf: Buffer.concat(bufs) }));
+      res.on("error", fail);
+    });
+    req.on("timeout", () => req.destroy(Object.assign(new Error("timeout"), { code: "ETIMEDOUT" })));
+    req.on("error", fail);
+    if (body) req.write(body);
+    req.end();
+  });
+}
+const netErr = e => /ECONNRESET|ETIMEDOUT|ERR_SSL|EPIPE|ECONNREFUSED|EAI_AGAIN|socket hang up/.test(String(e?.code || "") + " " + String(e?.message || ""));
 async function retry(fn, n = 3) {
   for (let i = 1; ; i++) {
     try { return await fn(); }
     catch (e) { if (i >= n || !netErr(e)) throw e; await new Promise(r => setTimeout(r, 700 * i)); }
   }
+}
+async function gemini(model, body) {
+  const r = await retry(() => request(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+    { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY }, body: JSON.stringify(body) }));
+  const d = JSON.parse(r.buf.toString("utf8") || "{}");
+  if (r.status !== 200) throw new Error("Gemini " + r.status + ": " + (d.error?.message || "error"));
+  return (d.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
 }
 
 const { DISCORD_TOKEN, GEMINI_API_KEY, BOT_KEY, SITE = "https://preju.vercel.app" } = process.env;
@@ -23,15 +43,18 @@ Answer in the language the user writes in. Be short and casual unless asked for 
 You see the recent chat and, if the user replied to a message, that message too: use them to understand what they mean.
 Never ping @everyone or @here.`;
 
-const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 const bot = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
   partials: [Partials.Channel]
 });
 let cfg = { enabled: true, model: "gemini-2.5-flash", prompt: "", history: 15, search: true, channels: "", cooldown: 5 };
 
-const api = (path, init = {}) => fetch(SITE + "/api/discord?bot=1" + path, { ...init, headers: { "x-bot-key": BOT_KEY, "Content-Type": "application/json" } })
-  .then(async r => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status); return r.json(); });
+const api = async (path, init = {}) => {
+  const r = await retry(() => request(SITE + "/api/discord?bot=1" + path, { ...init, headers: { "x-bot-key": BOT_KEY, "Content-Type": "application/json" } }));
+  const d = JSON.parse(r.buf.toString("utf8") || "{}");
+  if (r.status !== 200) throw new Error(d.error || "Site " + r.status);
+  return d;
+};
 
 async function sync() {
   try {
@@ -60,7 +83,7 @@ async function images(m) {
   const out = [];
   for (const a of m.attachments.values()) {
     if (!a.contentType?.startsWith("image/") || a.size > 8e6 || out.length >= 4) continue;
-    const buf = Buffer.from(await (await fetch(a.url)).arrayBuffer());
+    const { buf } = await retry(() => request(a.url));
     out.push({ inlineData: { mimeType: a.contentType.split(";")[0], data: buf.toString("base64") } });
   }
   return out;
@@ -89,12 +112,11 @@ bot.on("messageCreate", async m => {
     ].filter(Boolean).join("\n\n");
     const parts = [{ text }, ...(ref ? await images(ref) : []), ...await images(m)];
 
-    const r = await retry(() => ai.models.generateContent({
-      model: cfg.model,
+    const answer = (await gemini(cfg.model, {
       contents: [{ role: "user", parts }],
-      config: { systemInstruction: cfg.prompt || DEFAULT_PROMPT, ...(cfg.search ? { tools: [{ googleSearch: {} }] } : {}) }
-    }));
-    const answer = (r.text || "").trim() || "🤔";
+      systemInstruction: { parts: [{ text: cfg.prompt || DEFAULT_PROMPT }] },
+      ...(cfg.search ? { tools: [{ google_search: {} }] } : {})
+    })).trim() || "🤔";
 
     const chunks = answer.match(/[\s\S]{1,1990}/g);
     await m.reply({ content: chunks[0], allowedMentions: { parse: [], repliedUser: true } });
@@ -103,7 +125,7 @@ bot.on("messageCreate", async m => {
     api("", { method: "POST", body: JSON.stringify({ log: { user: m.author.username, channel: m.channel.name, q: question, a: answer } }) }).catch(() => {});
   } catch (e) {
     report(`answer in #${m.channel.name} (${m.guild.name})`, e);
-    m.reply({ content: "Something went wrong: " + (String(e.message) + (e.cause ? " (" + (e.cause.code || e.cause.message) + ")" : "")).slice(0, 300), allowedMentions: { parse: [] } }).catch(() => {});
+    m.reply({ content: "Something went wrong: " + (String(e.message) + (e.code ? " (" + e.code + ")" : e.cause ? " (" + (e.cause.code || e.cause.message) + ")" : "")).slice(0, 300), allowedMentions: { parse: [] } }).catch(() => {});
   }
 });
 
