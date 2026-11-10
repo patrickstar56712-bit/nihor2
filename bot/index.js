@@ -5,7 +5,8 @@ import https from "node:https";
 
 /* Some networks/antivirus break reused TLS connections (ERR_SSL_INVALID_SESSION_ID, ECONNRESET):
    every request below opens a fresh connection without TLS session reuse, and network failures are tried 3 times */
-const agent = new https.Agent({ keepAlive: false, maxCachedSessions: 0 });
+/* TLS 1.2: the middlebox on this network breaks the TLS 1.3 handshake ("invalid session id" in server_hello) */
+const agent = new https.Agent({ keepAlive: false, maxCachedSessions: 0, maxVersion: "TLSv1.2" });
 function request(url, { method = "GET", headers = {}, body } = {}) {
   return new Promise((ok, fail) => {
     const req = https.request(url, { method, headers, agent, timeout: 60_000 }, res => {
@@ -20,7 +21,7 @@ function request(url, { method = "GET", headers = {}, body } = {}) {
     req.end();
   });
 }
-const netErr = e => /ECONNRESET|ETIMEDOUT|ERR_SSL|EPIPE|ECONNREFUSED|EAI_AGAIN|socket hang up/.test(String(e?.code || "") + " " + String(e?.message || ""));
+const netErr = e => /ECONNRESET|ETIMEDOUT|ERR_SSL|EPROTO|EPIPE|ECONNREFUSED|EAI_AGAIN|socket hang up/.test(String(e?.code || "") + " " + String(e?.message || ""));
 async function retry(fn, n = 3) {
   for (let i = 1; ; i++) {
     try { return await fn(); }
