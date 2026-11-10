@@ -32,7 +32,7 @@ async function sync() {
 /* errors also go to the panel's Errors list */
 function report(where, e) {
   console.error(where, e);
-  api("", { method: "POST", body: JSON.stringify({ error: { where, msg: String(e?.stack || e?.message || e) } }) }).catch(() => {});
+  api("", { method: "POST", body: JSON.stringify({ error: { where, msg: String(e?.stack || e?.message || e) + (e?.cause ? "\nCause: " + (e.cause.stack || e.cause) : "") } }) }).catch(() => {});
 }
 process.on("unhandledRejection", e => report("unhandledRejection", e));
 process.on("uncaughtException", e => report("uncaughtException", e));
@@ -91,7 +91,7 @@ bot.on("messageCreate", async m => {
     api("", { method: "POST", body: JSON.stringify({ log: { user: m.author.username, channel: m.channel.name, q: question, a: answer } }) }).catch(() => {});
   } catch (e) {
     report(`answer in #${m.channel.name} (${m.guild.name})`, e);
-    m.reply({ content: "Something went wrong: " + String(e.message).slice(0, 300), allowedMentions: { parse: [] } }).catch(() => {});
+    m.reply({ content: "Something went wrong: " + (String(e.message) + (e.cause ? " (" + (e.cause.code || e.cause.message) + ")" : "")).slice(0, 300), allowedMentions: { parse: [] } }).catch(() => {});
   }
 });
 
