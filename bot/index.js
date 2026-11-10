@@ -2,6 +2,18 @@
    Runs on its own computer (npm start). Settings come from preju.vercel.app/discord every 30 s. */
 import { Client, GatewayIntentBits, Partials } from "discord.js";
 import { GoogleGenAI } from "@google/genai";
+import { Agent, setGlobalDispatcher } from "undici";
+
+/* Some networks/antivirus break reused TLS connections (ERR_SSL_INVALID_SESSION_ID, ECONNRESET):
+   open a fresh connection for every request, without TLS session reuse, and retry network failures */
+setGlobalDispatcher(new Agent({ pipelining: 0, keepAliveTimeout: 1, keepAliveMaxTimeout: 1, connect: { maxCachedSessions: 0 } }));
+const netErr = e => e?.message === "fetch failed" || /ECONNRESET|ETIMEDOUT|ERR_SSL|EPIPE|UND_ERR/.test(String(e?.cause?.code || e?.code || ""));
+async function retry(fn, n = 3) {
+  for (let i = 1; ; i++) {
+    try { return await fn(); }
+    catch (e) { if (i >= n || !netErr(e)) throw e; await new Promise(r => setTimeout(r, 700 * i)); }
+  }
+}
 
 const { DISCORD_TOKEN, GEMINI_API_KEY, BOT_KEY, SITE = "https://preju.vercel.app" } = process.env;
 for (const [k, v] of Object.entries({ DISCORD_TOKEN, GEMINI_API_KEY, BOT_KEY })) if (!v) { console.error(`Missing in .env: ${k}`); process.exit(1); }
@@ -77,11 +89,11 @@ bot.on("messageCreate", async m => {
     ].filter(Boolean).join("\n\n");
     const parts = [{ text }, ...(ref ? await images(ref) : []), ...await images(m)];
 
-    const r = await ai.models.generateContent({
+    const r = await retry(() => ai.models.generateContent({
       model: cfg.model,
       contents: [{ role: "user", parts }],
       config: { systemInstruction: cfg.prompt || DEFAULT_PROMPT, ...(cfg.search ? { tools: [{ googleSearch: {} }] } : {}) }
-    });
+    }));
     const answer = (r.text || "").trim() || "🤔";
 
     const chunks = answer.match(/[\s\S]{1,1990}/g);
