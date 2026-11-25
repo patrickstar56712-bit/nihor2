@@ -34,8 +34,8 @@ async function parseMatch(body, allowedInactive = new Set()) {
 async function findMatch(id) {
   const db = getDb()
   const [match, players] = await db.batch([
-    { sql: 'SELECT id, screenshot_url FROM matches WHERE id = ?', args: [id] },
-    { sql: 'SELECT player_id FROM match_players WHERE match_id = ?', args: [id] },
+    { sql: 'SELECT id, screenshot_url FROM aram_matches WHERE id = ?', args: [id] },
+    { sql: 'SELECT player_id FROM aram_match_players WHERE match_id = ?', args: [id] },
   ], 'read')
   if (!match.rows[0]) throw new HttpError(404, 'Maç bulunamadı.')
   return { ...match.rows[0], playerIds: new Set(players.rows.map((row) => row.player_id)) }
@@ -45,27 +45,27 @@ async function findMatch(id) {
 // (biri başarısız olursa hiçbiri kaydedilmez). pendingId: onaylanan bekleyen maç, aynı işlemde silinir.
 async function writeMatch(match, { id, adminId, pendingId }) {
   // Yeni maçta id henüz bilinmiyor: transaction içinde AUTOINCREMENT sayacından (sqlite_sequence) okunur.
-  const matchIdSql = id ? '?' : "(SELECT seq FROM sqlite_sequence WHERE name = 'matches')"
+  const matchIdSql = id ? '?' : "(SELECT seq FROM sqlite_sequence WHERE name = 'aram_matches')"
   const matchIdArgs = id ? [id] : []
   const statements = []
-  if (pendingId) statements.push({ sql: 'DELETE FROM pending_matches WHERE id = ?', args: [pendingId] })
+  if (pendingId) statements.push({ sql: 'DELETE FROM aram_pending_matches WHERE id = ?', args: [pendingId] })
   if (id) {
     statements.push(
       {
-        sql: 'UPDATE matches SET played_at = ?, winning_team = ?, blue_score = ?, red_score = ?, mvp_player_id = ?, screenshot_url = ? WHERE id = ?',
+        sql: 'UPDATE aram_matches SET played_at = ?, winning_team = ?, blue_score = ?, red_score = ?, mvp_player_id = ?, screenshot_url = ? WHERE id = ?',
         args: [match.playedAt, match.winningTeam, match.blueScore, match.redScore, match.mvpPlayerId, match.screenshotUrl, id],
       },
-      { sql: 'DELETE FROM match_players WHERE match_id = ?', args: [id] },
+      { sql: 'DELETE FROM aram_match_players WHERE match_id = ?', args: [id] },
     )
   } else {
     statements.push({
-      sql: 'INSERT INTO matches (played_at, winning_team, blue_score, red_score, mvp_player_id, screenshot_url, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      sql: 'INSERT INTO aram_matches (played_at, winning_team, blue_score, red_score, mvp_player_id, screenshot_url, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
       args: [match.playedAt, match.winningTeam, match.blueScore, match.redScore, match.mvpPlayerId, match.screenshotUrl, adminId],
     })
   }
   for (const line of match.lines) {
     statements.push({
-      sql: `INSERT INTO match_players (match_id, player_id, team, champion, kills, deaths, assists) VALUES (${matchIdSql}, ?, ?, ?, ?, ?, ?)`,
+      sql: `INSERT INTO aram_match_players (match_id, player_id, team, champion, kills, deaths, assists) VALUES (${matchIdSql}, ?, ?, ?, ?, ?, ?)`,
       args: [...matchIdArgs, line.playerId, line.team, line.champion, line.kills, line.deaths, line.assists],
     })
   }
@@ -108,8 +108,8 @@ export const DELETE = handle(async (request) => {
   const existing = await findMatch(id)
   // match_players açıkça silinir; foreign key cascade'e güvenilmez.
   await getDb().batch([
-    { sql: 'DELETE FROM match_players WHERE match_id = ?', args: [id] },
-    { sql: 'DELETE FROM matches WHERE id = ?', args: [id] },
+    { sql: 'DELETE FROM aram_match_players WHERE match_id = ?', args: [id] },
+    { sql: 'DELETE FROM aram_matches WHERE id = ?', args: [id] },
   ], 'write')
   await deleteBlob(existing.screenshot_url)
   return json({ ok: true }, NO_STORE)

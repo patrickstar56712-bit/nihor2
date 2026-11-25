@@ -8,7 +8,7 @@ const NO_STORE = { headers: { 'Cache-Control': 'no-store' } }
 
 async function findPlayer(id) {
   const { rows } = await getDb().execute({
-    sql: 'SELECT p.*, (SELECT COUNT(*) FROM match_players mp WHERE mp.player_id = p.id) AS games FROM players p WHERE p.id = ?',
+    sql: 'SELECT p.*, (SELECT COUNT(*) FROM aram_match_players mp WHERE mp.player_id = p.id) AS games FROM aram_players p WHERE p.id = ?',
     args: [id],
   })
   if (!rows[0]) throw new HttpError(404, 'Oyuncu bulunamadı.')
@@ -25,8 +25,8 @@ export const GET = handle(async (request) => {
   await requireAdmin(request)
   const { rows } = await getDb().execute(`
     SELECT p.id, p.game_name, p.ingame_name, p.tag, p.avatar_url, p.is_active, p.created_at,
-           (SELECT COUNT(*) FROM match_players mp WHERE mp.player_id = p.id) AS games
-    FROM players p
+           (SELECT COUNT(*) FROM aram_match_players mp WHERE mp.player_id = p.id) AS games
+    FROM aram_players p
     ORDER BY p.is_active DESC, p.game_name COLLATE NOCASE`)
   return json({
     players: rows.map((row) => ({
@@ -59,7 +59,7 @@ export const PATCH = handle(async (request) => {
   if (fields.game_name) await assertUniqueName(fields.game_name, id)
   if (fields.ingame_name) await assertUniqueIngameName(fields.ingame_name, id)
   await getDb().execute({
-    sql: `UPDATE players SET ${columns.map((column) => `${column} = ?`).join(', ')} WHERE id = ?`,
+    sql: `UPDATE aram_players SET ${columns.map((column) => `${column} = ?`).join(', ')} WHERE id = ?`,
     args: [...Object.values(fields), id],
   })
   if ('avatar_url' in fields && existing.avatar_url !== fields.avatar_url) await deleteBlob(existing.avatar_url)
@@ -73,7 +73,7 @@ export const DELETE = handle(async (request) => {
   if (existing.games > 0) {
     throw new HttpError(409, 'Bu oyuncunun maç kaydı var; silmek yerine pasifleştir (geçmiş maçlar bozulmasın).')
   }
-  await getDb().execute({ sql: 'DELETE FROM players WHERE id = ?', args: [id] })
+  await getDb().execute({ sql: 'DELETE FROM aram_players WHERE id = ?', args: [id] })
   await deleteBlob(existing.avatar_url)
   return json({ ok: true }, NO_STORE)
 })

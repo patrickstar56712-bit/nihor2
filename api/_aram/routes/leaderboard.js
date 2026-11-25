@@ -1,19 +1,19 @@
 import { getDb, toIsoUtc } from '../lib/db.js'
 
-const PLAYERS_SQL = 'SELECT * FROM leaderboard ORDER BY kda DESC, games DESC, game_name'
+const PLAYERS_SQL = 'SELECT * FROM aram_leaderboard ORDER BY kda DESC, games DESC, game_name'
 
 const STATS_SQL = `
   SELECT
-    (SELECT COUNT(*) FROM matches) AS total_matches,
+    (SELECT COUNT(*) FROM aram_matches) AS total_matches,
     (SELECT ROUND((COALESCE(SUM(kills), 0) + COALESCE(SUM(assists), 0)) * 1.0
-                  / MAX(COALESCE(SUM(deaths), 0), 1), 2) FROM match_players) AS overall_kda,
-    (SELECT COUNT(*) FROM players WHERE is_active = 1) AS active_players,
-    (SELECT MAX(created_at) FROM matches) AS last_update`
+                  / MAX(COALESCE(SUM(deaths), 0), 1), 2) FROM aram_match_players) AS overall_kda,
+    (SELECT COUNT(*) FROM aram_players WHERE is_active = 1) AS active_players,
+    (SELECT MAX(created_at) FROM aram_matches) AS last_update`
 
 // Oyuncu × şampiyon: kaç maç oynadı, kaçını kazandı
 const CHAMPIONS_SQL = `
   SELECT mp.player_id, mp.champion, COUNT(*) AS games, COALESCE(SUM(mp.team = m.winning_team), 0) AS wins
-  FROM match_players mp JOIN matches m ON m.id = mp.match_id
+  FROM aram_match_players mp JOIN aram_matches m ON m.id = mp.match_id
   WHERE mp.champion IS NOT NULL
   GROUP BY mp.player_id, mp.champion`
 
@@ -28,7 +28,7 @@ const LP_SQL = `
               THEN ${LP_RULES.winKdaBonus} ELSE 0 END
         ELSE 0 END
       + CASE WHEN m.mvp_player_id = mp.player_id THEN ${LP_RULES.mvp} ELSE 0 END) AS lp
-  FROM match_players mp JOIN matches m ON m.id = mp.match_id
+  FROM aram_match_players mp JOIN aram_matches m ON m.id = mp.match_id
   GROUP BY mp.player_id`
 
 // Her oyuncu için en çok oynadığı ve en çok kazandığı şampiyon

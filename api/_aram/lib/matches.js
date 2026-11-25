@@ -3,9 +3,9 @@ import { getDb } from './db.js'
 // Tüm maçlar (yeniden eskiye) ve her maçın oyuncuları; admin paneli ve herkese açık maç geçmişi ortak kullanır.
 export async function listMatches() {
   const [matches, lines] = await getDb().batch([
-    'SELECT * FROM matches ORDER BY played_at DESC, id DESC',
+    'SELECT * FROM aram_matches ORDER BY played_at DESC, id DESC',
     `SELECT mp.match_id, mp.player_id, mp.team, mp.champion, p.game_name, p.avatar_url, mp.kills, mp.deaths, mp.assists
-     FROM match_players mp JOIN players p ON p.id = mp.player_id
+     FROM aram_match_players mp JOIN aram_players p ON p.id = mp.player_id
      ORDER BY mp.match_id, mp.rowid`,
   ], 'read')
 

@@ -38,7 +38,7 @@ export async function getAdmin(request) {
   if (!token) return null
   try {
     const { payload } = await jwtVerify(token, secretKey(), { algorithms: ['HS256'] })
-    const { rows } = await getDb().execute({ sql: 'SELECT id, username FROM admins WHERE id = ?', args: [Number(payload.sub)] })
+    const { rows } = await getDb().execute({ sql: 'SELECT id, username FROM aram_admins WHERE id = ?', args: [Number(payload.sub)] })
     return rows[0] ? { id: rows[0].id, username: rows[0].username } : null
   } catch {
     return null
