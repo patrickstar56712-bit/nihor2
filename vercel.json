@@ -5,16 +5,50 @@
     },
     "api/lobby.js": {
       "includeFiles": "api/_lobby/**"
+    },
+    "api/aram.js": {
+      "includeFiles": "api/_aram/**"
     }
   },
   "redirects": [
-    { "source": "/123lobby", "destination": "/123lobby/", "permanent": false }
+    {
+      "source": "/123lobby",
+      "destination": "/123lobby/",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/discord", "destination": "/api/discord" },
-    { "source": "/123lobby/png/:f", "destination": "/api/lobby?f=:f" },
-    { "source": "/123lobby/", "destination": "/api/lobby" },
-    { "source": "/123lobby/:path*", "destination": "/api/lobby?p=:path*" },
-    { "source": "/((?!api/|123lobby/)[^.]*)", "destination": "/index.html" }
+    {
+      "source": "/discord",
+      "destination": "/api/discord"
+    },
+    {
+      "source": "/123lobby/png/:f",
+      "destination": "/api/lobby?f=:f"
+    },
+    {
+      "source": "/123lobby/",
+      "destination": "/api/lobby"
+    },
+    {
+      "source": "/123lobby/:path*",
+      "destination": "/api/lobby?p=:path*"
+    },
+    {
+      "source": "/api/aram/:p*",
+      "destination": "/api/aram?r=:p*"
+    },
+    {
+      "source": "/aram",
+      "destination": "/aram/index.html"
+    },
+    {
+      "source": "/aram/:path*",
+      "destination": "/aram/index.html"
+    },
+    {
+      "source": "/((?!api/|123lobby/|aram)[^.]*)",
+      "destination": "/index.html"
+    }
   ]
 }
