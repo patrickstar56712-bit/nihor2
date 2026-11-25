@@ -3469,3 +3469,9 @@ body.bok-mode .nav-link.active::after {
 .admin-player .admin-ingame {
     color: #c9a65c;
 }
+/* ---------- wallpaper + glass center panel (same as the tracker) ---------- */
+html{background:#070514}
+body{background:transparent}
+body::before{inset:0;background:linear-gradient(rgba(6,4,18,.2),rgba(6,4,18,.2)),url(/png/bg.jpg) center/cover no-repeat;animation:none}
+.app-shell>main{margin:18px 0 28px;padding:28px 20px 44px;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:18px;box-shadow:0 30px 80px -40px rgba(0,0,0,.75)}
+@media (max-width:760px){.app-shell>main{margin:10px 0 20px;padding:20px 12px 36px}}
