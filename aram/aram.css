@@ -70,7 +70,7 @@ main {
     padding: 18px 20px;
     border: 1px solid var(--line);
     border-radius: 4px;
-    background: linear-gradient(135deg, rgba(27, 40, 47, .75), rgba(14, 21, 25, .75));
+    background: color-mix(in srgb,var(--panel) 90%,transparent);
 }
 
 .season-card>span,
@@ -100,7 +100,7 @@ main {
     width: 100%;
     height: 3px;
     overflow: hidden;
-    background: #2e3c43;
+    background: var(--line);
 }
 
 .season-bar span {
@@ -115,7 +115,7 @@ main {
     grid-template-columns: 1fr 1fr 1fr 1.1fr;
     margin-bottom: 28px;
     border: 1px solid var(--line);
-    background: rgba(17, 24, 29, .7);
+    background: color-mix(in srgb,var(--panel) 70%,transparent);
 }
 
 .stats-strip>div {
@@ -170,7 +170,7 @@ main {
 
 .panel {
     border: 1px solid var(--line);
-    background: linear-gradient(140deg, rgba(20, 29, 35, .92), rgba(13, 19, 23, .92));
+    background: var(--panel);
     box-shadow: 0 16px 40px rgba(0, 0, 0, .11);
 }
 
@@ -270,7 +270,7 @@ main {
     border: 1px solid #55656d;
     border-radius: 50%;
     color: #b7c1c2;
-    background: #19242a;
+    background: var(--panel);
     font: 600 13px 'Bricolage Grotesque';
     z-index: 2;
 }
@@ -516,7 +516,7 @@ main {
     padding: 7px 25px 7px 10px;
     border: 1px solid var(--line);
     color: #cdd7d6;
-    background: #172329;
+    background: var(--panel);
     font-size: 10px;
 }
 
@@ -546,7 +546,7 @@ main {
 }
 
 .leader-row:hover {
-    background: rgba(61, 91, 100, .12);
+    background: color-mix(in srgb,var(--ink) 6%,transparent);
     transform: translateX(3px);
 }
 
@@ -606,7 +606,7 @@ main {
 
 .progress {
     height: 4px;
-    background: #28373e;
+    background: var(--panel);
 }
 
 .progress span {
@@ -1318,7 +1318,7 @@ footer span:last-child {
     gap: 6px 18px;
     padding: 16px 4px;
     border-bottom: 1px solid rgba(48, 64, 71, .55);
-    background: rgba(61, 91, 100, .08);
+    background: color-mix(in srgb,var(--ink) 4%,transparent);
 }
 
 .admin-edit .avatar-picker {
@@ -1801,7 +1801,7 @@ footer span:last-child {
     list-style: none;
     border: 1px solid var(--line);
     border-radius: 3px;
-    background: #141e24;
+    background: var(--panel);
     box-shadow: 0 12px 28px rgba(0, 0, 0, .45);
 }
 
@@ -1970,7 +1970,7 @@ footer span:last-child {
 }
 
 .history-card:hover {
-    background: rgba(61, 91, 100, .12);
+    background: color-mix(in srgb,var(--ink) 6%,transparent);
     transform: translateX(3px);
 }
 
@@ -2136,7 +2136,7 @@ footer span:last-child {
     border: 1px solid var(--line);
     border-radius: 3px;
     color: var(--ink);
-    background: rgba(17, 26, 31, .6);
+    background: color-mix(in srgb,var(--panel) 60%,transparent);
     font-size: 13px;
     font-weight: 700;
 }
@@ -2159,7 +2159,7 @@ footer span:last-child {
     padding: 0 8px;
     border: 1px solid color-mix(in srgb, var(--team-color, var(--mute)) 40%, var(--line));
     border-radius: 3px;
-    background: rgba(17, 26, 31, .6);
+    background: color-mix(in srgb,var(--panel) 60%,transparent);
 }
 
 .player-chip strong {
@@ -2195,7 +2195,7 @@ footer span:last-child {
     border: 1px solid var(--line);
     border-radius: 3px;
     object-fit: contain;
-    background: #070b0e;
+    background: var(--panel);
 }
 
 .match-shot figcaption {
@@ -2437,7 +2437,7 @@ footer span:last-child {
     padding: 4px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    background: rgba(17, 24, 29, .7);
+    background: color-mix(in srgb,var(--panel) 70%,transparent);
 }
 
 .board-switch a {
