@@ -59,7 +59,7 @@ export function parseLines(players, { statsRequired }) {
 // Oyuncular DB'de var mı, aktif mi? allowedInactive: sonradan pasifleşmiş ama maçta zaten olan oyuncular.
 export async function assertPlayersExist(ids, allowedInactive = new Set()) {
   const { rows } = await getDb().execute({
-    sql: `SELECT id, is_active FROM players WHERE id IN (${ids.map(() => '?').join(', ')})`,
+    sql: `SELECT id, is_active FROM aram_players WHERE id IN (${ids.map(() => '?').join(', ')})`,
     args: ids,
   })
   if (rows.length !== ids.length) throw new HttpError(400, 'Seçilen oyunculardan biri bulunamadı.')

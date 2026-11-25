@@ -11,13 +11,13 @@ const NO_STORE = { headers: { 'Cache-Control': 'no-store' } }
 export const GET = handle(async (request) => {
   await requireAdmin(request)
   const db = getDb()
-  const { rows } = await db.execute('SELECT * FROM pending_matches ORDER BY id DESC')
+  const { rows } = await db.execute('SELECT * FROM aram_pending_matches ORDER BY id DESC')
   const pending = rows.map((row) => ({ ...row, data: JSON.parse(row.data) }))
 
   const ids = [...new Set(pending.flatMap((match) => match.data.players.map((line) => line.playerId)))]
   const players = new Map()
   if (ids.length) {
-    const result = await db.execute({ sql: `SELECT id, game_name, avatar_url, is_active FROM players WHERE id IN (${ids.map(() => '?').join(', ')})`, args: ids })
+    const result = await db.execute({ sql: `SELECT id, game_name, avatar_url, is_active FROM aram_players WHERE id IN (${ids.map(() => '?').join(', ')})`, args: ids })
     for (const row of result.rows) players.set(row.id, row)
   }
 
@@ -44,7 +44,7 @@ export const DELETE = handle(async (request) => {
   await requireAdmin(request)
   const id = parseId(new URL(request.url).searchParams.get('id'), 'maç')
   const pending = await findPending(id)
-  await getDb().execute({ sql: 'DELETE FROM pending_matches WHERE id = ?', args: [id] })
+  await getDb().execute({ sql: 'DELETE FROM aram_pending_matches WHERE id = ?', args: [id] })
   await deleteBlob(pending.screenshot_url)
   return json({ ok: true }, NO_STORE)
 })

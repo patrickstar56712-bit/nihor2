@@ -38,7 +38,7 @@ export function parsePlayer(body, { partial }) {
 // Aynı isimde (büyük/küçük harf fark etmeksizin) oyuncu varsa 409.
 export async function assertUniqueName(gameName, exceptId = null) {
   const { rows } = await getDb().execute({
-    sql: 'SELECT id FROM players WHERE game_name = ? COLLATE NOCASE AND id IS NOT ?',
+    sql: 'SELECT id FROM aram_players WHERE game_name = ? COLLATE NOCASE AND id IS NOT ?',
     args: [gameName, exceptId],
   })
   if (rows.length) throw new HttpError(409, `"${gameName}" adında bir oyuncu zaten var.`)
@@ -48,7 +48,7 @@ export async function assertUniqueName(gameName, exceptId = null) {
 export async function assertUniqueIngameName(ingameName, exceptId = null) {
   if (!ingameName) return
   const { rows } = await getDb().execute({
-    sql: `SELECT game_name FROM players
+    sql: `SELECT game_name FROM aram_players
           WHERE (ingame_name = ?1 COLLATE NOCASE OR game_name = ?1 COLLATE NOCASE) AND id IS NOT ?2`,
     args: [ingameName, exceptId],
   })
@@ -59,7 +59,7 @@ export async function insertPlayer(fields, createdBy = null) {
   await assertUniqueName(fields.game_name)
   await assertUniqueIngameName(fields.ingame_name)
   const result = await getDb().execute({
-    sql: 'INSERT INTO players (game_name, ingame_name, tag, avatar_url, created_by) VALUES (?, ?, ?, ?, ?)',
+    sql: 'INSERT INTO aram_players (game_name, ingame_name, tag, avatar_url, created_by) VALUES (?, ?, ?, ?, ?)',
     args: [fields.game_name, fields.ingame_name ?? null, fields.tag ?? null, fields.avatar_url ?? null, createdBy],
   })
   return {

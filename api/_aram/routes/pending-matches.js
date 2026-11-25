@@ -22,7 +22,7 @@ export const POST = handle(async (request) => {
   await rateLimit(request, 'match', 10)
 
   const result = await getDb().execute({
-    sql: 'INSERT INTO pending_matches (played_at, data, screenshot_url) VALUES (?, ?, ?)',
+    sql: 'INSERT INTO aram_pending_matches (played_at, data, screenshot_url) VALUES (?, ?, ?)',
     args: [playedAt, JSON.stringify({ winningTeam, mvpPlayerId, players: lines }), screenshotUrl],
   })
   return json({ id: Number(result.lastInsertRowid) }, { status: 201, headers: { 'Cache-Control': 'no-store' } })

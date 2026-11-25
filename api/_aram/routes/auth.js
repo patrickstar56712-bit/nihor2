@@ -22,7 +22,7 @@ async function login(request) {
   }
 
   const { rows } = await getDb().execute({
-    sql: 'SELECT id, username, password_hash FROM admins WHERE username = ?',
+    sql: 'SELECT id, username, password_hash FROM aram_admins WHERE username = ?',
     args: [username.trim()],
   })
   const admin = rows[0]

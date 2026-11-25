@@ -5,8 +5,8 @@ let client
 // Turso bağlantısı; aynı fonksiyon örneği içinde tekrar kullanılır.
 export function getDb() {
   client ??= createClient({
-    url: process.env.ARAM_TURSO_DATABASE_URL,
-    authToken: process.env.ARAM_TURSO_AUTH_TOKEN,
+    url: process.env.TURSO_DATABASE_URL,
+    authToken: process.env.TURSO_AUTH_TOKEN,
   })
   return client
 }

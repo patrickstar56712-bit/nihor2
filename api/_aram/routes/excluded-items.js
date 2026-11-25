@@ -11,10 +11,10 @@ const NO_STORE = { headers: { 'Cache-Control': 'no-store' } }
 export const GET = handle(async (request) => {
   if (new URL(request.url).searchParams.has('admin')) {
     await requireAdmin(request)
-    const { rows } = await getDb().execute('SELECT item_id, name FROM excluded_items ORDER BY name')
+    const { rows } = await getDb().execute('SELECT item_id, name FROM aram_excluded_items ORDER BY name')
     return json({ items: rows.map((row) => ({ id: row.item_id, name: row.name })) }, NO_STORE)
   }
-  const { rows } = await getDb().execute('SELECT item_id FROM excluded_items')
+  const { rows } = await getDb().execute('SELECT item_id FROM aram_excluded_items')
   return json({ ids: rows.map((row) => row.item_id) }, { headers: { 'Cache-Control': 's-maxage=30, stale-while-revalidate=300' } })
 })
 
@@ -32,10 +32,10 @@ export const PUT = handle(async (request) => {
 
   const statements = items.map((item) => (body.excluded
     ? {
-      sql: 'INSERT INTO excluded_items (item_id, name) VALUES (?, ?) ON CONFLICT(item_id) DO UPDATE SET name = excluded.name',
+      sql: 'INSERT INTO aram_excluded_items (item_id, name) VALUES (?, ?) ON CONFLICT(item_id) DO UPDATE SET name = excluded.name',
       args: [item.itemId, typeof item.name === 'string' ? item.name.slice(0, 80) : null],
     }
-    : { sql: 'DELETE FROM excluded_items WHERE item_id = ?', args: [item.itemId] }))
+    : { sql: 'DELETE FROM aram_excluded_items WHERE item_id = ?', args: [item.itemId] }))
   await getDb().batch(statements, 'write')
   return json({ ok: true, count: items.length }, NO_STORE)
 })
