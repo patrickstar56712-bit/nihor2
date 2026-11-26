@@ -16,42 +16,114 @@
 :root[data-theme="grey"]{--bg:#2f3237;--panel:#3b3f45;--ink:#f1f1f1;--mute:#b6bac1;--line:#555a62;--jade:#7fd1b8}
 *{box-sizing:border-box}
 html{background:#070514}
-body{margin:0;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(6,4,18,.2),rgba(6,4,18,.2)),url(/png/bg.jpg) center/cover no-repeat}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(rgba(6,4,18,.25),rgba(6,4,18,.25)),url(/png/bg.jpg) center/cover no-repeat;animation:zoom 40s ease-in-out infinite alternate}
+@keyframes zoom{to{transform:scale(1.08)}}
 ::selection{background:var(--gold);color:#fff}
-.top{position:sticky;top:0;z-index:25;height:56px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.top .in{max-width:980px;height:100%;margin:0 auto;padding:0 16px;display:flex;align-items:center}
+/* floating lights */
+.orbs{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.orbs i{position:absolute;width:var(--s);height:var(--s);left:var(--x);top:var(--y);border-radius:50%;background:radial-gradient(circle,var(--c),transparent 70%);opacity:.35;animation:float var(--d) ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(var(--dx),var(--dy)) scale(1.25)}}
+.top{position:sticky;top:0;z-index:25;height:56px;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;height:100%;margin:0 auto;padding:0 16px;display:flex;align-items:center}
 .brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--gold);text-decoration:none}
-.brand img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
-main{max-width:980px;margin:18px auto 28px;padding:28px 20px 44px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:18px;box-shadow:0 30px 80px -40px rgba(0,0,0,.75)}
-h1{font-size:clamp(40px,10vw,72px);font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.05;background:linear-gradient(90deg,var(--ink),var(--gold) 40%,var(--jade) 60%,var(--ink));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--mute);font-size:18px;margin:8px 0 0}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:24px}
-.card{position:relative;overflow:hidden;display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 44px 18px 18px;color:var(--ink);text-decoration:none;animation:up .55s calc(.1s + var(--i) * .08s) var(--ease) both;transition:transform .3s var(--ease),border-color .25s,box-shadow .3s}
-.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--gold) 16%,transparent),transparent 70%)}
-.card::after{content:"→";position:absolute;right:16px;top:18px;font-size:18px;color:var(--gold);opacity:.45;transition:transform .3s var(--ease),opacity .3s}
-.card:hover,.card:focus-visible{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 14px 30px -12px color-mix(in srgb,var(--gold) 45%,transparent);outline:0}
-.card:hover::before{opacity:1}.card:hover::after{transform:translateX(4px);opacity:1}
-.card b,.card span,.card small{position:relative;display:block}
-.card b{font-size:20px;margin-bottom:6px}
-.card span{color:var(--mute);font-size:14px}
-.card small{margin-top:12px;color:var(--gold);font-size:12px;font-weight:600}
-@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(max-width:760px){main{margin:10px 8px 20px;padding:20px 12px 36px}}
+.brand img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4));transition:transform .4s var(--ease)}
+.brand:hover img{transform:rotate(-10deg) scale(1.1)}
+main{max-width:1040px;margin:0 auto;padding:clamp(36px,9vh,90px) 16px 60px}
+.hero{text-align:center;margin-bottom:clamp(28px,6vh,56px)}
+h1{font-size:clamp(46px,11vw,92px);font-weight:800;margin:0;letter-spacing:-.03em;line-height:1;background:linear-gradient(90deg,var(--ink) 0%,var(--gold) 30%,var(--jade) 50%,var(--gold) 70%,var(--ink) 100%);background-size:300% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .8s var(--ease) both,shine 9s linear infinite}
+@keyframes shine{to{background-position:300% center}}
+.sub{color:var(--mute);font-size:clamp(16px,2.4vw,20px);margin:12px 0 0;animation:rise .8s .12s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;perspective:1100px}
+.card{--a:var(--gold);position:relative;display:flex;flex-direction:column;min-height:270px;padding:24px 22px 20px;border-radius:20px;color:var(--ink);text-decoration:none;isolation:isolate;
+  background:color-mix(in srgb,var(--panel) 82%,transparent);
+  animation:rise .8s calc(.25s + var(--i) * .13s) var(--ease) both;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));
+  transition:transform .35s var(--ease),box-shadow .35s;will-change:transform}
+.card.n2{--a:var(--jade)}
+.card.n3{--a:#8b8bff}
+/* animated border */
+.card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1.5px;
+  background:conic-gradient(from var(--ang,0deg),transparent 0 55%,var(--a) 80%,transparent 100%),linear-gradient(var(--line),var(--line));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:spin 6s linear infinite;opacity:.55;transition:opacity .3s}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--ang:360deg}}
+/* cursor spotlight */
+.card::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--a) 24%,transparent),transparent 65%)}
+.card:hover,.card:focus-visible{--ty:-8px;box-shadow:0 26px 50px -22px color-mix(in srgb,var(--a) 60%,transparent);outline:0}
+.card:hover::before,.card:focus-visible::before{opacity:1;animation-duration:2.4s}
+.card:hover::after,.card:focus-visible::after{opacity:1}
+.ic{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;margin-bottom:18px;color:var(--a);background:color-mix(in srgb,var(--a) 14%,transparent);border:1px solid color-mix(in srgb,var(--a) 35%,transparent);transition:transform .45s var(--ease)}
+.ic svg{width:28px;height:28px}
+.card:hover .ic{transform:translateY(-3px) rotate(-6deg) scale(1.08)}
+.card b{font-size:26px;letter-spacing:-.02em;margin-bottom:8px}
+.card p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tags span{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;color:var(--a);background:color-mix(in srgb,var(--a) 11%,transparent)}
+.go{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--a)}
+.go i{font-style:normal;display:inline-block;transition:transform .35s var(--ease)}
+.card:hover .go i{transform:translateX(7px)}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin-top:44px;animation:rise .8s .7s var(--ease) both}
+@media(max-width:760px){.card{min-height:0}}
+@media(hover:none){.card{transform:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>try{var t=JSON.parse(localStorage.getItem("lootTheme"));if(t&&t!=="black")document.documentElement.setAttribute("data-theme",t);var a=JSON.parse(localStorage.getItem("lootAccent"));if(a){var s=document.documentElement.style;s.setProperty("--gold",a[0]);s.setProperty("--jade",a[1])}}catch(e){}</script>
 </head>
 <body>
+<div class="orbs" aria-hidden="true">
+  <i style="--s:420px;--x:-6%;--y:8%;--c:var(--gold);--d:14s;--dx:60px;--dy:40px"></i>
+  <i style="--s:360px;--x:78%;--y:2%;--c:var(--jade);--d:17s;--dx:-50px;--dy:70px"></i>
+  <i style="--s:480px;--x:40%;--y:62%;--c:#8b8bff;--d:20s;--dx:-70px;--dy:-40px"></i>
+</div>
 <header class="top"><div class="in"><a class="brand" href="/projects"><img src="/logo.png" alt="" onerror="this.remove()">Projects</a></div></header>
 <main>
-  <h1>Projects</h1>
-  <p class="sub">Everything on this site, in one place.</p>
-  <div class="cards">
-    <a class="card" href="/nihor" style="--i:0"><b>Nihor</b><span>Loot Tracker, Upgrade Cost, Skill Booster, Divine Simulator and more for Nihor2.</span><small>/nihor</small></a>
-    <a class="card" href="/123lobby/" style="--i:1"><b>123 Lobby</b><span>The group's lobby: games to play together.</span><small>/123lobby</small></a>
-    <a class="card" href="/aram" style="--i:2"><b>ARAM Arena</b><span>Leaderboard, match history, team draws and item draws.</span><small>/aram</small></a>
-  </div>
+  <section class="hero">
+    <h1>Projects</h1>
+    <p class="sub">Pick where you want to go.</p>
+  </section>
+  <nav class="cards" aria-label="Projects">
+    <a class="card" href="/nihor" style="--i:0">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/></svg></span>
+      <b>Nihor</b>
+      <p>Loot Tracker, Upgrade Cost, Skill Booster and Divine Simulator for Nihor2.</p>
+      <div class="tags"><span>Loot</span><span>Upgrades</span><span>Skills</span></div>
+      <div class="go">Open <i>→</i></div>
+    </a>
+    <a class="card n2" href="/123lobby/" style="--i:1">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg></span>
+      <b>123 Lobby</b>
+      <p>The group's lobby: games to play together.</p>
+      <div class="tags"><span>Games</span><span>Rooms</span></div>
+      <div class="go">Open <i>→</i></div>
+    </a>
+    <a class="card n3" href="/aram" style="--i:2">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
+      <b>ARAM Arena</b>
+      <p>Leaderboard, match history, team draws and item draws.</p>
+      <div class="tags"><span>Leaderboard</span><span>History</span><span>Draws</span></div>
+      <div class="go">Open <i>→</i></div>
+    </a>
+  </nav>
+  <p class="foot">preju.vercel.app</p>
 </main>
-<script>document.addEventListener("pointermove",function(e){var c=e.target.closest&&e.target.closest(".card");if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")})</script>
+<script>
+/* tilt + spotlight that follow the pointer */
+(function(){
+  if(matchMedia("(hover:none)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  document.querySelectorAll(".card").forEach(function(c){
+    c.addEventListener("pointermove",function(e){
+      var r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+      c.style.setProperty("--mx",x+"px");c.style.setProperty("--my",y+"px");
+      c.style.setProperty("--ry",((x/r.width-.5)*10).toFixed(2)+"deg");
+      c.style.setProperty("--rx",((.5-y/r.height)*8).toFixed(2)+"deg");
+    });
+    c.addEventListener("pointerleave",function(){c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")});
+  });
+})();
+</script>
 </body>
 </html>
