@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-11-26T15:51:40Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-11-26T15:52:51Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3685,21 +3685,23 @@ const GROUPS=[["tools","Tools",[["tools/loot","Loot Tracker"],["tools/live","Liv
 const LOCALSV=/^(localhost|127\.|\[::1\]|0\.0\.0\.0|192\.168\.|10\.)/.test(location.hostname);
 const HIST=location.protocol!=="file:"&&!LOCALSV,CPB="31/";
 const isCp=k=>k==="admin"||k.startsWith("admin/")||k==="tools/items";
-const href=k=>HIST?"/"+(isCp(k)?CPB:"")+k:"#/"+k;
+const href=k=>HIST?(isCp(k)?"/"+CPB+k:"/nihor"+(k?"/"+k:"")):"#/"+k;   // the tracker lives under /nihor; the Control Panel stays on /31/admin
 const onCp=()=>!HIST||/^\/31\/admin(\/|$)/.test(location.pathname);
 let ADM=false;   // the Control Panel's menu: shown once its pages are loaded
 function cur(){
   let k;
   if(HIST){
     const p=location.pathname.replace(/^\/+|\/+$/g,"");
-    k=onCp()?p.slice(CPB.length):isCp(p)?"":p;
+    k=onCp()?p.slice(CPB.length):isCp(p)?"":p.replace(/^nihor(\/|$)/,"");
   }else k=location.hash.replace(/^#\/?/,"").replace(/\/$/,"");
   if(isCp(k)&&!CPL)return{v:"login",k};   // its pages exist only after a login
   return{v:Object.prototype.hasOwnProperty.call(V,k)?V[k]:"home",k};
 }
 if(HIST){
+  /* old addresses without /nihor (/upgrade/weapons) move to the new one */
+  if(!onCp()&&!/^\/nihor(\/|$)/.test(location.pathname))history.replaceState(null,"",href(location.pathname.replace(/^\/+|\/+$/g,"")));
   /* old #/ links (bookmarks, shared links) move to the real path; a Control Panel one only on /31/admin */
-  const fromHash=()=>{if(/^#\//.test(location.hash)){const k=location.hash.slice(2).replace(/\/$/,"");history.replaceState(null,"",isCp(k)&&!onCp()?"/":href(k))}};
+  const fromHash=()=>{if(/^#\//.test(location.hash)){const k=location.hash.slice(2).replace(/\/$/,"");history.replaceState(null,"",isCp(k)&&!onCp()?"/nihor":href(k))}};
   fromHash();addEventListener("hashchange",()=>{fromHash();route()});
   document.querySelectorAll('a[href^="#/"]').forEach(a=>a.setAttribute("href",href(a.getAttribute("href").slice(2).replace(/\/$/,""))));
   /* links inside the site change the page without reloading it */

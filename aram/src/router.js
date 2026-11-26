@@ -46,7 +46,7 @@ function ensureShell() {
       <a class="brand" href="/aram/" data-link><img class="brand-logo" src="/logo.png" alt="" width="36" height="36">ARAM</a>
       <nav>${NAV.map(([href, label]) => `<a class="nav-link" href="${BASE}${href === '/' ? '/' : href}" data-link>${label}</a>`).join('')}</nav>
       <div class="top-r">
-        <a href="/">← Tracker</a>
+        <a href="/nihor">← Nihor</a>
         <a class="login-link" href="${BASE}${ADMIN_PATH}" data-link data-role="login-link">Giriş</a>
       </div>
     </div></header>

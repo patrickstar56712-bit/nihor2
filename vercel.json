@@ -15,6 +15,11 @@
       "source": "/123lobby",
       "destination": "/123lobby/",
       "permanent": false
+    },
+    {
+      "source": "/",
+      "destination": "/projects",
+      "permanent": false
     }
   ],
   "rewrites": [
