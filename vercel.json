@@ -47,7 +47,11 @@
       "destination": "/aram/index.html"
     },
     {
-      "source": "/((?!api/|123lobby/|aram)[^.]*)",
+      "source": "/projects",
+      "destination": "/projects/index.html"
+    },
+    {
+      "source": "/((?!api/|123lobby/|aram|projects)[^.]*)",
       "destination": "/index.html"
     }
   ]

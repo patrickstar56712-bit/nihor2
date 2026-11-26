@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="preload" href="/png/bg.jpg" as="image">
+<title>Projects</title>
+<meta name="description" content="Nihor, 123 Lobby and ARAM Arena.">
+<style>
+:root{--bg:#000;--panel:#0e0e0e;--ink:#f2f2f2;--mute:#9a9a9a;--line:#2a2a2a;--gold:#e5a93d;--jade:#5fc2a6;--ease:cubic-bezier(.22,1,.36,1);color-scheme:dark}
+:root[data-theme="grey"]{--bg:#2f3237;--panel:#3b3f45;--ink:#f1f1f1;--mute:#b6bac1;--line:#555a62;--jade:#7fd1b8}
+*{box-sizing:border-box}
+html{background:#070514}
+body{margin:0;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(6,4,18,.2),rgba(6,4,18,.2)),url(/png/bg.jpg) center/cover no-repeat}
+::selection{background:var(--gold);color:#fff}
+.top{position:sticky;top:0;z-index:25;height:56px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .in{max-width:980px;height:100%;margin:0 auto;padding:0 16px;display:flex;align-items:center}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--gold);text-decoration:none}
+.brand img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+main{max-width:980px;margin:18px auto 28px;padding:28px 20px 44px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:18px;box-shadow:0 30px 80px -40px rgba(0,0,0,.75)}
+h1{font-size:clamp(40px,10vw,72px);font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.05;background:linear-gradient(90deg,var(--ink),var(--gold) 40%,var(--jade) 60%,var(--ink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute);font-size:18px;margin:8px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:24px}
+.card{position:relative;overflow:hidden;display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 44px 18px 18px;color:var(--ink);text-decoration:none;animation:up .55s calc(.1s + var(--i) * .08s) var(--ease) both;transition:transform .3s var(--ease),border-color .25s,box-shadow .3s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--gold) 16%,transparent),transparent 70%)}
+.card::after{content:"→";position:absolute;right:16px;top:18px;font-size:18px;color:var(--gold);opacity:.45;transition:transform .3s var(--ease),opacity .3s}
+.card:hover,.card:focus-visible{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 14px 30px -12px color-mix(in srgb,var(--gold) 45%,transparent);outline:0}
+.card:hover::before{opacity:1}.card:hover::after{transform:translateX(4px);opacity:1}
+.card b,.card span,.card small{position:relative;display:block}
+.card b{font-size:20px;margin-bottom:6px}
+.card span{color:var(--mute);font-size:14px}
+.card small{margin-top:12px;color:var(--gold);font-size:12px;font-weight:600}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:760px){main{margin:10px 8px 20px;padding:20px 12px 36px}}
+</style>
+<script>try{var t=JSON.parse(localStorage.getItem("lootTheme"));if(t&&t!=="black")document.documentElement.setAttribute("data-theme",t);var a=JSON.parse(localStorage.getItem("lootAccent"));if(a){var s=document.documentElement.style;s.setProperty("--gold",a[0]);s.setProperty("--jade",a[1])}}catch(e){}</script>
+</head>
+<body>
+<header class="top"><div class="in"><a class="brand" href="/projects"><img src="/logo.png" alt="" onerror="this.remove()">Projects</a></div></header>
+<main>
+  <h1>Projects</h1>
+  <p class="sub">Everything on this site, in one place.</p>
+  <div class="cards">
+    <a class="card" href="/" style="--i:0"><b>Nihor</b><span>Loot Tracker, Upgrade Cost, Skill Booster, Divine Simulator and more for Nihor2.</span><small>preju.vercel.app</small></a>
+    <a class="card" href="/123lobby/" style="--i:1"><b>123 Lobby</b><span>The group's lobby: games to play together.</span><small>/123lobby</small></a>
+    <a class="card" href="/aram" style="--i:2"><b>ARAM Arena</b><span>Leaderboard, match history, team draws and item draws.</span><small>/aram</small></a>
+  </div>
+</main>
+<script>document.addEventListener("pointermove",function(e){var c=e.target.closest&&e.target.closest(".card");if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")})</script>
+</body>
+</html>
