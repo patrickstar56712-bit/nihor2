@@ -11,9 +11,10 @@
                                          (Instagram's own embed page tells it; when Instagram does not answer the link is let through)
    POST /api/lobby {deleteUser: u}    -> (lobby admin) removes that account and signs it out everywhere (admins can not be removed)
    POST /api/lobby {renameUser: {u, to}} -> (lobby admin) a new name for an account; it stays signed in (an admin's name can change only in its capitals)
-   GET  /api/lobby?sp=<code>&me=<id>  -> a Spotify Wrapped room (the player is marked as here); 404 when there is none
+   GET  /api/lobby?sp=<code>&me=<id>  -> a Spotify Wrapped room, a guessing game (the player is marked as here); 404 when there is none
    POST /api/lobby {sp: {op: "create", me, n}} -> a new room: {code}
-   POST /api/lobby {sp: {op, code, me, ...}}    -> join / add {url} / del {id} (api/_sproom.js has the rules; a link is checked against spotify.com and its title and picture are read from the page)
+   POST /api/lobby {sp: {op, code, me, ...}}    -> join / add {url} / del {id} / start / guess {pid} / skip / next / lobby
+                                                   (api/_sproom.js has the rules; a link is checked against spotify.com and its title and picture are read from the page)
    GET  /api/lobby?ob=<code>&me=<id> -> an O mu? Bu mu? room (the player is marked as here); 404 when there is none
    POST /api/lobby {ob: {op: "create", me, t, n, size}} -> a new room, the player is its owner: {code}
    POST /api/lobby {ob: {op, code, me, ...}}           -> join / leave / vote {side} / start / lobby / skip (api/_obroom.js has the rules)
@@ -73,17 +74,17 @@ async function wrapped(link) {
 const lobbyPage = me => me ? file("index.html").toString("utf8").replace("<head>",
   "<head><script>window.LB_ME=" + JSON.stringify({ name: me.name, admin: me.admin }).replace(/</g, "\\u003c") + "</script>") : file("index.html");
 /* read a room, let fn change it (true = save), save it only if nobody saved it meanwhile (else read again); an empty room goes */
-async function obChange(code, fn, game = "ob", mod = OBR) {
+async function obChange(code, fn, game = "ob", mod = OBR, meId = "") {
   if (!/^[A-Z0-9]{4,8}$/.test(code)) return null;
   for (let i = 0; i < 5; i++) {
     const row = (await client().execute({ sql: "SELECT data, v FROM lobby_rooms WHERE code = ? AND game = ?", args: [code, game] })).rows[0];
     if (!row) return null;
     const rm = JSON.parse(String(row.data)), now = Date.now();
-    if (!fn(rm, now)) return mod.view(rm, now);
+    if (!fn(rm, now)) return mod.view(rm, now, meId);
     if (!rm.players.length) { await client().execute({ sql: "DELETE FROM lobby_rooms WHERE code = ?", args: [code] }); return null }
     const v = Number(row.v) + 1;rm.v = v;
     const x = await client().execute({ sql: "UPDATE lobby_rooms SET data = ?, v = ?, updated = ? WHERE code = ? AND v = ?", args: [JSON.stringify(rm), v, now, code, Number(row.v)] });
-    if (x.rowsAffected) return mod.view(rm, now);
+    if (x.rowsAffected) return mod.view(rm, now, meId);
   }
   throw new Error("Oda şu an çok meşgul, tekrar dene");
 }
@@ -170,8 +171,9 @@ export default async function handler(req, res) {
       if (req.query?.sp) {   // a Spotify Wrapped room, read every few seconds by the people in it
         const code = String(req.query.sp).toUpperCase(), id = String(req.query.me || "");
         const out = await obChange(code, (rm, now) => { const p = rm.players.find(x => x.id === id);
-          if (p && now - p.seen > 5000) { p.seen = now; return true }   // "here" is written at most every 5 s
-          return false }, "sp", SPR);
+          let ch = false;
+          if (p && now - p.seen > 5000) { p.seen = now; ch = true }   // "here" is written at most every 5 s
+          return SPR.tick(rm, now) || ch }, "sp", SPR, id);
         return out ? res.status(200).json(out) : res.status(404).json({ error: "Oda bulunamadı" });
       }
       if (req.query?.check) {   // a reels link before it is saved in a room
@@ -223,7 +225,7 @@ export default async function handler(req, res) {
         o.card = w;
       }
       let err = "";
-      const out = await obChange(String(o.code || "").toUpperCase(), (rm, now) => { err = SPR.op(rm, me, o, now); return !err }, "sp", SPR);
+      const out = await obChange(String(o.code || "").toUpperCase(), (rm, now) => { err = SPR.op(rm, me, o, now); SPR.tick(rm, now); return !err }, "sp", SPR, me.id);
       if (!out) return res.status(404).json({ error: "Oda bulunamadı" });
       if (err) return res.status(400).json({ error: err, room: out });
       return res.status(200).json(out);
