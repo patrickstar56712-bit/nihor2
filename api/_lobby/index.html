@@ -170,6 +170,17 @@ main.enter .card{animation:fadeUp .55s calc(.16s + var(--i,0) * .07s) var(--ease
 .spc .spn{padding:10px 12px 12px}.spc b{display:block;font-size:14px;line-height:1.3}.spc small{color:var(--mute);font-size:12px}
 .spc .spx{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;border-radius:50%;font-size:16px;line-height:1;color:#fff;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25)}
 .spc .spx:hover{background:#c0392b}
+.spcur{display:grid;gap:12px;justify-items:center;margin:16px 0;text-align:center}.spcur img{width:min(360px,100%);height:auto;border-radius:16px;border:1px solid var(--line)}
+.spans{margin:0;font-size:22px;font-weight:800}
+.spgs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.spg1{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;font-weight:700;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line)}
+button.spg1{cursor:pointer}button.spg1:hover{border-color:var(--gold)}
+.spg1.sel{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--panel))}
+.spg1.ok{border-color:#1ed760;background:rgba(30,215,96,.16)}.spg1.no{border-color:#c0392b;background:rgba(192,57,43,.18)}.spg1.dim{opacity:.55}
+.spsc{list-style:none;margin:14px auto;padding:0;max-width:420px;display:grid;gap:8px}
+.spsc li{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line)}
+.spsc li span{flex:1;font-weight:700;text-align:left}.spsc li b{font-size:20px}.spsc li.top{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel))}
+.obpl li b{margin-left:6px;color:var(--gold)}
 .spe{grid-column:1/-1;color:var(--mute);text-align:center;padding:36px 0}
 .page{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:24px}
 .page h1{margin:0 0 8px;font-size:28px}
@@ -1051,27 +1062,29 @@ addEventListener("storage",e=>{
 });
 function refreshView(){const k=cur();if(k==="admin")drawAdmin();else if(k==="instagram"){drawRmForm();drawRooms()}else if(k.startsWith("oda/"))drawRoom(true)}
 
-/* ---------- Spotify Wrapped rooms: everyone in a room adds Wrapped share links, the room shows all the cards ---------- */
+/* ---------- Spotify Wrapped rooms, a guessing game: everyone adds Wrapped links without names, then the cards come one by one and everyone guesses whose it is ---------- */
 let SPR=null,spTm=0,spCode="",spBusy=false,spErr="",spMsg="";
 const spApi=o=>fetch("/api/lobby",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({sp:{...o,me:meObj()}})}).then(async x=>{const d=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(d.error||"Olmadı"),{room:d.room,code:x.status});return d});
 function spStop(){clearTimeout(spTm);spTm=0;spCode=""}
 async function spPoll(){
   clearTimeout(spTm);if(!spCode||!PROF)return;
+  let changed=false;
   try{const x=await fetch(`/api/lobby?sp=${spCode}&me=${PROF.id}`,{cache:"no-store"});
     if(x.status===404){SPR=null;spErr="Oda bulunamadı: kapanmış ya da kod yanlış.";drawSp();return}
     const d=await x.json();spErr="";
-    if(!d.players.some(p=>p.id===PROF.id)){await spApi({op:"join",code:spCode}).then(r=>SPR=r).catch(e=>{spErr=e.message;SPR=null})}
-    else if(!SPR||d.v!==SPR.v||d.cards.length!==SPR.cards.length||d.players.length!==SPR.players.length||d.players.some((p,i)=>p.here!==SPR.players[i].here)){SPR=d}
+    if(!d.players.some(p=>p.id===PROF.id)){await spApi({op:"join",code:spCode}).then(r=>{SPR=r;changed=true}).catch(e=>{spErr=e.message;SPR=null;changed=true})}
+    else{const n={...d,now:0},o=SPR?{...SPR,now:0}:null;if(!o||JSON.stringify(n)!==JSON.stringify(o)){SPR=d;changed=true}}
   }catch(e){}
-  if(cur()==="sp/"+spCode)drawSp(true);
-  if(spCode)spTm=setTimeout(spPoll,3000);
+  if(changed&&cur()==="sp/"+spCode)drawSp(true);
+  if(spCode)spTm=setTimeout(spPoll,2000);
 }
-async function spDo(o){if(spBusy)return;spBusy=true;try{SPR=await spApi({...o,code:spCode});spErr=""}catch(e){spErr=e.message;if(e.room)SPR=e.room}spBusy=false;drawSp()}
+async function spDo(o){if(spBusy)return;spBusy=true;try{SPR=await spApi({...o,code:spCode});spErr=""}catch(e){spErr=e.message;if(e.room)SPR=e.room}spBusy=false;drawSp(true)}
+const spCard=c=>`<a class="spc" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}<div class="spn"><b>${esc(c.title||"Wrapped")}</b>${c.by?`<small>${esc(c.by)}</small>`:""}</div></a>`;
 function drawSp(keep){
   const b=$("spBody"),k=cur();
   if(!k.startsWith("sp/")){
-    b.innerHTML=`<div class="obh"><h1>Spotify Wrapped</h1><p class="rms">Bir oda kur, kodu arkadaşlarınla paylaş. Herkes Wrapped linklerini ekler, hepsi odada görünür.</p></div>`+
-      `<section class="obfr"><div><h2>Oda kur</h2><p class="rms">Spotify'da Wrapped kartını paylaş, "Bağlantıyı kopyala" de, odaya yapıştır. İstediğin kadar link ekleyebilirsin.</p>`+
+    b.innerHTML=`<div class="obh"><h1>Spotify Wrapped</h1><p class="rms">Kimin Wrapped'ı bu? Herkes kendi Wrapped linklerini gizlice ekler, sonra kartlar tek tek gelir ve herkes sahibini tahmin eder.</p></div>`+
+      `<section class="obfr"><div><h2>Oda kur</h2><p class="rms">Bir oda kur, kodu arkadaşlarınla paylaş. Linkleri kimin eklediği oyun bitene kadar gizli kalır.</p>`+
       `<div class="obfrr"><input id="spN" maxlength="30" placeholder="Oda adı (isteğe bağlı)" autocomplete="off" aria-label="Oda adı" style="flex:1;min-width:160px;padding:9px 11px;font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--line);border-radius:9px"><button class="rmgo" id="spMk">Oda kur</button></div>`+
       (spErr?`<p class="obe">${esc(spErr)}</p>`:"")+`</div>`+
       `<form class="objn" id="spJn"><label class="lgl">Koda katıl <input id="spJc" maxlength="8" placeholder="ABCDE" autocomplete="off" spellcheck="false"></label><button class="rmgo">Katıl</button></form></section>`;
@@ -1082,20 +1095,52 @@ function drawSp(keep){
   if(!SPR){b.innerHTML=spErr?`<section class="rbox"><h1>Odaya girilemedi</h1><p>${esc(spErr)}</p><a class="rbtn" href="spotify">Spotify Wrapped'a dön</a></section>`:`<p class="rms">Odaya bağlanılıyor…</p>`;return}
   const r=SPR,host=r.host===PROF.id,link=location.origin+"/123lobby/sp/"+r.code;
   const keepVal=keep&&$("spU")?$("spU").value:"",focus=keep&&document.activeElement&&document.activeElement.id==="spU";
-  const pls=`<ul class="obpl">${r.players.map(p=>`<li class="${p.here?"":"away"}">${obAv(p)}<span>${esc(p.name)}${p.id===PROF.id?" (sen)":""}</span>${p.id===r.host?'<em title="Oda sahibi">★</em>':""}</li>`).join("")}</ul>`;
-  const mine=r.cards.filter(c=>c.o===PROF.id).length;
-  b.innerHTML=`<div class="obrh"><div><small class="rms">Spotify Wrapped${r.n?" · "+esc(r.n):""}</small><h1>Oda <span class="rmcode">${r.code}</span></h1></div>`+
-    `<div class="obra"><button data-cp="${esc(link)}" data-obcp>Linki kopyala</button><button data-spleave>Odadan çık</button></div></div>`+pls+
-    `<form class="spadd" id="spF" novalidate><input id="spU" placeholder="https://www.spotify.com/wrapped-share/..." autocomplete="off" aria-label="Wrapped linki"><button class="rmgo">Ekle</button></form>`+
-    `<p class="rms" id="spM" aria-live="polite">${esc(spErr||spMsg||(mine?mine+" kartın var":"Wrapped linkini yapıştır"))}</p>`+
-    `<div class="spg">${r.cards.length?r.cards.map((c,i)=>`<a class="spc" style="--i:${i}" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}<div class="spn"><b>${esc(c.title||"Wrapped")}</b><small>${esc(c.by)}</small></div>${c.o===PROF.id||host?`<button class="spx" data-spdel="${esc(c.id)}" title="Sil" aria-label="Sil">×</button>`:""}</a>`).join(""):'<p class="spe">Henüz kart yok. İlk Wrapped linkini sen ekle.</p>'}</div>`;
-  if(keepVal)$("spU").value=keepVal;if(focus)$("spU").focus()
+  const byId=id=>r.players.find(p=>p.id===id);
+  const rank=[...r.players].sort((a,c)=>c.score-a.score);
+  const head=`<div class="obrh"><div><small class="rms">Spotify Wrapped${r.n?" · "+esc(r.n):""}</small><h1>Oda <span class="rmcode">${r.code}</span></h1></div>`+
+    `<div class="obra"><button data-cp="${esc(link)}" data-obcp>Linki kopyala</button><button data-spleave>Odadan çık</button></div></div>`;
+  const pls=sc=>`<ul class="obpl">${r.players.map(p=>`<li class="${p.here?"":"away"}">${obAv(p)}<span>${esc(p.name)}${p.id===PROF.id?" (sen)":""}</span>${sc?`<b>${p.score}</b>`:`<small class="rms">${p.cards} kart</small>`}${p.id===r.host?'<em title="Oda sahibi">★</em>':""}</li>`).join("")}</ul>`;
+  const err=spErr?`<p class="obe">${esc(spErr)}</p>`:"";
+  if(r.st==="lobby"){
+    b.innerHTML=head+pls(false)+
+      `<form class="spadd" id="spF" novalidate><input id="spU" placeholder="https://www.spotify.com/wrapped-share/..." autocomplete="off" aria-label="Wrapped linki"><button class="rmgo">Ekle</button></form>`+
+      `<p class="rms" id="spM" aria-live="polite">${esc(spErr||spMsg||"Wrapped linkini yapıştır. Kimin eklediği gizli kalır; kartların sadece sana görünür.")}</p>`+
+      (r.mine.length?`<h2 class="obsh">Senin kartların</h2><div class="spg">${r.mine.map((c,n)=>`<div class="spc" style="--i:${n}">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}<div class="spn"><b>${esc(c.title||"Wrapped")}</b></div><button class="spx" data-spdel="${esc(c.id)}" title="Sil" aria-label="Sil">×</button></div>`).join("")}</div>`:"")+
+      `<div class="obwait">${host?`<p class="rms">Odada ${r.ncards} kart var. Herkes ekleyince başlat.</p><button class="rmgo" data-spd="start">Oyunu başlat</button>`:`<p class="rms">Odada ${r.ncards} kart var. Oda sahibinin başlatması bekleniyor…</p>`}</div>`;
+    if(keepVal)$("spU").value=keepVal;if(focus)$("spU").focus();return}
+  if(r.st==="end"){
+    b.innerHTML=head+`<div class="obend"><h1>Sonuçlar</h1><ol class="spsc">${rank.map((p,n)=>`<li class="${n===0?"top":""}">${obAv(p)}<span>${esc(p.name)}${p.id===PROF.id?" (sen)":""}</span><b>${p.score}</b></li>`).join("")}</ol></div>`+
+      `<h2 class="obsh">Kartlar kimin?</h2><div class="spg">${r.all.map(spCard).join("")}</div>`+
+      `<div class="obact">${host?'<button class="rmgo" data-spd="lobby">Yeni oyun</button>':'<p class="rms">Oda sahibi yeni bir oyun başlatabilir.</p>'}</div>`;return}
+  const c=r.cur,rev=!!r.rev,need=Math.max(1,r.players.filter(p=>p.here).length-1),got=Object.keys(r.guesses).length;   // everyone here but the card's owner guesses
+  const my=r.guesses[PROF.id];
+  let mid="";
+  if(rev){
+    const ow=byId(c.o),right=Object.entries(r.guesses).filter(([,g])=>g===c.o).map(([pid])=>byId(pid)).filter(Boolean);
+    mid=`<p class="spans">Bu <b>${esc(c.by)}</b> adlı kişinin Wrapped'ı</p>`+
+      `<p class="rms">${right.length?"Doğru bilenler: "+right.map(p=>esc(p.name)).join(", "):"Kimse bilemedi"}</p>`+
+      `<div class="spgs">${r.players.map(p=>`<span class="spg1 ${p.id===c.o?"ok":(r.guesses[PROF.id]===p.id?"no":"dim")}">${obAv(p,"sm")}${esc(p.name)}</span>`).join("")}</div>`+
+      `<p class="rms"><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Wrapped'ı Spotify'da aç</a></p>`+
+      (host?`<button class="rmgo" data-spd="next">${r.k+1>=r.total?"Sonuçları gör":"Sonraki kart"}</button>`:'<p class="rms">Sonraki kart birazdan gelir…</p>');
+  }else if(c.mine){
+    mid=`<p class="spans">Bu senin kartın</p><p class="rms">Arkadaşların sahibini tahmin ediyor. ${got}/${need} kişi tahmin etti.</p>`+
+      (host?'<button data-spd="skip">Beklemeden göster</button>':"");
+  }else{
+    mid=`<p class="spans">Bu kimin Wrapped'ı?</p>`+
+      `<div class="spgs">${r.players.map(p=>`<button class="spg1${my===p.id?" sel":""}" data-spg="${esc(p.id)}">${obAv(p,"sm")}${esc(p.name)}</button>`).join("")}</div>`+
+      `<p class="rms">${got}/${need} kişi tahmin etti${my?" · tahminini değiştirebilirsin":""}</p>`+
+      (host&&got>0?'<button data-spd="skip">Beklemeden göster</button>':"");
+  }
+  b.innerHTML=head+`<div class="obtop"><div><b>Kart ${r.k+1}/${r.total}</b></div></div><div class="obbar"><i style="width:${(r.k+(rev?1:0))/r.total*100}%"></i></div>`+err+
+    `<div class="spcur">${c.img?`<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">`:""}${c.title?`<b>${esc(c.title)}</b>`:""}${mid}</div>`+pls(true)
 }
 $("spBody").addEventListener("click",e=>{
   if(e.target.closest("#spMk")){spCreate(e.target.closest("#spMk"));return}
   const cp=e.target.closest("[data-obcp]");if(cp){copyBtn(cp);return}
   if(e.target.closest("[data-spleave]")){spStop();SPR=null;go("spotify");return}
-  const d=e.target.closest("[data-spdel]");if(d){e.preventDefault();e.stopPropagation();if(confirm("Bu kart silinsin mi?"))spDo({op:"del",id:d.dataset.spdel})}
+  const d=e.target.closest("[data-spdel]");if(d){e.preventDefault();e.stopPropagation();if(confirm("Bu kart silinsin mi?"))spDo({op:"del",id:d.dataset.spdel});return}
+  const g=e.target.closest("[data-spg]");if(g&&SPR&&SPR.st==="play"&&!SPR.rev){SPR.guesses[PROF.id]=g.dataset.spg;drawSp(true);spDo({op:"guess",pid:g.dataset.spg});return}
+  const a=e.target.closest("[data-spd]");if(a)spDo({op:a.dataset.spd});
 });
 $("spBody").addEventListener("submit",async e=>{
   if(e.target.id==="spJn"){e.preventDefault();const c=$("spJc").value.trim().toUpperCase();if(c)go("sp/"+c);return}
