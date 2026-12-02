@@ -161,6 +161,15 @@ main.enter .card{animation:fadeUp .55s calc(.16s + var(--i,0) * .07s) var(--ease
 .obwin img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.obwin figcaption{padding:12px;font-size:22px;font-weight:800;background:var(--panel)}
 .obact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.obact button{padding:10px 18px}
 @media (max-width:560px){.obvs{grid-template-columns:1fr 1fr;gap:8px}.obor{display:none}.obc span{font-size:14px;padding:8px 6px}}
+.spw{margin-top:24px}.spw h1{margin:0 0 4px;font-size:clamp(26px,5vw,36px)}
+.spg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+.spc{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:14px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:transform .3s var(--ease),border-color .25s,box-shadow .3s;animation:fadeUp .5s calc(var(--i,0) * .05s) var(--ease) both}
+.spc:hover{transform:translateY(-4px);border-color:#1ed760;box-shadow:0 14px 30px -14px rgba(30,215,96,.5)}
+.spc img{display:block;width:100%;height:auto;background:var(--panel)}
+.spc .spn{padding:10px 12px 12px}.spc b{display:block;font-size:14px;line-height:1.3}.spc small{color:var(--mute);font-size:12px}
+.spc .spx{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;border-radius:50%;font-size:16px;line-height:1;color:#fff;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25)}
+.spc .spx:hover{background:#c0392b}
+.spe{grid-column:1/-1;color:var(--mute);text-align:center;padding:36px 0}
 .page{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:24px}
 .page h1{margin:0 0 8px;font-size:28px}
 .page p{margin:0;color:var(--mute)}
@@ -466,6 +475,16 @@ main#v-room.wide{max-width:1600px;padding-top:12px;padding-bottom:12px}
 </form></div>
 <main id="v-ob" hidden>
   <section class="obw" id="obBody"></section>
+</main>
+
+<main id="v-sp" hidden>
+  <section class="rmc spw">
+    <h1>Spotify Wrapped</h1>
+    <p class="rms">Spotify'da Wrapped kartını paylaş, "Bağlantıyı kopyala" de ve linki buraya yapıştır.</p>
+    <form id="spF" class="jnf" novalidate><input id="spU" placeholder="https://www.spotify.com/wrapped-share/..." autocomplete="off" aria-label="Wrapped linki"><button class="rmgo">Ekle</button></form>
+    <output id="spM" aria-live="polite"></output>
+  </section>
+  <div class="spg" id="spList"></div>
 </main>
 
 <main id="v-page" hidden>
@@ -1037,11 +1056,35 @@ addEventListener("storage",e=>{
 });
 function refreshView(){const k=cur();if(k==="admin")drawAdmin();else if(k==="instagram"){drawRmForm();drawRooms()}else if(k.startsWith("oda/"))drawRoom(true)}
 
+/* ---------- Spotify Wrapped: share links everyone added; the card's picture comes from Spotify ---------- */
+let SPL=[];
+async function drawSp(){
+  try{const r=await fetch("/api/lobby?wr=1",{cache:"no-store"});SPL=r.ok?await r.json():[]}catch(e){SPL=[]}
+  const can=c=>(PROF&&c.owner===PROF.id)||(SRV&&SRV.admin);
+  $("spList").innerHTML=SPL.length?SPL.map((c,i)=>`<a class="spc" style="--i:${i}" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}<div class="spn"><b>${esc(c.title||"Wrapped")}</b><small>${esc(c.name)}</small></div>${can(c)?`<button class="spx" data-spdel="${c.id}" title="Sil" aria-label="Sil">×</button>`:""}</a>`).join(""):'<p class="spe">Henüz kart yok. İlk Wrapped kartını sen ekle.</p>'
+}
+$("spF").addEventListener("submit",async e=>{
+  e.preventDefault();const m=$("spM"),u=$("spU").value.trim();
+  if(!u){m.textContent="Linki yapıştır";return}
+  if(!PROF){m.textContent="Önce sağ üstten bir ad ve avatar seç";openProf();return}
+  m.textContent="Ekleniyor…";
+  try{const r=await fetch("/api/lobby",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({wrAdd:{url:u,me:meObj()}})});const d=await r.json().catch(()=>({}));
+    if(!r.ok){m.textContent=d.error||"Olmadı";return}
+    $("spU").value="";m.textContent="Eklendi";drawSp()}catch(x){m.textContent="Bağlantı hatası, tekrar dene"}
+});
+$("spList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-spdel]");if(!b)return;e.preventDefault();e.stopPropagation();
+  if(!confirm("Bu kart silinsin mi?"))return;
+  try{const r=await fetch("/api/lobby",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({wrDel:{id:+b.dataset.spdel,me:meObj()}})});if(!r.ok){const d=await r.json().catch(()=>({}));$("spM").textContent=d.error||"Olmadı"}}catch(x){}
+  drawSp()
+});
+
 function route(){
-  const k=cur(),room=k.startsWith("oda/"),ig=k==="instagram",adm=k==="admin",ob=k==="omubumu"||k.startsWith("ob/"),home=!room&&!adm&&!ob&&!TITLES[k];
-  const show=home?$("v-home"):ig?$("v-ig"):room?$("v-room"):adm?$("v-admin"):ob?$("v-ob"):$("v-page");
+  const k=cur(),room=k.startsWith("oda/"),ig=k==="instagram",sp=k==="spotify",adm=k==="admin",ob=k==="omubumu"||k.startsWith("ob/"),home=!room&&!adm&&!ob&&!TITLES[k];
+  const show=home?$("v-home"):ig?$("v-ig"):sp?$("v-sp"):room?$("v-room"):adm?$("v-admin"):ob?$("v-ob"):$("v-page");
   for(const m of document.querySelectorAll("main")){const on=m===show;m.hidden=!on;m.classList.remove("enter");if(on){void m.offsetWidth;m.classList.add("enter")}}
   if(ig){drawRmForm();drawRooms()}
+  if(sp)drawSp();
   if(adm)drawAdmin();
   if(ob)drawOb();
   if(!ob)obStop();
