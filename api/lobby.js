@@ -11,6 +11,9 @@
                                          (Instagram's own embed page tells it; when Instagram does not answer the link is let through)
    POST /api/lobby {deleteUser: u}    -> (lobby admin) removes that account and signs it out everywhere (admins can not be removed)
    POST /api/lobby {renameUser: {u, to}} -> (lobby admin) a new name for an account; it stays signed in (an admin's name can change only in its capitals)
+   GET  /api/lobby?wr=1               -> the Spotify Wrapped cards everyone added: [{id, owner, name, url, title, img, created}]
+   POST /api/lobby {wrAdd: {url, me}} -> adds a Wrapped share link (only spotify.com ones; its title and picture are read from the link's page)
+   POST /api/lobby {wrDel: {id, me}}  -> removes a card: its owner or the lobby admin
    GET  /api/lobby?ob=<code>&me=<id> -> an O mu? Bu mu? room (the player is marked as here); 404 when there is none
    POST /api/lobby {ob: {op: "create", me, t, n, size}} -> a new room, the player is its owner: {code}
    POST /api/lobby {ob: {op, code, me, ...}}           -> join / leave / vote {side} / start / lobby / skip (api/_obroom.js has the rules)
@@ -36,6 +39,7 @@ const setup = () => ready ??= (async () => {
     "CREATE TABLE IF NOT EXISTS lobby_users (u TEXT PRIMARY KEY, name TEXT NOT NULL, salt TEXT NOT NULL, ph TEXT NOT NULL, ip TEXT NOT NULL DEFAULT '', created TEXT NOT NULL DEFAULT (datetime('now')))",
     "CREATE TABLE IF NOT EXISTS lobby_sessions (h TEXT PRIMARY KEY, u TEXT NOT NULL DEFAULT '', created TEXT NOT NULL DEFAULT (datetime('now')))",
     "CREATE TABLE IF NOT EXISTS lobby_fails (ip TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, until INTEGER NOT NULL DEFAULT 0)",
+    "CREATE TABLE IF NOT EXISTS lobby_wrapped (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, name TEXT NOT NULL, url TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', img TEXT NOT NULL DEFAULT '', created TEXT NOT NULL DEFAULT (datetime('now')))",
     "CREATE TABLE IF NOT EXISTS lobby_rooms (code TEXT PRIMARY KEY, game TEXT NOT NULL, data TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL DEFAULT 0)"
   ], "write");
   /* a lobby_sessions table from the first (one password) version has no user column */
@@ -50,6 +54,21 @@ async function signedIn(req) {
   const row = (await client().execute({ sql: "SELECT u.u, u.name FROM lobby_sessions s JOIN lobby_users u ON u.u = s.u WHERE s.h = ?", args: [hash(t)] })).rows[0];
   return row ? { u: String(row.u), name: String(row.name), admin: ADMINS.has(String(row.u)) } : null;
 }
+/* Spotify Wrapped share links: only spotify.com pages; the card's title and picture come from the page's own meta tags */
+const SP_HOST = /^(www\.)?spotify\.com$/, SP_IMG = /(^|\.)(spotifycdn\.com|scdn\.co)$/;
+const unent = t => String(t).replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const metaOf = (html, p) => { const m = new RegExp("<meta[^>]+property=\"" + p + "\"[^>]+content=\"([^\"]*)\"", "i").exec(html); return m ? unent(m[1]) : "" };
+async function wrapped(link) {
+  let u; try { u = new URL(String(link).trim()) } catch (e) { return { error: "Bu bir link değil" } }
+  if (u.protocol !== "https:" || !SP_HOST.test(u.hostname) || !/wrapped/i.test(u.pathname) || u.href.length > 700) return { error: "Sadece Spotify Wrapped paylaşım linki (spotify.com/wrapped-share/...)" };
+  let r; try { r = await fetch(u.href, { redirect: "follow", headers: { "user-agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(6000) }) } catch (e) { return { error: "Spotify açılmadı, tekrar dene" } }
+  if (!r.ok || !SP_HOST.test(new URL(r.url).hostname)) return { error: "Bu link açılmıyor" };
+  const t = (await r.text()).slice(0, 200000), title = metaOf(t, "og:title").slice(0, 120), img = metaOf(t, "og:image");
+  let ok = ""; try { const iu = new URL(img); if (iu.protocol === "https:" && SP_IMG.test(iu.hostname)) ok = iu.href } catch (e) {}
+  if (!title && !ok) return { error: "Bu link bir Wrapped kartı gibi görünmüyor" };
+  return { url: u.href, title, img: ok };
+}
+
 /* the lobby page, told who is signed in (it then shows that user, not its own login box) */
 const lobbyPage = me => me ? file("index.html").toString("utf8").replace("<head>",
   "<head><script>window.LB_ME=" + JSON.stringify({ name: me.name, admin: me.admin }).replace(/</g, "\\u003c") + "</script>") : file("index.html");
@@ -159,6 +178,10 @@ export default async function handler(req, res) {
           return res.status(200).json({ ok: true, unknown: !t });
         } catch (e) { return res.status(200).json({ ok: true, unknown: true }) }
       }
+      if (req.query?.wr) {   // the Spotify Wrapped cards
+        const rows = (await client().execute("SELECT id, owner, name, url, title, img, created FROM lobby_wrapped ORDER BY id DESC LIMIT 300")).rows;
+        return res.status(200).json(rows.map(x => ({ id: Number(x.id), owner: String(x.owner), name: String(x.name), url: String(x.url), title: String(x.title), img: String(x.img), created: String(x.created) })));
+      }
       if (req.query?.users) {   // the accounts, for the lobby's Kontrol paneli
         const me = await signedIn(req);
         if (!me || !me.admin) return res.status(403).json({ error: "Sadece admin" });
@@ -177,6 +200,24 @@ export default async function handler(req, res) {
     }
     if (req.method !== "POST") return res.status(405).json({ error: "GET or POST" });
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+    if (b.wrAdd && typeof b.wrAdd === "object") {
+      const me = OBR.cleanMe(b.wrAdd.me);
+      if (!me) return res.status(400).json({ error: "Önce bir ad ve avatar seç" });
+      if (Number((await client().execute({ sql: "SELECT COUNT(*) n FROM lobby_wrapped WHERE owner = ?", args: [me.id] })).rows[0].n) >= 12) return res.status(400).json({ error: "En fazla 12 kart ekleyebilirsin, birini sil" });
+      const w = await wrapped(b.wrAdd.url);
+      if (w.error) return res.status(400).json({ error: w.error });
+      if ((await client().execute({ sql: "SELECT 1 FROM lobby_wrapped WHERE url = ?", args: [w.url] })).rows.length) return res.status(409).json({ error: "Bu kart zaten eklenmiş" });
+      await client().execute({ sql: "INSERT INTO lobby_wrapped (owner, name, url, title, img) VALUES (?, ?, ?, ?, ?)", args: [me.id, me.name, w.url, w.title, w.img] });
+      return res.status(200).json({ ok: true });
+    }
+    if (b.wrDel && typeof b.wrDel === "object") {
+      const id = Number(b.wrDel.id), me = OBR.cleanMe(b.wrDel.me), adm = (await signedIn(req))?.admin;
+      const row = (await client().execute({ sql: "SELECT owner FROM lobby_wrapped WHERE id = ?", args: [id] })).rows[0];
+      if (!row) return res.status(404).json({ error: "Kart bulunamadı" });
+      if (!adm && !(me && me.id === String(row.owner))) return res.status(403).json({ error: "Sadece kendi kartını silebilirsin" });
+      await client().execute({ sql: "DELETE FROM lobby_wrapped WHERE id = ?", args: [id] });
+      return res.status(200).json({ ok: true });
+    }
     if (b.ob && typeof b.ob === "object") {
       const o = b.ob, me = OBR.cleanMe(o.me);
       if (!me) return res.status(400).json({ error: "Önce bir ad ve avatar seç (2-20 karakter)" });
