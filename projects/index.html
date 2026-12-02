@@ -66,7 +66,7 @@ h1{font-size:clamp(46px,11vw,92px);font-weight:800;margin:0;letter-spacing:-.03e
 .go{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--a)}
 .go i{font-style:normal;display:inline-block;transition:transform .35s var(--ease)}
 .card:hover .go i{transform:translateX(7px)}
-.foot{text-align:center;color:var(--mute);font-size:13px;margin-top:44px;animation:rise .8s .7s var(--ease) both}
+.foot b{color:var(--ink);font-weight:700}.foot{text-align:center;color:var(--mute);font-size:13px;margin-top:44px;animation:rise .8s .7s var(--ease) both}
 @media(max-width:760px){.card{min-height:0}}
 @media(hover:none){.card{transform:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -108,7 +108,7 @@ h1{font-size:clamp(46px,11vw,92px);font-weight:800;margin:0;letter-spacing:-.03e
       <div class="go">Open <i>→</i></div>
     </a>
   </nav>
-  <p class="foot">preju.vercel.app</p>
+  <p class="foot" id="upd" hidden></p>
 </main>
 <script>
 /* tilt + spotlight that follow the pointer */
@@ -123,6 +123,20 @@ h1{font-size:clamp(46px,11vw,92px);font-weight:800;margin:0;letter-spacing:-.03e
     });
     c.addEventListener("pointerleave",function(){c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")});
   });
+})();
+</script>
+<script>
+/* "Last updated": the time the tracker page (/nihor) carries in its site-updated meta; only the start of the page is read */
+(async function(){
+  try{
+    var r=await fetch("/nihor",{cache:"no-cache"}),rd=r.body.getReader(),dec=new TextDecoder(),t="",m;
+    while(!(m=/name="site-updated" content="([^"]+)"/.exec(t))){var x=await rd.read();if(x.done)break;t+=dec.decode(x.value,{stream:true});if(t.length>30000)break}
+    rd.cancel();
+    var d=m&&new Date(m[1]);if(!d||isNaN(d))return;
+    var el=document.getElementById("upd");
+    el.innerHTML="Last updated · <b>"+d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+"</b> "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+    el.title=d.toString();el.hidden=false;
+  }catch(e){}
 })();
 </script>
 </body>
