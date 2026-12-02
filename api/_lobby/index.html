@@ -161,7 +161,8 @@ main.enter .card{animation:fadeUp .55s calc(.16s + var(--i,0) * .07s) var(--ease
 .obwin img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.obwin figcaption{padding:12px;font-size:22px;font-weight:800;background:var(--panel)}
 .obact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.obact button{padding:10px 18px}
 @media (max-width:560px){.obvs{grid-template-columns:1fr 1fr;gap:8px}.obor{display:none}.obc span{font-size:14px;padding:8px 6px}}
-.spw{margin-top:24px}.spw h1{margin:0 0 4px;font-size:clamp(26px,5vw,36px)}
+.spadd{display:flex;gap:8px;margin:14px 0 4px}.spadd input{flex:1;min-width:0;padding:10px 12px;font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--line);border-radius:9px}
+.spadd input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 20%,transparent)}.spadd .rmgo{padding:10px 18px}
 .spg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
 .spc{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:14px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:transform .3s var(--ease),border-color .25s,box-shadow .3s;animation:fadeUp .5s calc(var(--i,0) * .05s) var(--ease) both}
 .spc:hover{transform:translateY(-4px);border-color:#1ed760;box-shadow:0 14px 30px -14px rgba(30,215,96,.5)}
@@ -478,13 +479,7 @@ main#v-room.wide{max-width:1600px;padding-top:12px;padding-bottom:12px}
 </main>
 
 <main id="v-sp" hidden>
-  <section class="rmc spw">
-    <h1>Spotify Wrapped</h1>
-    <p class="rms">Spotify'da Wrapped kartını paylaş, "Bağlantıyı kopyala" de ve linki buraya yapıştır.</p>
-    <form id="spF" class="jnf" novalidate><input id="spU" placeholder="https://www.spotify.com/wrapped-share/..." autocomplete="off" aria-label="Wrapped linki"><button class="rmgo">Ekle</button></form>
-    <output id="spM" aria-live="polite"></output>
-  </section>
-  <div class="spg" id="spList"></div>
+  <section class="obw" id="spBody"></section>
 </main>
 
 <main id="v-page" hidden>
@@ -657,7 +652,7 @@ function drawProf(){const b=$("prB");b.hidden=!PROF;if(PROF)b.innerHTML=`<span c
 $("prB").onclick=()=>openProf();
 document.addEventListener("click",e=>{if(e.target.closest("[data-prof]"))openProf()});
 /* pages that need a profile */
-const needProf=k=>/^(instagram|spotify|omubumu)$|^(oda|ob)\//.test(k);
+const needProf=k=>/^(instagram|spotify|omubumu)$|^(oda|ob|sp)\//.test(k);
 
 /* ---------- test mode ----------
    NEED_LOGIN=false: no login needed while the site is being tested; a tab that is not logged in plays under its own
@@ -1056,31 +1051,70 @@ addEventListener("storage",e=>{
 });
 function refreshView(){const k=cur();if(k==="admin")drawAdmin();else if(k==="instagram"){drawRmForm();drawRooms()}else if(k.startsWith("oda/"))drawRoom(true)}
 
-/* ---------- Spotify Wrapped: share links everyone added; the card's picture comes from Spotify ---------- */
-let SPL=[];
-async function drawSp(){
-  try{const r=await fetch("/api/lobby?wr=1",{cache:"no-store"});SPL=r.ok?await r.json():[]}catch(e){SPL=[]}
-  const can=c=>(PROF&&c.owner===PROF.id)||(SRV&&SRV.admin);
-  $("spList").innerHTML=SPL.length?SPL.map((c,i)=>`<a class="spc" style="--i:${i}" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}<div class="spn"><b>${esc(c.title||"Wrapped")}</b><small>${esc(c.name)}</small></div>${can(c)?`<button class="spx" data-spdel="${c.id}" title="Sil" aria-label="Sil">×</button>`:""}</a>`).join(""):'<p class="spe">Henüz kart yok. İlk Wrapped kartını sen ekle.</p>'
+/* ---------- Spotify Wrapped rooms: everyone in a room adds Wrapped share links, the room shows all the cards ---------- */
+let SPR=null,spTm=0,spCode="",spBusy=false,spErr="",spMsg="";
+const spApi=o=>fetch("/api/lobby",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({sp:{...o,me:meObj()}})}).then(async x=>{const d=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(d.error||"Olmadı"),{room:d.room,code:x.status});return d});
+function spStop(){clearTimeout(spTm);spTm=0;spCode=""}
+async function spPoll(){
+  clearTimeout(spTm);if(!spCode||!PROF)return;
+  try{const x=await fetch(`/api/lobby?sp=${spCode}&me=${PROF.id}`,{cache:"no-store"});
+    if(x.status===404){SPR=null;spErr="Oda bulunamadı: kapanmış ya da kod yanlış.";drawSp();return}
+    const d=await x.json();spErr="";
+    if(!d.players.some(p=>p.id===PROF.id)){await spApi({op:"join",code:spCode}).then(r=>SPR=r).catch(e=>{spErr=e.message;SPR=null})}
+    else if(!SPR||d.v!==SPR.v||d.cards.length!==SPR.cards.length||d.players.length!==SPR.players.length||d.players.some((p,i)=>p.here!==SPR.players[i].here)){SPR=d}
+  }catch(e){}
+  if(cur()==="sp/"+spCode)drawSp(true);
+  if(spCode)spTm=setTimeout(spPoll,3000);
 }
-$("spF").addEventListener("submit",async e=>{
-  e.preventDefault();const m=$("spM"),u=$("spU").value.trim();
-  if(!u){m.textContent="Linki yapıştır";return}
-  if(!PROF){m.textContent="Önce sağ üstten bir ad ve avatar seç";openProf();return}
-  m.textContent="Ekleniyor…";
-  try{const r=await fetch("/api/lobby",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({wrAdd:{url:u,me:meObj()}})});const d=await r.json().catch(()=>({}));
-    if(!r.ok){m.textContent=d.error||"Olmadı";return}
-    $("spU").value="";m.textContent="Eklendi";drawSp()}catch(x){m.textContent="Bağlantı hatası, tekrar dene"}
+async function spDo(o){if(spBusy)return;spBusy=true;try{SPR=await spApi({...o,code:spCode});spErr=""}catch(e){spErr=e.message;if(e.room)SPR=e.room}spBusy=false;drawSp()}
+function drawSp(keep){
+  const b=$("spBody"),k=cur();
+  if(!k.startsWith("sp/")){
+    b.innerHTML=`<div class="obh"><h1>Spotify Wrapped</h1><p class="rms">Bir oda kur, kodu arkadaşlarınla paylaş. Herkes Wrapped linklerini ekler, hepsi odada görünür.</p></div>`+
+      `<section class="obfr"><div><h2>Oda kur</h2><p class="rms">Spotify'da Wrapped kartını paylaş, "Bağlantıyı kopyala" de, odaya yapıştır. İstediğin kadar link ekleyebilirsin.</p>`+
+      `<div class="obfrr"><input id="spN" maxlength="30" placeholder="Oda adı (isteğe bağlı)" autocomplete="off" aria-label="Oda adı" style="flex:1;min-width:160px;padding:9px 11px;font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--line);border-radius:9px"><button class="rmgo" id="spMk">Oda kur</button></div>`+
+      (spErr?`<p class="obe">${esc(spErr)}</p>`:"")+`</div>`+
+      `<form class="objn" id="spJn"><label class="lgl">Koda katıl <input id="spJc" maxlength="8" placeholder="ABCDE" autocomplete="off" spellcheck="false"></label><button class="rmgo">Katıl</button></form></section>`;
+    return}
+  const code=k.slice(3).toUpperCase();
+  if(!PROF){b.innerHTML="";return}
+  if(spCode!==code){spCode=code;SPR=null;spErr="";spMsg="";b.innerHTML=`<p class="rms">Odaya bağlanılıyor…</p>`;spPoll();return}
+  if(!SPR){b.innerHTML=spErr?`<section class="rbox"><h1>Odaya girilemedi</h1><p>${esc(spErr)}</p><a class="rbtn" href="spotify">Spotify Wrapped'a dön</a></section>`:`<p class="rms">Odaya bağlanılıyor…</p>`;return}
+  const r=SPR,host=r.host===PROF.id,link=location.origin+"/123lobby/sp/"+r.code;
+  const keepVal=keep&&$("spU")?$("spU").value:"",focus=keep&&document.activeElement&&document.activeElement.id==="spU";
+  const pls=`<ul class="obpl">${r.players.map(p=>`<li class="${p.here?"":"away"}">${obAv(p)}<span>${esc(p.name)}${p.id===PROF.id?" (sen)":""}</span>${p.id===r.host?'<em title="Oda sahibi">★</em>':""}</li>`).join("")}</ul>`;
+  const mine=r.cards.filter(c=>c.o===PROF.id).length;
+  b.innerHTML=`<div class="obrh"><div><small class="rms">Spotify Wrapped${r.n?" · "+esc(r.n):""}</small><h1>Oda <span class="rmcode">${r.code}</span></h1></div>`+
+    `<div class="obra"><button data-cp="${esc(link)}" data-obcp>Linki kopyala</button><button data-spleave>Odadan çık</button></div></div>`+pls+
+    `<form class="spadd" id="spF" novalidate><input id="spU" placeholder="https://www.spotify.com/wrapped-share/..." autocomplete="off" aria-label="Wrapped linki"><button class="rmgo">Ekle</button></form>`+
+    `<p class="rms" id="spM" aria-live="polite">${esc(spErr||spMsg||(mine?mine+" kartın var":"Wrapped linkini yapıştır"))}</p>`+
+    `<div class="spg">${r.cards.length?r.cards.map((c,i)=>`<a class="spc" style="--i:${i}" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}<div class="spn"><b>${esc(c.title||"Wrapped")}</b><small>${esc(c.by)}</small></div>${c.o===PROF.id||host?`<button class="spx" data-spdel="${esc(c.id)}" title="Sil" aria-label="Sil">×</button>`:""}</a>`).join(""):'<p class="spe">Henüz kart yok. İlk Wrapped linkini sen ekle.</p>'}</div>`;
+  if(keepVal)$("spU").value=keepVal;if(focus)$("spU").focus()
+}
+$("spBody").addEventListener("click",e=>{
+  if(e.target.closest("#spMk")){spCreate(e.target.closest("#spMk"));return}
+  const cp=e.target.closest("[data-obcp]");if(cp){copyBtn(cp);return}
+  if(e.target.closest("[data-spleave]")){spStop();SPR=null;go("spotify");return}
+  const d=e.target.closest("[data-spdel]");if(d){e.preventDefault();e.stopPropagation();if(confirm("Bu kart silinsin mi?"))spDo({op:"del",id:d.dataset.spdel})}
 });
-$("spList").addEventListener("click",async e=>{
-  const b=e.target.closest("[data-spdel]");if(!b)return;e.preventDefault();e.stopPropagation();
-  if(!confirm("Bu kart silinsin mi?"))return;
-  try{const r=await fetch("/api/lobby",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({wrDel:{id:+b.dataset.spdel,me:meObj()}})});if(!r.ok){const d=await r.json().catch(()=>({}));$("spM").textContent=d.error||"Olmadı"}}catch(x){}
-  drawSp()
+$("spBody").addEventListener("submit",async e=>{
+  if(e.target.id==="spJn"){e.preventDefault();const c=$("spJc").value.trim().toUpperCase();if(c)go("sp/"+c);return}
+  if(e.target.id!=="spF")return;e.preventDefault();
+  const u=$("spU").value.trim();if(!u){spMsg="Linki yapıştır";drawSp(true);return}
+  spMsg="Ekleniyor…";drawSp(true);
+  await spDo({op:"add",url:u});
+  if(!spErr){spMsg="Eklendi";if($("spU"))$("spU").value=""}else spMsg=""
+  drawSp(true)
 });
+async function spCreate(btn){
+  if(!PROF){openProf(()=>spCreate(btn));return}
+  btn.disabled=true;
+  try{const d=await spApi({op:"create",n:$("spN").value});go("sp/"+d.code)}catch(e){spErr=e.message;drawSp()}
+  btn.disabled=false;
+}
 
 function route(){
-  const k=cur(),room=k.startsWith("oda/"),ig=k==="instagram",sp=k==="spotify",adm=k==="admin",ob=k==="omubumu"||k.startsWith("ob/"),home=!room&&!adm&&!ob&&!TITLES[k];
+  const k=cur(),room=k.startsWith("oda/"),ig=k==="instagram",sp=k==="spotify"||k.startsWith("sp/"),adm=k==="admin",ob=k==="omubumu"||k.startsWith("ob/"),home=!room&&!adm&&!ob&&!sp&&!TITLES[k];
   const show=home?$("v-home"):ig?$("v-ig"):sp?$("v-sp"):room?$("v-room"):adm?$("v-admin"):ob?$("v-ob"):$("v-page");
   for(const m of document.querySelectorAll("main")){const on=m===show;m.hidden=!on;m.classList.remove("enter");if(on){void m.offsetWidth;m.classList.add("enter")}}
   if(ig){drawRmForm();drawRooms()}
@@ -1088,10 +1122,11 @@ function route(){
   if(adm)drawAdmin();
   if(ob)drawOb();
   if(!ob)obStop();
+  if(!sp)spStop();
   if(needProf(k)&&!PROF)openProf();else if(!needProf(k)&&!PROF)closeProf();
   if(room){RC=k.slice(4).toUpperCase();drawRoom(true)}
-  if(!home&&!room&&!adm&&!ob)$("pgT").textContent=TITLES[k];
-  if(!room)document.title=home?"123 Lobby":adm?"Kontrol paneli · 123 Lobby":ob?"O mu? Bu mu? · 123 Lobby":TITLES[k]+" · 123 Lobby";
+  if(!home&&!room&&!adm&&!ob&&!sp)$("pgT").textContent=TITLES[k];
+  if(!room)document.title=home?"123 Lobby":adm?"Kontrol paneli · 123 Lobby":ob?"O mu? Bu mu? · 123 Lobby":sp?"Spotify Wrapped · 123 Lobby":TITLES[k]+" · 123 Lobby";
   renderNav();window.scrollTo({top:0,behavior:"instant"});
 }
 addEventListener("popstate",route);

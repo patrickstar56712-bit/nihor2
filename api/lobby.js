@@ -11,9 +11,9 @@
                                          (Instagram's own embed page tells it; when Instagram does not answer the link is let through)
    POST /api/lobby {deleteUser: u}    -> (lobby admin) removes that account and signs it out everywhere (admins can not be removed)
    POST /api/lobby {renameUser: {u, to}} -> (lobby admin) a new name for an account; it stays signed in (an admin's name can change only in its capitals)
-   GET  /api/lobby?wr=1               -> the Spotify Wrapped cards everyone added: [{id, owner, name, url, title, img, created}]
-   POST /api/lobby {wrAdd: {url, me}} -> adds a Wrapped share link (only spotify.com ones; its title and picture are read from the link's page)
-   POST /api/lobby {wrDel: {id, me}}  -> removes a card: its owner or the lobby admin
+   GET  /api/lobby?sp=<code>&me=<id>  -> a Spotify Wrapped room (the player is marked as here); 404 when there is none
+   POST /api/lobby {sp: {op: "create", me, n}} -> a new room: {code}
+   POST /api/lobby {sp: {op, code, me, ...}}    -> join / add {url} / del {id} (api/_sproom.js has the rules; a link is checked against spotify.com and its title and picture are read from the page)
    GET  /api/lobby?ob=<code>&me=<id> -> an O mu? Bu mu? room (the player is marked as here); 404 when there is none
    POST /api/lobby {ob: {op: "create", me, t, n, size}} -> a new room, the player is its owner: {code}
    POST /api/lobby {ob: {op, code, me, ...}}           -> join / leave / vote {side} / start / lobby / skip (api/_obroom.js has the rules)
@@ -23,6 +23,7 @@ import { readFileSync } from "node:fs";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { client, missing, hash, isAdmin } from "./_db.js";
 import * as OBR from "./_obroom.js";
+import * as SPR from "./_sproom.js";
 
 const TRIES = 5, LOCK = 15 * 60, AGE = 30 * 86400, REGS = 5;
 const cookie = (v, age) => `nh_lb=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
@@ -39,7 +40,6 @@ const setup = () => ready ??= (async () => {
     "CREATE TABLE IF NOT EXISTS lobby_users (u TEXT PRIMARY KEY, name TEXT NOT NULL, salt TEXT NOT NULL, ph TEXT NOT NULL, ip TEXT NOT NULL DEFAULT '', created TEXT NOT NULL DEFAULT (datetime('now')))",
     "CREATE TABLE IF NOT EXISTS lobby_sessions (h TEXT PRIMARY KEY, u TEXT NOT NULL DEFAULT '', created TEXT NOT NULL DEFAULT (datetime('now')))",
     "CREATE TABLE IF NOT EXISTS lobby_fails (ip TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, until INTEGER NOT NULL DEFAULT 0)",
-    "CREATE TABLE IF NOT EXISTS lobby_wrapped (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, name TEXT NOT NULL, url TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', img TEXT NOT NULL DEFAULT '', created TEXT NOT NULL DEFAULT (datetime('now')))",
     "CREATE TABLE IF NOT EXISTS lobby_rooms (code TEXT PRIMARY KEY, game TEXT NOT NULL, data TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL DEFAULT 0)"
   ], "write");
   /* a lobby_sessions table from the first (one password) version has no user column */
@@ -73,17 +73,17 @@ async function wrapped(link) {
 const lobbyPage = me => me ? file("index.html").toString("utf8").replace("<head>",
   "<head><script>window.LB_ME=" + JSON.stringify({ name: me.name, admin: me.admin }).replace(/</g, "\\u003c") + "</script>") : file("index.html");
 /* read a room, let fn change it (true = save), save it only if nobody saved it meanwhile (else read again); an empty room goes */
-async function obChange(code, fn) {
+async function obChange(code, fn, game = "ob", mod = OBR) {
   if (!/^[A-Z0-9]{4,8}$/.test(code)) return null;
   for (let i = 0; i < 5; i++) {
-    const row = (await client().execute({ sql: "SELECT data, v FROM lobby_rooms WHERE code = ? AND game = 'ob'", args: [code] })).rows[0];
+    const row = (await client().execute({ sql: "SELECT data, v FROM lobby_rooms WHERE code = ? AND game = ?", args: [code, game] })).rows[0];
     if (!row) return null;
     const rm = JSON.parse(String(row.data)), now = Date.now();
-    if (!fn(rm, now)) return OBR.view(rm, now);
+    if (!fn(rm, now)) return mod.view(rm, now);
     if (!rm.players.length) { await client().execute({ sql: "DELETE FROM lobby_rooms WHERE code = ?", args: [code] }); return null }
     const v = Number(row.v) + 1;rm.v = v;
     const x = await client().execute({ sql: "UPDATE lobby_rooms SET data = ?, v = ?, updated = ? WHERE code = ? AND v = ?", args: [JSON.stringify(rm), v, now, code, Number(row.v)] });
-    if (x.rowsAffected) return OBR.view(rm, now);
+    if (x.rowsAffected) return mod.view(rm, now);
   }
   throw new Error("Oda şu an çok meşgul, tekrar dene");
 }
@@ -167,6 +167,13 @@ export default async function handler(req, res) {
           return OBR.tick(rm, now) || ch });
         return out ? res.status(200).json(out) : res.status(404).json({ error: "Oda bulunamadı" });
       }
+      if (req.query?.sp) {   // a Spotify Wrapped room, read every few seconds by the people in it
+        const code = String(req.query.sp).toUpperCase(), id = String(req.query.me || "");
+        const out = await obChange(code, (rm, now) => { const p = rm.players.find(x => x.id === id);
+          if (p && now - p.seen > 5000) { p.seen = now; return true }   // "here" is written at most every 5 s
+          return false }, "sp", SPR);
+        return out ? res.status(200).json(out) : res.status(404).json({ error: "Oda bulunamadı" });
+      }
       if (req.query?.check) {   // a reels link before it is saved in a room
         const c = String(req.query.check);
         if (!/^[A-Za-z0-9_-]{5,40}$/.test(c)) return res.status(400).json({ ok: false, why: "broken" });
@@ -177,10 +184,6 @@ export default async function handler(req, res) {
           if (/EmbeddedMediaImage/.test(t) && !/EmbeddedMediaVideo|video_url|"is_video":true/.test(t)) return res.status(200).json({ ok: false, why: "photo" });
           return res.status(200).json({ ok: true, unknown: !t });
         } catch (e) { return res.status(200).json({ ok: true, unknown: true }) }
-      }
-      if (req.query?.wr) {   // the Spotify Wrapped cards
-        const rows = (await client().execute("SELECT id, owner, name, url, title, img, created FROM lobby_wrapped ORDER BY id DESC LIMIT 300")).rows;
-        return res.status(200).json(rows.map(x => ({ id: Number(x.id), owner: String(x.owner), name: String(x.name), url: String(x.url), title: String(x.title), img: String(x.img), created: String(x.created) })));
       }
       if (req.query?.users) {   // the accounts, for the lobby's Kontrol paneli
         const me = await signedIn(req);
@@ -200,23 +203,30 @@ export default async function handler(req, res) {
     }
     if (req.method !== "POST") return res.status(405).json({ error: "GET or POST" });
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-    if (b.wrAdd && typeof b.wrAdd === "object") {
-      const me = OBR.cleanMe(b.wrAdd.me);
-      if (!me) return res.status(400).json({ error: "Önce bir ad ve avatar seç" });
-      if (Number((await client().execute({ sql: "SELECT COUNT(*) n FROM lobby_wrapped WHERE owner = ?", args: [me.id] })).rows[0].n) >= 12) return res.status(400).json({ error: "En fazla 12 kart ekleyebilirsin, birini sil" });
-      const w = await wrapped(b.wrAdd.url);
-      if (w.error) return res.status(400).json({ error: w.error });
-      if ((await client().execute({ sql: "SELECT 1 FROM lobby_wrapped WHERE url = ?", args: [w.url] })).rows.length) return res.status(409).json({ error: "Bu kart zaten eklenmiş" });
-      await client().execute({ sql: "INSERT INTO lobby_wrapped (owner, name, url, title, img) VALUES (?, ?, ?, ?, ?)", args: [me.id, me.name, w.url, w.title, w.img] });
-      return res.status(200).json({ ok: true });
-    }
-    if (b.wrDel && typeof b.wrDel === "object") {
-      const id = Number(b.wrDel.id), me = OBR.cleanMe(b.wrDel.me), adm = (await signedIn(req))?.admin;
-      const row = (await client().execute({ sql: "SELECT owner FROM lobby_wrapped WHERE id = ?", args: [id] })).rows[0];
-      if (!row) return res.status(404).json({ error: "Kart bulunamadı" });
-      if (!adm && !(me && me.id === String(row.owner))) return res.status(403).json({ error: "Sadece kendi kartını silebilirsin" });
-      await client().execute({ sql: "DELETE FROM lobby_wrapped WHERE id = ?", args: [id] });
-      return res.status(200).json({ ok: true });
+    if (b.sp && typeof b.sp === "object") {
+      const o = b.sp, me = SPR.cleanMe(o.me);
+      if (!me) return res.status(400).json({ error: "Önce bir ad ve avatar seç (2-20 karakter)" });
+      const now = Date.now();
+      if (o.op === "create") {
+        const rm = SPR.create(me, o.n, now);
+        await client().execute("DELETE FROM lobby_rooms WHERE updated < " + (now - 6 * 3600e3));   // old rooms go
+        for (let i = 0; i < 5; i++) {
+          const x = await client().execute({ sql: "INSERT OR IGNORE INTO lobby_rooms (code, game, data, v, updated) VALUES (?, 'sp', ?, 0, ?)", args: [rm.code, JSON.stringify(rm), now] });
+          if (x.rowsAffected) return res.status(200).json({ code: rm.code });
+          rm.code = SPR.newCode();
+        }
+        return res.status(500).json({ error: "Oda kurulamadı, tekrar dene" });
+      }
+      if (o.op === "add") {   // the link is read from Spotify before the room is touched
+        const w = await wrapped(o.url);
+        if (w.error) return res.status(400).json({ error: w.error });
+        o.card = w;
+      }
+      let err = "";
+      const out = await obChange(String(o.code || "").toUpperCase(), (rm, now) => { err = SPR.op(rm, me, o, now); return !err }, "sp", SPR);
+      if (!out) return res.status(404).json({ error: "Oda bulunamadı" });
+      if (err) return res.status(400).json({ error: err, room: out });
+      return res.status(200).json(out);
     }
     if (b.ob && typeof b.ob === "object") {
       const o = b.ob, me = OBR.cleanMe(o.me);
