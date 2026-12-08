@@ -12,9 +12,10 @@
    POST /api/lobby {deleteUser: u}    -> (lobby admin) removes that account and signs it out everywhere (admins can not be removed)
    POST /api/lobby {renameUser: {u, to}} -> (lobby admin) a new name for an account; it stays signed in (an admin's name can change only in its capitals)
    GET  /api/lobby?sp=<code>&me=<id>  -> a Spotify Wrapped room, a guessing game (the player is marked as here); 404 when there is none
+   GET  /api/lobby?spimg=<id>         -> a room's picture (the id is random; nothing in it tells whose it is)
    POST /api/lobby {sp: {op: "create", me, n}} -> a new room: {code}
-   POST /api/lobby {sp: {op, code, me, ...}}    -> join / add {url} / del {id} / start / guess {pid} / skip / next / lobby
-                                                   (api/_sproom.js has the rules; a link is checked against spotify.com and its title and picture are read from the page)
+   POST /api/lobby {sp: {op, code, me, ...}}    -> join / add {img: data URL of a jpeg, png or webp, up to ~600 KB} / del / start / guess {pid} / skip / lobby
+                                                   (api/_sproom.js has the rules; one picture per player, it replaces the old one)
    GET  /api/lobby?ob=<code>&me=<id> -> an O mu? Bu mu? room (the player is marked as here); 404 when there is none
    POST /api/lobby {ob: {op: "create", me, t, n, size}} -> a new room, the player is its owner: {code}
    POST /api/lobby {ob: {op, code, me, ...}}           -> join / leave / vote {side} / start / lobby / skip (api/_obroom.js has the rules)
@@ -41,6 +42,7 @@ const setup = () => ready ??= (async () => {
     "CREATE TABLE IF NOT EXISTS lobby_users (u TEXT PRIMARY KEY, name TEXT NOT NULL, salt TEXT NOT NULL, ph TEXT NOT NULL, ip TEXT NOT NULL DEFAULT '', created TEXT NOT NULL DEFAULT (datetime('now')))",
     "CREATE TABLE IF NOT EXISTS lobby_sessions (h TEXT PRIMARY KEY, u TEXT NOT NULL DEFAULT '', created TEXT NOT NULL DEFAULT (datetime('now')))",
     "CREATE TABLE IF NOT EXISTS lobby_fails (ip TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, until INTEGER NOT NULL DEFAULT 0)",
+    "CREATE TABLE IF NOT EXISTS lobby_sp_img (id TEXT PRIMARY KEY, code TEXT NOT NULL, ty TEXT NOT NULL, data TEXT NOT NULL, created INTEGER NOT NULL DEFAULT 0)",
     "CREATE TABLE IF NOT EXISTS lobby_rooms (code TEXT PRIMARY KEY, game TEXT NOT NULL, data TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL DEFAULT 0)"
   ], "write");
   /* a lobby_sessions table from the first (one password) version has no user column */
@@ -55,19 +57,14 @@ async function signedIn(req) {
   const row = (await client().execute({ sql: "SELECT u.u, u.name FROM lobby_sessions s JOIN lobby_users u ON u.u = s.u WHERE s.h = ?", args: [hash(t)] })).rows[0];
   return row ? { u: String(row.u), name: String(row.name), admin: ADMINS.has(String(row.u)) } : null;
 }
-/* Spotify Wrapped share links: only spotify.com pages; the card's title and picture come from the page's own meta tags */
-const SP_HOST = /^(www\.)?spotify\.com$/, SP_IMG = /(^|\.)(spotifycdn\.com|scdn\.co)$/;
-const unent = t => String(t).replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-const metaOf = (html, p) => { const m = new RegExp("<meta[^>]+property=\"" + p + "\"[^>]+content=\"([^\"]*)\"", "i").exec(html); return m ? unent(m[1]) : "" };
-async function wrapped(link) {
-  let u; try { u = new URL(String(link).trim()) } catch (e) { return { error: "Bu bir link değil" } }
-  if (u.protocol !== "https:" || !SP_HOST.test(u.hostname) || !/wrapped/i.test(u.pathname) || u.href.length > 700) return { error: "Sadece Spotify Wrapped paylaşım linki (spotify.com/wrapped-share/...)" };
-  let r; try { r = await fetch(u.href, { redirect: "follow", headers: { "user-agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(6000) }) } catch (e) { return { error: "Spotify açılmadı, tekrar dene" } }
-  if (!r.ok || !SP_HOST.test(new URL(r.url).hostname)) return { error: "Bu link açılmıyor" };
-  const t = (await r.text()).slice(0, 200000), title = metaOf(t, "og:title").slice(0, 120), img = metaOf(t, "og:image");
-  let ok = ""; try { const iu = new URL(img); if (iu.protocol === "https:" && SP_IMG.test(iu.hostname)) ok = iu.href } catch (e) {}
-  if (!title && !ok) return { error: "Bu link bir Wrapped kartı gibi görünmüyor" };
-  return { url: u.href, title, img: ok };
+/* a Wrapped picture sent as a data URL: only jpeg, png or webp (checked by their first bytes, not by what the sender says), small */
+const IMG_MAX = 900000;
+function picOf(d) {
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(d || ""));
+  if (!m || m[2].length > IMG_MAX) return null;
+  const b = Buffer.from(m[2], "base64"), h = b.subarray(0, 12).toString("latin1");
+  const ty = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? "image/jpeg" : h.startsWith("\x89PNG") ? "image/png" : h.startsWith("RIFF") && h.slice(8, 12) === "WEBP" ? "image/webp" : "";
+  return ty ? { ty, data: m[2] } : null;
 }
 
 /* the lobby page, told who is signed in (it then shows that user, not its own login box) */
@@ -168,6 +165,15 @@ export default async function handler(req, res) {
           return OBR.tick(rm, now) || ch });
         return out ? res.status(200).json(out) : res.status(404).json({ error: "Oda bulunamadı" });
       }
+      if (req.query?.spimg) {   // a room's picture: its id is random and says nothing about its owner
+        const id = String(req.query.spimg);
+        const row = /^[a-z0-9]{8,24}$/.test(id) ? (await client().execute({ sql: "SELECT ty, data FROM lobby_sp_img WHERE id = ?", args: [id] })).rows[0] : null;
+        if (!row) return res.status(404).send("Not found");
+        res.setHeader("Content-Type", String(row.ty));
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("Cache-Control", "private, max-age=3600");
+        return res.status(200).send(Buffer.from(String(row.data), "base64"));
+      }
       if (req.query?.sp) {   // a Spotify Wrapped room, read every few seconds by the people in it
         const code = String(req.query.sp).toUpperCase(), id = String(req.query.me || "");
         const out = await obChange(code, (rm, now) => { const p = rm.players.find(x => x.id === id);
@@ -212,6 +218,7 @@ export default async function handler(req, res) {
       if (o.op === "create") {
         const rm = SPR.create(me, o.n, now);
         await client().execute("DELETE FROM lobby_rooms WHERE updated < " + (now - 6 * 3600e3));   // old rooms go
+        await client().execute("DELETE FROM lobby_sp_img WHERE created < " + (now - 8 * 3600e3));   // and their pictures
         for (let i = 0; i < 5; i++) {
           const x = await client().execute({ sql: "INSERT OR IGNORE INTO lobby_rooms (code, game, data, v, updated) VALUES (?, 'sp', ?, 0, ?)", args: [rm.code, JSON.stringify(rm), now] });
           if (x.rowsAffected) return res.status(200).json({ code: rm.code });
@@ -219,13 +226,21 @@ export default async function handler(req, res) {
         }
         return res.status(500).json({ error: "Oda kurulamadı, tekrar dene" });
       }
-      if (o.op === "add") {   // the link is read from Spotify before the room is touched
-        const w = await wrapped(o.url);
-        if (w.error) return res.status(400).json({ error: w.error });
-        o.card = w;
+      const code = String(o.code || "").toUpperCase();
+      let imgId = "";
+      if (o.op === "add") {   // the picture is kept before the room is touched
+        const pic = picOf(o.img);
+        if (!pic) return res.status(400).json({ error: "Görsel olmadı: jpeg, png veya webp, en fazla ~600 KB" });
+        if (!/^[A-Z0-9]{4,8}$/.test(code)) return res.status(404).json({ error: "Oda bulunamadı" });
+        imgId = randomBytes(9).toString("hex");
+        await client().execute({ sql: "INSERT INTO lobby_sp_img (id, code, ty, data, created) VALUES (?, ?, ?, ?, ?)", args: [imgId, code, pic.ty, pic.data, now] });
+        o.imgId = imgId;
       }
       let err = "";
-      const out = await obChange(String(o.code || "").toUpperCase(), (rm, now) => { err = SPR.op(rm, me, o, now); SPR.tick(rm, now); return !err }, "sp", SPR, me.id);
+      const out = await obChange(code, (rm, now) => { err = SPR.op(rm, me, o, now); SPR.tick(rm, now); return !err }, "sp", SPR, me.id);
+      /* pictures that are no longer in the room (replaced or removed, or the new one when the room refused it) go */
+      const gone = (o.freed || []).concat(imgId && (err || !out) ? [imgId] : []);
+      for (const g of gone) await client().execute({ sql: "DELETE FROM lobby_sp_img WHERE id = ?", args: [g] });
       if (!out) return res.status(404).json({ error: "Oda bulunamadı" });
       if (err) return res.status(400).json({ error: err, room: out });
       return res.status(200).json(out);
