@@ -35,7 +35,7 @@ h1{font-size:clamp(46px,11vw,92px);font-weight:800;margin:0;letter-spacing:-.03e
 @keyframes shine{to{background-position:300% center}}
 .sub{color:var(--mute);font-size:clamp(16px,2.4vw,20px);margin:12px 0 0;animation:rise .8s .12s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;perspective:1100px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;perspective:1100px}
 .card{--a:var(--gold);position:relative;display:flex;flex-direction:column;min-height:270px;padding:24px 22px 20px;border-radius:20px;color:var(--ink);text-decoration:none;isolation:isolate;
   background:color-mix(in srgb,var(--panel) 82%,transparent);
   animation:rise .8s calc(.25s + var(--i) * .13s) var(--ease) both;
@@ -43,6 +43,7 @@ h1{font-size:clamp(46px,11vw,92px);font-weight:800;margin:0;letter-spacing:-.03e
   transition:transform .35s var(--ease),box-shadow .35s;will-change:transform}
 .card.n2{--a:var(--jade)}
 .card.n3{--a:#8b8bff}
+.card.n4{--a:#f472b6}
 /* animated border */
 .card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1.5px;
   background:conic-gradient(from var(--ang,0deg),transparent 0 55%,var(--a) 80%,transparent 100%),linear-gradient(var(--line),var(--line));
@@ -105,6 +106,13 @@ h1{font-size:clamp(46px,11vw,92px);font-weight:800;margin:0;letter-spacing:-.03e
       <b>ARAM Arena</b>
       <p>Leaderboard, match history, team draws and item draws.</p>
       <div class="tags"><span>Leaderboard</span><span>History</span><span>Draws</span></div>
+      <div class="go">Open <i>→</i></div>
+    </a>
+    <a class="card n4" href="/pixelhunt" style="--i:3">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><rect x="10.5" y="10.5" width="3" height="3"/></svg></span>
+      <b>PixelHunt</b>
+      <p>Pixel-art idle MMORPG in your browser: hunt, gear up, dungeons and world bosses.</p>
+      <div class="tags"><span>MMORPG</span><span>Idle</span><span>Beta</span></div>
       <div class="go">Open <i>→</i></div>
     </a>
   </nav>
