@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-19T08:02:16Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-19T08:04:10Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -295,6 +295,7 @@ main.enter .panel,main.enter .acc{animation:fadeUp .55s calc(.12s + var(--i,0) *
 #wDel.armed{border-color:var(--red);color:var(--red);animation:bump .4s var(--ease)}
 .wico{position:relative;flex:none;width:40px;height:40px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--gold)}
 .wico img{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;padding:5px;object-fit:contain;background:var(--panel);border-radius:10px}
+.coreonly .lvh,.coreonly .steppers,.coreonly .dual,.coreonly .info{display:none}
 .paart{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
 .paart button{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--text);font:inherit;font-size:13px;cursor:pointer;text-align:left}
 .paart button img{width:28px;height:28px;object-fit:contain;flex:none}
@@ -2413,6 +2414,8 @@ function loadCat(c){
     u.n="Artifact of the Undead";
     const s=x.m.find(m=>m.n==="Shard");if(s&&s.c.join()==="19000,20000,20000,21000,21000,22000,23000,23000,24000")s.c=[19500,20100,20700,21300,21900,22500,23100,23700,24300];
     sv(K("upgW"),W)}
+  /* a Talisman Core saved before its craft was known */
+  if(CAT==="talismans"){const x=W.find(t=>t.n==="Talisman Core");if(x&&!x.cr.y&&!x.cr.m.length){x.cr=JSON.parse(JSON.stringify(talCore.cr));sv(K("upgW"),W)}}
   /* pet artifacts saved before the real names / the third stat were known */
   if(CAT==="pet-artifact"){let ch=0;const ren={"Unknown Material (Pet Artifact)":"Elite Soul","Iridescent Diamond Dust":"Magnificent Jewel"};
     for(const x of W){for(const m of x.m)if(ren[m.n]){m.n=ren[m.n];ch=1}
@@ -2429,6 +2432,8 @@ function loadCat(c){
 }
 loadCat("weapons");
 const cw=()=>W[WS];
+const coreOnly=()=>CAT==="talismans"&&!!W[WS]&&W[WS].n==="Talisman Core";   // craft only: no levels
+const crX=()=>crOn||coreOnly();
 /* items listed in natural name order (P50, P200, P450 ...); W keeps its saved order and indexes */
 const wOrd=()=>W.map((w,i)=>[w,i]).sort((a,b)=>a[0].n.localeCompare(b[0].n,"en",{numeric:true,sensitivity:"base"}));
 const saveW=()=>{sv(K("upgW"),W);dbQueue(CAT)};
@@ -2444,10 +2449,10 @@ function shrinkImg(file,cb){
   im.onerror=()=>URL.revokeObjectURL(u);
   im.src=u;
 }
-const yangCost=()=>{let s=0;for(let i=LC;i<LD;i++)s+=cw().y[i]*(1+cw().f[i]);if(crOn)s+=cw().cr.y;return s};
+const yangCost=()=>{let s=0;for(let i=LC;i<LD;i++)s+=cw().y[i]*(1+cw().f[i]);if(crX())s+=cw().cr.y;return s};
 const rangeMats=()=>{
   const r=cw().m.map(m=>{let c=0;for(let i=LC;i<LD;i++)c+=m.c[i]*(1+cw().f[i]);return[m.n.trim(),c]}).filter(([n,c])=>n&&c>0);
-  if(crOn)for(const m of cw().cr.m){const n=m.n.trim();if(!n||m.c<=0)continue;const x=r.find(a=>a[0]===n);if(x)x[1]+=m.c;else r.push([n,m.c])}
+  if(crX())for(const m of cw().cr.m){const n=m.n.trim();if(!n||m.c<=0)continue;const x=r.find(a=>a[0]===n);if(x)x[1]+=m.c;else r.push([n,m.c])}
   return r;
 };
 
@@ -2583,11 +2588,11 @@ const detYang=i=>yChip(cw().y[i]*(1+cw().f[i]));
 function drawDet(){
   const w=cw(),el=$("dets"),rows=[];
   const pic=w.im?`<img src="${w.im}" alt="">`:img(w.n);   // shown only: pictures are not uploaded here
-  for(let i=LC;i<LD;i++)rows.push(`<div class="mrow" style="--i:${i-LC}"><div class="dim${w.im?" has":""}"><span>${pic}</span><b>+${i+1}</b></div><div class="dchips" id="dc${i}">${detChips(i)}</div><div class="ycol" id="dy${i}">${detYang(i)}</div>`+
+  for(let i=LC;i<(coreOnly()?LC:LD);i++)rows.push(`<div class="mrow" style="--i:${i-LC}"><div class="dim${w.im?" has":""}"><span>${pic}</span><b>+${i+1}</b></div><div class="dchips" id="dc${i}">${detChips(i)}</div><div class="ycol" id="dy${i}">${detYang(i)}</div>`+
     `<div class="fst"><small>Fail times</small><div><button data-fs="${i}" data-s="-1" aria-label="One less fail at +${i}"${w.f[i]?"":" disabled"}>−</button><input data-f="${i}" value="${w.f[i]||""}" placeholder="0" inputmode="numeric" aria-label="Fail times at +${i}"><button data-fs="${i}" data-s="1" aria-label="One more fail at +${i}">+</button></div></div></div>`);
-  if(rows.length){
+  if(rows.length||coreOnly()){
     const cm=w.cr.m.filter(m=>m.n.trim()&&m.c>0).map(m=>mchip(m.n.trim(),m.c)).join("");
-    rows.unshift(`<div class="mrow${crOn?"":" off"}" title="${crOn?"Craft cost is included":"Tick Craft above to include this cost"}"><div class="dim crt">Craft</div><div class="dchips">${cm||`<span class="muted">No craft materials entered.</span>`}</div><div class="ycol">${yChip(w.cr.y)}</div>`+
+    rows.unshift(`<div class="mrow${crX()?"":" off"}" title="${crX()?"Craft cost is included":"Tick Craft above to include this cost"}"><div class="dim crt">Craft</div><div class="dchips">${cm||`<span class="muted">No craft materials entered.</span>`}</div><div class="ycol">${yChip(w.cr.y)}</div>`+
       `<div class="fst" aria-hidden="true" style="visibility:hidden"><small>Fail times</small><div><button tabindex="-1">−</button><input tabindex="-1"><button tabindex="-1">+</button></div></div></div>`);
   }
   el.innerHTML=rows.join("")||`<p class="muted">Pick a destination level above the current level.</p>`;
@@ -2614,7 +2619,7 @@ function drawCost(){
   num($("cY"),y);num($("cM"),m);num($("cT"),y+m);
 }
 function drawCrBox(){$("crOn").checked=crOn}
-function drawW(){drawSel();drawLv();drawInfo();drawCrBox();drawDet();drawMats();drawCost()}
+function drawW(){$("v-weapons").classList.toggle("coreonly",coreOnly());drawSel();drawLv();drawInfo();drawCrBox();drawDet();drawMats();drawCost()}
 $("crOn").onchange=()=>{crOn=$("crOn").checked;sv("upgCrOn",crOn);drawDet();drawMats();drawCost()};
 function setLv(c,d){
   LC=Math.max(0,Math.min(LV,c));LD=Math.max(0,Math.min(LV,d));
@@ -2892,7 +2897,7 @@ const pgAdd=e=>{if(!e.y&&!e.m.length)return false;PG.push({id:Date.now().toStrin
 /* the open Upgrade Cost item: its picked levels and, with Craft ticked, its craft cost */
 function pgFromW(){
   const w=cw();
-  return pgAdd({k:CATS[CAT][1],n:w.n,s:(LD>LC?`+${LC} → +${LD}`:"")+(crOn?(LD>LC?" · ":"")+"Craft":""),ic:w.n,im:w.im||"",y:yangCost(),m:rangeMats().map(([n,c])=>[n,c])})?1:0;
+  return pgAdd({k:CATS[CAT][1],n:w.n,s:coreOnly()?"Craft":(LD>LC?`+${LC} → +${LD}`:"")+(crOn?(LD>LC?" · ":"")+"Craft":""),ic:w.n,im:w.im||"",y:yangCost(),m:rangeMats().map(([n,c])=>[n,c])})?1:0;
 }
 /* every picked skill with levels or Craft becomes its own entry */
 function pgFromSk(){
