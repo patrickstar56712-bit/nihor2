@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-19T08:01:38Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-19T08:02:16Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2334,8 +2334,8 @@ const TAL=[["Earth",2e9],["Fire",25e7],["Ice",75e7],["Lightning",1e8],["Shadow",
 const talE=(el,stone,cy)=>{const r=Array.from({length:50},(_,i)=>i);return{n:el+" Talisman",y:r.map(i=>i===49?5e7:5e5+25e4*i),
   m:[{n:"Shard",c:r.map(i=>i===49?25000:i?400+150*(i-1):250)},{n:"Energy Fragment",c:r.map(i=>i===49?20000:350+200*i)},
      {n:stone,c:r.map(i=>i===49?2700:i+1)},{n:"Broken Jewelry Fragment I",c:r.map(i=>i===49?1:0)}],a:[],cr:{y:cy,m:[{n:"Shard",c:cy/1e4}]}}};
-/* Talisman Core: craft only (no upgrade steps); its Yang price is not known yet */
-const talCore={n:"Talisman Core",y:Array(50).fill(0),m:[],a:[],cr:{y:0,m:[{n:"Shard",c:250000},{n:"Broken Jewelry Fragment I",c:3},{n:"Broken Jewelry Fragment II",c:3},{n:"Star Jewelry Fragment",c:3},
+/* Talisman Core: craft only (no upgrade steps); craft costs 1B Yang */
+const talCore={n:"Talisman Core",y:Array(50).fill(0),m:[],a:[],cr:{y:1e9,m:[{n:"Shard",c:250000},{n:"Broken Jewelry Fragment I",c:3},{n:"Broken Jewelry Fragment II",c:3},{n:"Star Jewelry Fragment",c:3},
   ...["Earth","Darkness","Wind","Fire","Ice","Lightning"].map(e=>({n:e+" Soulstone",c:2500}))]}};
 const TALS={Wind:"Wind Soulstone",Shadow:"Darkness Soulstone",Earth:"Earth Soulstone",Fire:"Fire Soulstone",Ice:"Ice Soulstone",Lightning:"Lightning Soulstone"};   // talismans with a known +0 to +50 list
 /* Pet Artifact: +0 to +19, no craft; 16 artifacts share one cost list. PAS = [name, +0 value, +19 value, stat]; every one also has Defense against Magic Power 2 - 40 and Primary stat to Pet Attribute Bonus 0.5% - 10% (+0 value guessed: max / 20 like the others) */
