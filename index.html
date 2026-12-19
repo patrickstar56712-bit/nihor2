@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-19T07:07:05Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-19T07:43:35Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -295,6 +295,11 @@ main.enter .panel,main.enter .acc{animation:fadeUp .55s calc(.12s + var(--i,0) *
 #wDel.armed{border-color:var(--red);color:var(--red);animation:bump .4s var(--ease)}
 .wico{position:relative;flex:none;width:40px;height:40px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--gold)}
 .wico img{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;padding:5px;object-fit:contain;background:var(--panel);border-radius:10px}
+.paart{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.paart button{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--text);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.paart button img{width:28px;height:28px;object-fit:contain;flex:none}
+.paart button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.past{display:grid;gap:4px;font-size:14px}.past div{display:flex;justify-content:space-between;gap:12px}.past b{color:var(--gold)}
 .wico b{position:absolute;right:-8px;bottom:-7px;z-index:1;background:var(--gold);color:#fff;font-size:11px;padding:1px 5px;border-radius:6px;animation:pop .35s var(--ease)}
 .info .wico{width:56px;height:56px;font-size:22px}
 .lvh{text-align:center;font-size:22px;font-weight:600;margin:20px 0 12px}
@@ -1515,6 +1520,9 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
   <p class="crumb"><a href="#/upgrade">← Upgrade Cost</a></p>
   <h1>Pet Artifact<em class="beta">Soon</em></h1>
   <p class="sub">+0 to +19 upgrade cost. No craft for this item.</p>
+  <section class="panel" style="--i:0">
+    <h2 class="lvh">Artifact</h2><div class="paart" id="paP"></div><div class="past" id="paS"></div>
+  </section>
   <section class="panel" style="--i:0">
     <h2 class="lvh">Upgrade Level</h2>
     <div class="palv"><span class="muted">Current level</span><div class="palr" id="paA"></div></div>
@@ -2885,28 +2893,37 @@ const PA={y:[1e6,11e5,12e5,13e5,14e5,15e5,16e5,17e5,18e5,1e7,11e6,12e6,13e6,14e6
      {n:"Iridescent Diamond Dust",c:[2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38]},
      {n:"Artifact of the Undead",c:[100,150,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000,1250]},
      {n:"Nataraja's Medallion",c:[0,0,0,0,0,0,0,0,0,6,12,18,24,30,36,42,48,54,60]}]};
+const PAS=[["Blue Ball","100","2,000","Thorns"],["Brown Collar","150","3,000","Max. SP"],["Candy","2%","40%","Strong against Monsters"],["Charta Obscura","1%","20%","Curse Damage"],["Gold Ring","1%","20%","Resistance against critical hits"],["Hellfire Relic","1%","20%","Burn Damage"],["Mark of Merlin","1%","20%","Magical Power"],["Pet Perfume","0.25%","5%","Pet Attribute Improvement"],["Poison Vial","1%","20%","Poison Damage"],["Red Collar","250","5,000","Max. HP"],["Ring of Harmony","1.5%","30%","Average Damage (AVG)"],["Ring of Love","1.5%","30%","Skill Damage (SD)"],["Silver Leash","2%","40%","Strong against Metinstones"],["Silver Ring","1%","20%","Resistance against piercing hits"],["Steel Collar","50","1,000","Armor"],["Thunder Spike","1%","20%","Lightning Damage"]];   /* [name, +0 value, +19 value, stat] - every one also has Defense against Magic Power 2 - 40 */
+let paSel=Math.max(0,Math.min(PAS.length-1,+ld("paSel",0)||0));
 const PAN=PA.y.length;   // 19 steps: +0 ... +19
 let paL=(v=>Array.isArray(v)&&v.length===2?[Math.max(0,Math.min(PAN-1,+v[0]||0)),Math.max(1,Math.min(PAN,+v[1]||PAN))]:[0,PAN])(ld("paLv",null));
 if(paL[1]<=paL[0])paL[1]=Math.min(PAN,paL[0]+1);
 const paSum=()=>{let y=0;const m=new Map();for(let i=paL[0];i<paL[1];i++){y+=PA.y[i];for(const x of PA.m)if(x.c[i]>0)m.set(x.n,(m.get(x.n)||0)+x.c[i])}return{y,m:[...m]}};
 function paCost(){const {y,m}=paSum(),mc=m.reduce((a,[n,c])=>a+c*skPr(n),0);
   for(const [id,v] of [["paCY",y],["paCM",mc],["paCT",y+mc]]){const el=$(id);el.dataset.v=v;el.textContent=fv(v)}}
+function drawPaP(){
+  const a=PAS[paSel];
+  $("paP").innerHTML=PAS.map((x,i)=>`<button data-pas="${i}" aria-pressed="${i===paSel}">${img(x[0])}<span>${esc(x[0])}</span></button>`).join("");
+  $("paS").innerHTML=`<div><span>${esc(a[3])}</span><b>${a[1]} – ${a[2]}</b></div><div><span>Defense against Magic Power</span><b>2 – 40</b></div><div class="muted"><span>+0 → +19</span><span>Lvl. P250</span></div>`;
+}
 function drawPa(){
+  drawPaP();
   const lv=(a,b,sel,dis)=>Array.from({length:b-a+1},(_,k)=>a+k).map(l=>`<button data-pal="${l}" aria-pressed="${l===sel}"${dis(l)?" disabled":""}>+${l}</button>`).join("");
   $("paA").innerHTML=lv(0,PAN-1,paL[0],()=>false);$("paB").innerHTML=lv(1,PAN,paL[1],l=>l<=paL[0]);
   const {y,m}=paSum();
   $("paM").innerHTML=`<div class="skdh"><b>+${paL[0]} → +${paL[1]}</b><span class="sksub">${m.length} materials · <b>${fk(y)}</b> Yang</span></div><div class="skmg">${m.map(([n,c],i)=>skmRow(n,c,esc(n),i)).join("")}</div>`;
-  $("paD").innerHTML=Array.from({length:paL[1]-paL[0]},(_,k)=>paL[0]+k).map((i,k)=>`<div class="mrow" style="--i:${Math.min(k,12)}"><div class="dim"><span>${img("Pet Artifact")}</span><b>+${i+1}</b></div>`+
+  $("paD").innerHTML=Array.from({length:paL[1]-paL[0]},(_,k)=>paL[0]+k).map((i,k)=>`<div class="mrow" style="--i:${Math.min(k,12)}"><div class="dim"><span>${img(PAS[paSel][0])}</span><b>+${i+1}</b></div>`+
     `<div class="dchips">${PA.m.filter(x=>x.c[i]>0).map(x=>mchip(x.n,x.c[i])).join("")}</div><div class="ycol">${yChip(PA.y[i])}</div></div>`).join("");
   paCost();
 }
-$("v-petart").addEventListener("click",e=>{const b=e.target.closest("[data-pal]");if(!b)return;const l=+b.dataset.pal;
+$("v-petart").addEventListener("click",e=>{const pb=e.target.closest("[data-pas]");if(pb){paSel=+pb.dataset.pas;sv("paSel",paSel);drawPa();return}
+  const b=e.target.closest("[data-pal]");if(!b)return;const l=+b.dataset.pal;
   if(b.parentElement.id==="paA"){paL[0]=l;if(paL[1]<=l)paL[1]=Math.min(PAN,l+1)}else paL[1]=l;
   sv("paLv",paL);drawPa()});
 $("paM").addEventListener("input",e=>{const t=e.target,n=t.dataset.pn;if(n===undefined)return;
   const v=parse(t.value);if(v>0)P[n]=v;else delete P[n];sv("lootPrices",P);
   $("paM").querySelectorAll(".skm").forEach(row=>{if(row.dataset.n===n)row.querySelector(".ut").textContent=fv(skPr(n)*(+row.dataset.q||0))});paCost()});
-$("pgAddP").onclick=e=>{const {y,m}=paSum();pgBtn(e.currentTarget,pgAdd({k:"Pet Artifact",n:"Pet Artifact",s:`+${paL[0]} → +${paL[1]}`,ic:"Pet Artifact",y,m})?1:0)};
+$("pgAddP").onclick=e=>{const {y,m}=paSum();pgBtn(e.currentTarget,pgAdd({k:"Pet Artifact",n:PAS[paSel][0],s:`+${paL[0]} → +${paL[1]}`,ic:PAS[paSel][0],y,m})?1:0)};
 
 /* ---------- Progress: snapshots of Upgrade Cost / Skill Booster calculations, and what they need together ----------
    each entry: {id, k: kind, n: name, s: levels / craft, ic: picture name, im: uploaded picture, y: Yang, m: [[material, count]], t: time added} */
