@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-19T07:46:43Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-19T07:49:07Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2455,10 +2455,10 @@ function drawSel(){
 function setOut(el,v){if(el.textContent!==v){el.textContent=v;el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}}
 function drawLv(){
   setOut($("cOut"),"+"+LC);setOut($("dOut"),"+"+LD);
+  $("rC").max=$("rD").max=LV;   // the max first, or the value is cut to the old max
   $("rC").value=LC;$("rD").value=LD;
   $("rC").style.zIndex=LC>=5?3:1;$("rD").style.zIndex=2;
   $("lvR").textContent="+0 – +"+LV;
-  $("rC").max=$("rD").max=LV;
   if($("ticks").children.length!==LV+1)$("ticks").innerHTML=[...Array(LV+1).keys()].map(i=>`<span>${LV<=9||i%5===0?i:""}</span>`).join("");
   const at=l=>`calc(9px + (100% - 18px) * ${l/LV})`;
   $("pC").style.left=at(LC);$("pD").style.left=at(LD);
