@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-19T07:55:00Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-19T07:58:11Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2410,6 +2410,11 @@ function loadCat(c){
     u.n="Artifact of the Undead";
     const s=x.m.find(m=>m.n==="Shard");if(s&&s.c.join()==="19000,20000,20000,21000,21000,22000,23000,23000,24000")s.c=[19500,20100,20700,21300,21900,22500,23100,23700,24300];
     sv(K("upgW"),W)}
+  /* pet artifacts saved before the real names / the third stat were known */
+  if(CAT==="pet-artifact"){let ch=0;const ren={"Unknown Material (Pet Artifact)":"Elite Soul","Iridescent Diamond Dust":"Magnificent Jewel"};
+    for(const x of W){for(const m of x.m)if(ren[m.n]){m.n=ren[m.n];ch=1}
+      if(PAS.some(p=>p[0]===x.n)&&!x.a.some(t=>t.n==="Primary stat to Pet Attribute Bonus")){x.a.push({n:"Primary stat to Pet Attribute Bonus",v:palerp("0.5%","10%")});ch=1}}
+    if(ch)sv(K("upgW"),W)}
   for(const d of DEFS[CAT]||[]){const i=W.findIndex(x=>x.n.trim().toLowerCase()===d.n.toLowerCase());
     /* "empty" = no Yang and no materials besides the Blessing Scroll every new item starts with */
     if(i>=0&&(d.y.some(Boolean)||d.m.length)&&!W[i].y.some(Boolean)&&W[i].m.every(m=>m.n==="Blessing Scroll"||!m.c.some(Boolean))&&((DEFNEW[CAT]||[]).includes(d.n)||!W[i].cr.y&&!W[i].cr.m.some(m=>m.c>0))){W[i]=fixW({...JSON.parse(JSON.stringify(d)),n:W[i].n,a:W[i].a,f:W[i].f,im:W[i].im});sv(K("upgW"),W)}}
