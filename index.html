@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-19T07:53:41Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-19T07:55:00Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2335,7 +2335,7 @@ const talE=(el,stone,cy)=>{const r=Array.from({length:50},(_,i)=>i);return{n:el+
   m:[{n:"Shard",c:r.map(i=>i===49?25000:i?400+150*(i-1):250)},{n:"Energy Fragment",c:r.map(i=>i===49?20000:350+200*i)},
      {n:stone,c:r.map(i=>i===49?2700:i+1)},{n:"Broken Jewelry Fragment I",c:r.map(i=>i===49?1:0)}],a:[],cr:{y:cy,m:[{n:"Shard",c:cy/1e4}]}}};
 const TALS={Wind:"Wind Soulstone",Shadow:"Darkness Soulstone",Earth:"Earth Soulstone",Fire:"Fire Soulstone",Ice:"Ice Soulstone",Lightning:"Lightning Soulstone"};   // talismans with a known +0 to +50 list
-/* Pet Artifact: +0 to +19, no craft; 16 artifacts share one cost list. PAS = [name, +0 value, +19 value, stat]; every one also has Defense against Magic Power 2 - 40 */
+/* Pet Artifact: +0 to +19, no craft; 16 artifacts share one cost list. PAS = [name, +0 value, +19 value, stat]; every one also has Defense against Magic Power 2 - 40 and Primary stat to Pet Attribute Bonus 0.5% - 10% (+0 value guessed: max / 20 like the others) */
 const PA={y:[1e6,11e5,12e5,13e5,14e5,15e5,16e5,17e5,18e5,1e7,11e6,12e6,13e6,14e6,15e6,16e6,17e6,18e6,19e6],
   m:[{n:"Shard",c:[750,780,810,840,840,870,900,930,960,1500,1575,1650,1725,1800,1875,1800,1875,1950,2025]},
      {n:"Elite Soul",c:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95]},
@@ -2344,7 +2344,7 @@ const PA={y:[1e6,11e5,12e5,13e5,14e5,15e5,16e5,17e5,18e5,1e7,11e6,12e6,13e6,14e6
      {n:"Nataraja's Medallion",c:[0,0,0,0,0,0,0,0,0,6,12,18,24,30,36,42,48,54,60]}]};
 const PAS=[["Blue Ball","100","2000","Thorns"],["Brown Collar","150","3000","Max. SP"],["Candy","2%","40%","Strong against Monsters"],["Charta Obscura","1%","20%","Curse Damage"],["Gold Ring","1%","20%","Resistance against critical hits"],["Hellfire Relic","1%","20%","Burn Damage"],["Mark of Merlin","1%","20%","Magical Power"],["Pet Perfume","0.25%","5%","Pet Attribute Improvement"],["Poison Vial","1%","20%","Poison Damage"],["Red Collar","250","5000","Max. HP"],["Ring of Harmony","1.5%","30%","Average Damage (AVG)"],["Ring of Love","1.5%","30%","Skill Damage (SD)"],["Silver Leash","2%","40%","Strong against Metinstones"],["Silver Ring","1%","20%","Resistance against piercing hits"],["Steel Collar","50","1000","Armor"],["Thunder Spike","1%","20%","Lightning Damage"]];
 const palerp=(a,b)=>{const u=/%$/.test(a)?"%":"",x=parseFloat(a),y=parseFloat(b);return Array.from({length:20},(_,l)=>(+(x+(y-x)*l/19).toFixed(2)).toLocaleString("en")+u)};
-const petArt=a=>({n:a[0],y:PA.y.slice(),m:PA.m.map(m=>({n:m.n,c:m.c.slice()})),a:[{n:a[3],v:palerp(a[1],a[2])},{n:"Defense against Magic Power",v:palerp("2","40")}],cr:{y:0,m:[]}});
+const petArt=a=>({n:a[0],y:PA.y.slice(),m:PA.m.map(m=>({n:m.n,c:m.c.slice()})),a:[{n:a[3],v:palerp(a[1],a[2])},{n:"Defense against Magic Power",v:palerp("2","40")},{n:"Primary stat to Pet Attribute Bonus",v:palerp("0.5%","10%")}],cr:{y:0,m:[]}});
 const p450J=n=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:15e7,m:[{n:"Shard",c:4500},{n:"Polished yellow Citrin",c:25},{n:"Green Meteor splinter",c:15},
   {n:"Talikos Magical Fire",c:20},{n:"Midnight Potion",c:135},{n:"Nataraja's Medallion",c:65}]}});
 /* P450 shield and helmet share one craft (P50 +9 -> P450 +0); their +0 to +9 costs are not known yet */
