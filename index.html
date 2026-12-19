@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-19T07:43:35Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-19T07:46:43Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1516,27 +1516,6 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
   <div class="cards"><a class="card" href="#/upgrade/weapons" style="--i:0"><b>Weapons<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/jewellery" style="--i:1"><b>Jewellery<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/armour" style="--i:2"><b>Armour<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/helmets" style="--i:3"><b>Helmets<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/shields" style="--i:4"><b>Shields<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/progress" style="--i:6"><b>Progress</b><span>The items and skills you added, and everything they need together.</span></a><a class="card" href="#/upgrade/shoes" style="--i:5"><b>Shoes<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/talismans" style="--i:5"><b>Talismans<em class="beta">Soon</em></b><span>+0 to +50 upgrade cost and craft cost.</span></a><a class="card" href="#/upgrade/dews" style="--i:5"><b>Dew Upgrade<em class="beta">Soon</em></b><span>+0 to +9 and craft cost of every dew kind.</span></a><a class="card" href="#/upgrade/pet-artifact" style="--i:6"><b>Pet Artifact<em class="beta">Soon</em></b><span>Pet Artifact upgrade cost.</span></a></div>
 </main>
 
-<main id="v-petart" hidden>
-  <p class="crumb"><a href="#/upgrade">← Upgrade Cost</a></p>
-  <h1>Pet Artifact<em class="beta">Soon</em></h1>
-  <p class="sub">+0 to +19 upgrade cost. No craft for this item.</p>
-  <section class="panel" style="--i:0">
-    <h2 class="lvh">Artifact</h2><div class="paart" id="paP"></div><div class="past" id="paS"></div>
-  </section>
-  <section class="panel" style="--i:0">
-    <h2 class="lvh">Upgrade Level</h2>
-    <div class="palv"><span class="muted">Current level</span><div class="palr" id="paA"></div></div>
-    <div class="palv"><span class="muted">Destination level</span><div class="palr" id="paB"></div></div>
-  </section>
-  <section class="panel" style="--i:1"><h2 class="lvh">Materials</h2><div id="paM"></div></section>
-  <details class="panel pad" style="--i:2"><summary><h2 class="lvh">Upgrade Details</h2></summary><div id="paD"></div></details>
-  <div class="costbox" aria-live="polite">
-    <span>Yang Cost :</span><b id="paCY">0</b>
-    <span>Material Cost :</span><b id="paCM">0</b>
-    <span class="tt">Total Cost :</span><b class="tt" id="paCT">0</b>
-    <button class="cbadd" id="pgAddP" title="Save these levels to the Progress List">+ Add progress</button>
-  </div>
-</main>
 
 <main id="v-progress" hidden>
   <p class="crumb"><a href="#/">← Main Page</a></p>
@@ -1728,7 +1707,8 @@ async function dbLoad(note){
   drawDb();
 }
 /* parts: an upgrade category, "skills" or "chars" */
-function dbQueue(p){if(!API||!ADK)return;dbQ.add(p);clearTimeout(dbTm);dbTm=setTimeout(()=>dbPush([...dbQ]),700)}
+function dbQueue(p){if(!API||!ADK||p==="pet-artifact")return;   // pet artifacts are not in the database
+  dbQ.add(p);clearTimeout(dbTm);dbTm=setTimeout(()=>dbPush([...dbQ]),700)}
 async function dbPush(parts){
   dbQ.clear();const body={};
   for(const p of parts){
@@ -2355,6 +2335,16 @@ const talE=(el,stone,cy)=>{const r=Array.from({length:50},(_,i)=>i);return{n:el+
   m:[{n:"Shard",c:r.map(i=>i===49?25000:i?400+150*(i-1):250)},{n:"Energy Fragment",c:r.map(i=>i===49?20000:350+200*i)},
      {n:stone,c:r.map(i=>i===49?2700:i+1)},{n:"Broken Jewelry Fragment I",c:r.map(i=>i===49?1:0)}],a:[],cr:{y:cy,m:[{n:"Shard",c:cy/1e4}]}}};
 const TALS={Wind:"Wind Soulstone",Shadow:"Darkness Soulstone",Earth:"Earth Soulstone",Fire:"Fire Soulstone",Ice:"Ice Soulstone",Lightning:"Lightning Soulstone"};   // talismans with a known +0 to +50 list
+/* Pet Artifact: +0 to +19, no craft; 16 artifacts share one cost list. PAS = [name, +0 value, +19 value, stat]; every one also has Defense against Magic Power 2 - 40 */
+const PA={y:[1e6,11e5,12e5,13e5,14e5,15e5,16e5,17e5,18e5,1e7,11e6,12e6,13e6,14e6,15e6,16e6,17e6,18e6,19e6],
+  m:[{n:"Shard",c:[750,780,810,840,840,870,900,930,960,1500,1575,1650,1725,1800,1875,1800,1875,1950,2025]},
+     {n:"Unknown Material (Pet Artifact)",c:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95]},
+     {n:"Iridescent Diamond Dust",c:[2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38]},
+     {n:"Artifact of the Undead",c:[100,150,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000,1250]},
+     {n:"Nataraja's Medallion",c:[0,0,0,0,0,0,0,0,0,6,12,18,24,30,36,42,48,54,60]}]};
+const PAS=[["Blue Ball","100","2000","Thorns"],["Brown Collar","150","3000","Max. SP"],["Candy","2%","40%","Strong against Monsters"],["Charta Obscura","1%","20%","Curse Damage"],["Gold Ring","1%","20%","Resistance against critical hits"],["Hellfire Relic","1%","20%","Burn Damage"],["Mark of Merlin","1%","20%","Magical Power"],["Pet Perfume","0.25%","5%","Pet Attribute Improvement"],["Poison Vial","1%","20%","Poison Damage"],["Red Collar","250","5000","Max. HP"],["Ring of Harmony","1.5%","30%","Average Damage (AVG)"],["Ring of Love","1.5%","30%","Skill Damage (SD)"],["Silver Leash","2%","40%","Strong against Metinstones"],["Silver Ring","1%","20%","Resistance against piercing hits"],["Steel Collar","50","1000","Armor"],["Thunder Spike","1%","20%","Lightning Damage"]];
+const palerp=(a,b)=>{const u=/%$/.test(a)?"%":"",x=parseFloat(a),y=parseFloat(b);return Array.from({length:20},(_,l)=>(+(x+(y-x)*l/19).toFixed(2)).toLocaleString("en")+u)};
+const petArt=a=>({n:a[0],y:PA.y.slice(),m:PA.m.map(m=>({n:m.n,c:m.c.slice()})),a:[{n:a[3],v:palerp(a[1],a[2])},{n:"Defense against Magic Power",v:palerp("2","40")}],cr:{y:0,m:[]}});
 const p450J=n=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:15e7,m:[{n:"Shard",c:4500},{n:"Polished yellow Citrin",c:25},{n:"Green Meteor splinter",c:15},
   {n:"Talikos Magical Fire",c:20},{n:"Midnight Potion",c:135},{n:"Nataraja's Medallion",c:65}]}});
 /* P450 shield and helmet share one craft (P50 +9 -> P450 +0); their +0 to +9 costs are not known yet */
@@ -2372,7 +2362,7 @@ const DEFS={weapons:[{n:"P50 Weapon",y:[1e6,12e5,14e5,16e5,18e5,2e6,22e5,24e5,26
     a:[],cr:{y:25e7,m:[{n:"Shard",c:4500},{n:"Red Meteor splinter",c:35},{n:"Polished red Citrin",c:40},{n:"Talikos Magical Fire",c:20},
       {n:"Midnight Potion",c:150},{n:"Nataraja's Medallion",c:75}]}}],
   dews:DEW_C.flatMap(c=>DEW_T.map((_,t)=>({n:dewName(c,t),y:Array(LV).fill(0),m:[],a:[],cr:{y:0,m:[]}})))  ,
-  helmets:[p50H("P50 Helmet"),p200A("P200 Helmet"),p450S("P450 Helmet")],shields:[p50H("P50 Shield"),p450S("P450 Shield")],shoes:[p450J("P450 Shoes")],talismans:TAL.map(([n,y])=>TALS[n]?talE(n,TALS[n],y):({n:n+" Talisman",y:Array(50).fill(0),m:[],a:[],cr:{y,m:[{n:"Shard",c:y/1e4}]}})),   // the shoes craft is the P450 jewellery one
+  helmets:[p50H("P50 Helmet"),p200A("P200 Helmet"),p450S("P450 Helmet")],shields:[p50H("P50 Shield"),p450S("P450 Shield")],shoes:[p450J("P450 Shoes")],"pet-artifact":PAS.map(petArt),talismans:TAL.map(([n,y])=>TALS[n]?talE(n,TALS[n],y):({n:n+" Talisman",y:Array(50).fill(0),m:[],a:[],cr:{y,m:[{n:"Shard",c:y/1e4}]}})),   // the shoes craft is the P450 jewellery one
   
   armour:[p50H("P50 Armour"),p200A("P200 Armour")],
   jewellery:[p50J("P50 Necklace"),p50J("P50 Bracelet"),p50J("P50 Earring"),
@@ -2390,7 +2380,7 @@ const fixW=w=>{
   w.im=typeof w.im==="string"&&w.im.startsWith("data:image/")?w.im:"";   // uploaded item picture
   return w;
 };
-const CATS={weapons:["Weapons","Weapon"],jewellery:["Jewellery","Jewellery"],armour:["Armour","Armour"],helmets:["Helmets","Helmet"],shields:["Shields","Shield"],shoes:["Shoes","Shoes"],talismans:["Talismans","Talisman"],dews:["Dew Upgrade","Dew"]};
+const CATS={weapons:["Weapons","Weapon"],jewellery:["Jewellery","Jewellery"],armour:["Armour","Armour"],helmets:["Helmets","Helmet"],shields:["Shields","Shield"],shoes:["Shoes","Shoes"],talismans:["Talismans","Talisman"],"pet-artifact":["Pet Artifact","Pet Artifact"],dews:["Dew Upgrade","Dew"]};
 let W,WS,LC,LD,CAT="weapons";
 const K=b=>CAT==="weapons"?b:b+"_"+CAT;   // weapons keep the old storage keys
 /* one price list for the whole site: the Loot Tracker, Upgrade Cost and Skill Booster read and write P ("lootPrices").
@@ -2400,7 +2390,7 @@ const MP=P;
 let crOn=ld("upgCrOn",false)===true;
 let mEd=false,aEd=false,renaming=false,delTm=0;
 function loadCat(c){
-  CAT=CATS[c]?c:"weapons";LV=CAT==="talismans"?50:9;
+  CAT=CATS[c]?c:"weapons";LV=CAT==="talismans"?50:CAT==="pet-artifact"?19:9;
   let w=ld(K("upgW"),null);
   const fresh=!(Array.isArray(w)&&w.length);
   w=fresh?(CAT==="weapons"?JSON.parse(JSON.stringify(DEFW)):[]):w;
@@ -2425,7 +2415,7 @@ function loadCat(c){
     if(i>=0&&(d.y.some(Boolean)||d.m.length)&&!W[i].y.some(Boolean)&&W[i].m.every(m=>m.n==="Blessing Scroll"||!m.c.some(Boolean))&&((DEFNEW[CAT]||[]).includes(d.n)||!W[i].cr.y&&!W[i].cr.m.some(m=>m.c>0))){W[i]=fixW({...JSON.parse(JSON.stringify(d)),n:W[i].n,a:W[i].a,f:W[i].f,im:W[i].im});sv(K("upgW"),W)}}
   if(!W.length)W=[blankW(CATS[CAT][1]+" 1")];
   WS=Math.max(0,Math.min(+ld(K("upgSel"),0)||0,W.length-1));
-  const v=ld(K("upgLv"),[0,9]);
+  const v=ld(K("upgLv"),[0,LV]);
   LC=Math.max(0,Math.min(LV,+v[0]||0));LD=Math.max(LC,Math.min(LV,+v[1]||0));
   mEd=false;aEd=false;renaming=false;
 }
@@ -2493,7 +2483,7 @@ function drawInfo(){
     return;
   }
   const lv=[...Array(LV+1).keys()];
-  el.innerHTML=`<p class="it">Stats of <b>${esc(w.n)}</b> per level</p><p class="muted afh">Write the +0 and +9 values; empty levels in between fill in evenly. Press ⇄ to refill a row.</p><div class="edt"><table><thead><tr><th>Stat</th>${lv.map(l=>`<th class="${l===LD?"in":""}">+${l}</th>`).join("")}<th></th></tr></thead><tbody class="calm">`+
+  el.innerHTML=`<p class="it">Stats of <b>${esc(w.n)}</b> per level</p><p class="muted afh">Write the +0 and +${LV} values; empty levels in between fill in evenly. Press ⇄ to refill a row.</p><div class="edt"><table><thead><tr><th>Stat</th>${lv.map(l=>`<th class="${l===LD?"in":""}">+${l}</th>`).join("")}<th></th></tr></thead><tbody class="calm">`+
     w.a.map((a,i)=>`<tr><td><input class="nm" data-a="${i}" data-k="n" value="${esc(a.n)}" placeholder="e.g. Attack Value" aria-label="Stat name"></td>${lv.map(l=>`<td class="${l===LD?"in":""}"><input data-a="${i}" data-l="${l}" value="${esc(a.v[l])}" placeholder="–" aria-label="${esc(a.n||"Stat")} at +${l}"></td>`).join("")}<td><button class="xb" data-af="${i}" title="Fill +1 to +${LV-1} evenly from +0 and +${LV}" aria-label="Auto fill ${esc(a.n||"stat")}">⇄</button><button class="xb" data-ad="${i}" aria-label="Remove stat">✕</button></td></tr>`).join("")+
     `</tbody></table></div><div class="edf"><button data-x="aAdd">+ Add stat</button><button class="primary" data-x="aEdit">Done</button></div>`;
 }
@@ -2885,45 +2875,6 @@ $("chSk").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;
   const n=b.dataset.s;chSel.s=chSel.s.includes(n)?chSel.s.filter(x=>x!==n):[...chSel.s,n];sv("skChar",chSel);drawSk()};
 document.addEventListener("click",e=>{if(chIsOpen()&&!e.target.closest("#chDd"))chOpen(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&chIsOpen()){chOpen(false);$("chB").focus()}});
-
-/* ---------- Pet Artifact: +0 to +19, no craft. PA.y[i] / PA.m[].c[i] = the step from +i to +i+1 ---------- */
-const PA={y:[1e6,11e5,12e5,13e5,14e5,15e5,16e5,17e5,18e5,1e7,11e6,12e6,13e6,14e6,15e6,16e6,17e6,18e6,19e6],
-  m:[{n:"Shard",c:[750,780,810,840,840,870,900,930,960,1500,1575,1650,1725,1800,1875,1800,1875,1950,2025]},
-     {n:"Unknown Material (Pet Artifact)",c:[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95]},
-     {n:"Iridescent Diamond Dust",c:[2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38]},
-     {n:"Artifact of the Undead",c:[100,150,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000,1250]},
-     {n:"Nataraja's Medallion",c:[0,0,0,0,0,0,0,0,0,6,12,18,24,30,36,42,48,54,60]}]};
-const PAS=[["Blue Ball","100","2,000","Thorns"],["Brown Collar","150","3,000","Max. SP"],["Candy","2%","40%","Strong against Monsters"],["Charta Obscura","1%","20%","Curse Damage"],["Gold Ring","1%","20%","Resistance against critical hits"],["Hellfire Relic","1%","20%","Burn Damage"],["Mark of Merlin","1%","20%","Magical Power"],["Pet Perfume","0.25%","5%","Pet Attribute Improvement"],["Poison Vial","1%","20%","Poison Damage"],["Red Collar","250","5,000","Max. HP"],["Ring of Harmony","1.5%","30%","Average Damage (AVG)"],["Ring of Love","1.5%","30%","Skill Damage (SD)"],["Silver Leash","2%","40%","Strong against Metinstones"],["Silver Ring","1%","20%","Resistance against piercing hits"],["Steel Collar","50","1,000","Armor"],["Thunder Spike","1%","20%","Lightning Damage"]];   /* [name, +0 value, +19 value, stat] - every one also has Defense against Magic Power 2 - 40 */
-let paSel=Math.max(0,Math.min(PAS.length-1,+ld("paSel",0)||0));
-const PAN=PA.y.length;   // 19 steps: +0 ... +19
-let paL=(v=>Array.isArray(v)&&v.length===2?[Math.max(0,Math.min(PAN-1,+v[0]||0)),Math.max(1,Math.min(PAN,+v[1]||PAN))]:[0,PAN])(ld("paLv",null));
-if(paL[1]<=paL[0])paL[1]=Math.min(PAN,paL[0]+1);
-const paSum=()=>{let y=0;const m=new Map();for(let i=paL[0];i<paL[1];i++){y+=PA.y[i];for(const x of PA.m)if(x.c[i]>0)m.set(x.n,(m.get(x.n)||0)+x.c[i])}return{y,m:[...m]}};
-function paCost(){const {y,m}=paSum(),mc=m.reduce((a,[n,c])=>a+c*skPr(n),0);
-  for(const [id,v] of [["paCY",y],["paCM",mc],["paCT",y+mc]]){const el=$(id);el.dataset.v=v;el.textContent=fv(v)}}
-function drawPaP(){
-  const a=PAS[paSel];
-  $("paP").innerHTML=PAS.map((x,i)=>`<button data-pas="${i}" aria-pressed="${i===paSel}">${img(x[0])}<span>${esc(x[0])}</span></button>`).join("");
-  $("paS").innerHTML=`<div><span>${esc(a[3])}</span><b>${a[1]} – ${a[2]}</b></div><div><span>Defense against Magic Power</span><b>2 – 40</b></div><div class="muted"><span>+0 → +19</span><span>Lvl. P250</span></div>`;
-}
-function drawPa(){
-  drawPaP();
-  const lv=(a,b,sel,dis)=>Array.from({length:b-a+1},(_,k)=>a+k).map(l=>`<button data-pal="${l}" aria-pressed="${l===sel}"${dis(l)?" disabled":""}>+${l}</button>`).join("");
-  $("paA").innerHTML=lv(0,PAN-1,paL[0],()=>false);$("paB").innerHTML=lv(1,PAN,paL[1],l=>l<=paL[0]);
-  const {y,m}=paSum();
-  $("paM").innerHTML=`<div class="skdh"><b>+${paL[0]} → +${paL[1]}</b><span class="sksub">${m.length} materials · <b>${fk(y)}</b> Yang</span></div><div class="skmg">${m.map(([n,c],i)=>skmRow(n,c,esc(n),i)).join("")}</div>`;
-  $("paD").innerHTML=Array.from({length:paL[1]-paL[0]},(_,k)=>paL[0]+k).map((i,k)=>`<div class="mrow" style="--i:${Math.min(k,12)}"><div class="dim"><span>${img(PAS[paSel][0])}</span><b>+${i+1}</b></div>`+
-    `<div class="dchips">${PA.m.filter(x=>x.c[i]>0).map(x=>mchip(x.n,x.c[i])).join("")}</div><div class="ycol">${yChip(PA.y[i])}</div></div>`).join("");
-  paCost();
-}
-$("v-petart").addEventListener("click",e=>{const pb=e.target.closest("[data-pas]");if(pb){paSel=+pb.dataset.pas;sv("paSel",paSel);drawPa();return}
-  const b=e.target.closest("[data-pal]");if(!b)return;const l=+b.dataset.pal;
-  if(b.parentElement.id==="paA"){paL[0]=l;if(paL[1]<=l)paL[1]=Math.min(PAN,l+1)}else paL[1]=l;
-  sv("paLv",paL);drawPa()});
-$("paM").addEventListener("input",e=>{const t=e.target,n=t.dataset.pn;if(n===undefined)return;
-  const v=parse(t.value);if(v>0)P[n]=v;else delete P[n];sv("lootPrices",P);
-  $("paM").querySelectorAll(".skm").forEach(row=>{if(row.dataset.n===n)row.querySelector(".ut").textContent=fv(skPr(n)*(+row.dataset.q||0))});paCost()});
-$("pgAddP").onclick=e=>{const {y,m}=paSum();pgBtn(e.currentTarget,pgAdd({k:"Pet Artifact",n:PAS[paSel][0],s:`+${paL[0]} → +${paL[1]}`,ic:PAS[paSel][0],y,m})?1:0)};
 
 /* ---------- Progress: snapshots of Upgrade Cost / Skill Booster calculations, and what they need together ----------
    each entry: {id, k: kind, n: name, s: levels / craft, ic: picture name, im: uploaded picture, y: Yang, m: [[material, count]], t: time added} */
@@ -3708,7 +3659,7 @@ document.addEventListener("pointermove",e=>{
 });
 
 /* ---------- sidebar & routing ---------- */
-const V={"":"home",tools:"tools","tools/loot":"loot","tools/live":"loot",upgrade:"upgrade","upgrade/weapons":"weapons","upgrade/jewellery":"weapons","upgrade/armour":"weapons","upgrade/helmets":"weapons","upgrade/shields":"weapons","upgrade/shoes":"weapons","upgrade/talismans":"weapons","upgrade/dews":"weapons","upgrade/pet-artifact":"petart","upgrade/progress":"progress",progress:"progress",skills:"skills",divine:"divine","tools/dloot":"dloot","tools/screen":"screen","upgrade/skills":"skills"};
+const V={"":"home",tools:"tools","tools/loot":"loot","tools/live":"loot",upgrade:"upgrade","upgrade/weapons":"weapons","upgrade/jewellery":"weapons","upgrade/armour":"weapons","upgrade/helmets":"weapons","upgrade/shields":"weapons","upgrade/shoes":"weapons","upgrade/talismans":"weapons","upgrade/dews":"weapons","upgrade/pet-artifact":"weapons","upgrade/progress":"progress",progress:"progress",skills:"skills",divine:"divine","tools/dloot":"dloot","tools/screen":"screen","upgrade/skills":"skills"};
 const GROUPS=[["tools","Tools",[["tools/loot","Loot Tracker"],["tools/live","Live Loot Tracker"],["tools/dloot","Loot Tracker (Detailed)"],["tools/screen","Screen Tracker"]]],["upgrade","Upgrade Cost",[["upgrade/weapons","Weapons"],["upgrade/jewellery","Jewellery"],["upgrade/armour","Armour"],["upgrade/helmets","Helmets"],["upgrade/shields","Shields"],["upgrade/shoes","Shoes"],["upgrade/talismans","Talismans"],["upgrade/dews","Dew Upgrade"],["upgrade/pet-artifact","Pet Artifact"]]]];   // the Control Panel adds its own group
 /* addresses: on the website every page has a real path (/upgrade/weapons; vercel.json serves index.html
    for all of them), opened as a file the #/ addresses are used.
@@ -3833,7 +3784,6 @@ function route(quiet){
   }
   if(c.v==="skills"){skP=null;drawSk(!quiet)}
   if(c.v==="progress")drawPg();
-  if(c.v==="petart")drawPa();
   if(c.v==="divine"){drawDv();dvLoad().then(()=>drawDv(),()=>{$("dvWhy").textContent="The bonus list could not be loaded."})}
   if(c.v==="login")drawLogin();
   if(CPL)cpRoute(c,quiet);   // the Control Panel's pages
