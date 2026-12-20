@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-20T14:02:25Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-20T14:03:34Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2415,6 +2415,10 @@ function loadCat(c){
     u.n="Artifact of the Undead";
     const s=x.m.find(m=>m.n==="Shard");if(s&&s.c.join()==="19000,20000,20000,21000,21000,22000,23000,23000,24000")s.c=[19500,20100,20700,21300,21900,22500,23100,23700,24300];
     sv(K("upgW"),W)}
+  /* talismans whose +0 to +50 list is missing (saved before it was known) get the built-in one; fail times and picture stay */
+  if(CAT==="talismans"){let ch=0;for(const x of W){const d=DEFS.talismans.find(t=>t.n===x.n);
+      if(d&&TALS[x.n.replace(" Talisman","")]&&!(x.y[49]>0&&x.m.some(m=>m.c[49]>0))){const k=x.f,im=x.im,al=x.a;Object.assign(x,fixW(JSON.parse(JSON.stringify(d))));x.f=k;if(im)x.im=im;if(al&&al.length)x.a=al;ch=1}}
+    if(ch)sv(K("upgW"),W)}
   /* a Talisman Core saved before its craft was known */
   if(CAT==="talismans"){const x=W.find(t=>t.n==="Talisman Core");if(x&&!x.cr.y&&!x.cr.m.length){x.cr=JSON.parse(JSON.stringify(talCore.cr));sv(K("upgW"),W)}}
   /* pet artifacts saved before the real names / the third stat were known */
