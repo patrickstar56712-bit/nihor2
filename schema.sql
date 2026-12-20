@@ -5,7 +5,7 @@
 -- Upgrade Cost items: one row per item in a category
 CREATE TABLE IF NOT EXISTS items (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  category    TEXT    NOT NULL CHECK (category IN ('weapons','jewellery','armour','helmets','shields','shoes','talismans','dews')),
+  category    TEXT    NOT NULL CHECK (category IN ('weapons','jewellery','armour','helmets','shields','shoes','rings','talismans','dews')),
   name        TEXT    NOT NULL,
   image       TEXT,                          -- uploaded picture (data URL); NULL = png/<slug>.png
   craft_yang  INTEGER NOT NULL DEFAULT 0,    -- Yang for the craft step (+9 of the previous item -> +0)
