@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-23T18:52:00Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-23T18:52:54Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2352,8 +2352,10 @@ const palerp=(a,b)=>{const u=/%$/.test(a)?"%":"",x=parseFloat(a),y=parseFloat(b)
 const petArt=a=>({n:a[0],y:PA.y.slice(),m:PA.m.map(m=>({n:m.n,c:m.c.slice()})),a:[{n:a[3],v:palerp(a[1],a[2])},{n:"Defense against Magic Power",v:palerp("2","40")},{n:"Primary stat to Pet Attribute Bonus",v:palerp("0.5%","10%")}],cr:{y:0,m:[]}});
 /* rings: craft only so far (+0 to +9 costs not known yet) */
 const ringC=(n,e)=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:5e8,m:[{n:"Shard",c:300000},{n:"Storm Crystal Shard",c:350000},{n:e,c:10}]}});
-/* sigils: names only so far (costs not known yet) */
-const SIG=["Armor","Life","Power","Skills","Soulforce","Variety"].map(e=>"Sigil of "+e);
+/* sigils: craft = 250M Yang, 125,000 Shard, 100 of its own Shiny Fragment, 50 Rainbow Fragment; +0 to +9 costs not known yet */
+const SIGF={Armor:"Gray",Life:"Violett",Power:"Red",Skills:"Yellow",Soulforce:"Blue",Variety:"Green"};
+const SIG=Object.keys(SIGF).map(e=>"Sigil of "+e);
+const sigCr=n=>({y:25e7,m:[{n:"Shard",c:125000},{n:SIGF[n.slice(9)]+" Shiny Fragment",c:100},{n:"Rainbow Fragment",c:50}]});
 const p450J=n=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:15e7,m:[{n:"Shard",c:4500},{n:"Polished yellow Citrin",c:25},{n:"Green Meteor splinter",c:15},
   {n:"Talikos Magical Fire",c:20},{n:"Midnight Potion",c:135},{n:"Nataraja's Medallion",c:65}]}});
 /* P450 shield and helmet share one craft (P50 +9 -> P450 +0); their +0 to +9 costs are not known yet */
@@ -2371,7 +2373,7 @@ const DEFS={weapons:[{n:"P50 Weapon",y:[1e6,12e5,14e5,16e5,18e5,2e6,22e5,24e5,26
     a:[],cr:{y:25e7,m:[{n:"Shard",c:4500},{n:"Red Meteor splinter",c:35},{n:"Polished red Citrin",c:40},{n:"Talikos Magical Fire",c:20},
       {n:"Midnight Potion",c:150},{n:"Nataraja's Medallion",c:75}]}}],
   dews:DEW_C.flatMap(c=>DEW_T.map((_,t)=>({n:dewName(c,t),y:Array(LV).fill(0),m:[],a:[],cr:{y:0,m:[]}})))  ,
-  helmets:[p50H("P50 Helmet"),p200A("P200 Helmet"),p450S("P450 Helmet")],shields:[p50H("P50 Shield"),p450S("P450 Shield")],shoes:[p450J("P450 Shoes")],"pet-artifact":PAS.map(petArt),sigils:SIG.map(n=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:0,m:[]}})),rings:[ringC("Ring of Flame","Eternal Fire"),ringC("Ring of Ice","Eternal Ice")],talismans:[talCore,...TAL.map(([n,y])=>TALS[n]?talE(n,TALS[n],y):({n:n+" Talisman",y:Array(50).fill(0),m:[],a:[],cr:{y,m:[{n:"Shard",c:y/1e4}]}}))],   // the shoes craft is the P450 jewellery one
+  helmets:[p50H("P50 Helmet"),p200A("P200 Helmet"),p450S("P450 Helmet")],shields:[p50H("P50 Shield"),p450S("P450 Shield")],shoes:[p450J("P450 Shoes")],"pet-artifact":PAS.map(petArt),sigils:SIG.map(n=>({n,y:Array(9).fill(0),m:[],a:[],cr:sigCr(n)})),rings:[ringC("Ring of Flame","Eternal Fire"),ringC("Ring of Ice","Eternal Ice")],talismans:[talCore,...TAL.map(([n,y])=>TALS[n]?talE(n,TALS[n],y):({n:n+" Talisman",y:Array(50).fill(0),m:[],a:[],cr:{y,m:[{n:"Shard",c:y/1e4}]}}))],   // the shoes craft is the P450 jewellery one
   
   armour:[p50H("P50 Armour"),p200A("P200 Armour")],
   jewellery:[p50J("P50 Necklace"),p50J("P50 Bracelet"),p50J("P50 Earring"),
@@ -2423,6 +2425,8 @@ function loadCat(c){
   if(CAT==="talismans"){let ch=0;for(const x of W){const d=DEFS.talismans.find(t=>t.n===x.n);
       if(d&&TALS[x.n.replace(" Talisman","")]&&!(x.y[49]>0&&x.m.some(m=>m.c[49]>0))){const k=x.f,im=x.im,al=x.a;Object.assign(x,fixW(JSON.parse(JSON.stringify(d))));x.f=k;if(im)x.im=im;if(al&&al.length)x.a=al;ch=1}}
     if(ch)sv(K("upgW"),W)}
+  /* sigils saved before their craft was known */
+  if(CAT==="sigils"){let ch=0;for(const x of W)if(SIG.includes(x.n)&&!x.cr.y&&!x.cr.m.length){x.cr=sigCr(x.n);ch=1}if(ch)sv(K("upgW"),W)}
   /* a Talisman Core saved before its craft was known */
   if(CAT==="talismans"){const x=W.find(t=>t.n==="Talisman Core");if(x&&!x.cr.y&&!x.cr.m.length){x.cr=JSON.parse(JSON.stringify(talCore.cr));sv(K("upgW"),W)}}
   /* pet artifacts saved before the real names / the third stat were known */
