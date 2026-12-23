@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-23T18:55:03Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-23T19:11:25Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -709,6 +709,10 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .tn:hover .tdd,.tn:focus-within .tdd{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s}
 .tn.shut .tdd{opacity:0;visibility:hidden}
 .tdd>div{display:grid;gap:2px;padding:6px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.nsl{width:22px;height:22px;flex:none;object-fit:contain;padding:2px;border-radius:6px;background:var(--soft);border:1px solid var(--line);transition:opacity .25s}
+.nsl.fade{opacity:.15}
+.nsl0{display:grid;text-decoration:none;place-items:center;font-size:11px;font-weight:800;color:var(--gold)}
+.ski:has(.nsl){display:flex;align-items:center;gap:8px}
 #topNav .tdd a{padding:8px 12px;font-size:14px;font-weight:600;border-radius:8px;box-shadow:none}
 .tb #topR{display:flex;align-items:center;gap:8px}
 #topNav a{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap;transition:background-color .2s,color .2s}
@@ -3769,13 +3773,21 @@ const NI={home:nIco('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 
   progress:nIco('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   divine:nIco('<path d="M12 3l2.2 5.6L20 9.5l-4.5 3.8L17 19l-5-3-5 3 1.5-5.7L4 9.5l5.8-.9z"/>'),
   admin:nIco('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>')};
+/* menu: a small square before each Upgrade Cost page that shows its item pictures one after another */
+const navPics=c=>{const l=ld(UPG(c),null);return(Array.isArray(l)&&l.length?l:c==="weapons"?DEFW:DEFS[c]||[]).filter(w=>w&&w.n).map(w=>w.im||"png/"+slug(w.n)+".png")};
+const NBAD=new Set();
+const nsl=k=>{const c=k.slice(8);if(!CATS[c])return"";const l=navPics(c).filter(u=>!NBAD.has(u));return l.length?`<img class="nsl" data-c="${c}" data-i="0" src="${esc(l[0])}" alt="" aria-hidden="true" onerror="nslErr(this)">`:nsl0(c)};
+const nsl0=c=>`<u class="nsl nsl0" aria-hidden="true">${esc(CATS[c][0][0])}</u>`;   // <u>: the narrow top bar hides <span>s   // no pictures yet: the first letter
+function nslErr(el){const u=el.getAttribute("src");if(/\.png$/.test(u)){el.src=u.replace(/\.png$/,".webp");return}NBAD.add(u.replace(/\.webp$/,".png"));nslNext(el)}
+function nslNext(el){const l=navPics(el.dataset.c).filter(u=>!NBAD.has(u));if(!l.length){el.outerHTML=nsl0(el.dataset.c);return}const i=(+el.dataset.i+1)%l.length;el.dataset.i=i;el.src=l[i]}
+setInterval(()=>{if(document.hidden||RM.matches)return;document.querySelectorAll("img.nsl").forEach(el=>{if(navPics(el.dataset.c).length<2)return;el.classList.add("fade");setTimeout(()=>{nslNext(el);el.classList.remove("fade")},250)})},1600);
 const BETA=new Set(["tools/screen","tools/live"]),beta=(k,l)=>l+(BETA.has(k)?`<em class="beta">Beta</em>`:k.startsWith("upgrade/")?`<em class="beta">Soon</em>`:"");   // pages still being tried out / not finished
 function renderNav(){
   const k=cur().k;
   const a=(key,label,cls)=>`<a class="${cls}" href="${href(key)}"${key===k?' aria-current="page"':""}>${label}</a>`;
   const grp=([g,l,kids])=>{const open=SO.has(g);
     return `<div class="sg"><div class="sr">${a(g,NI[g]+`<span>${l}</span>`,"si")}<button class="chev" data-t="${g}" aria-expanded="${open}" aria-label="Show or hide ${l} pages">›</button></div>`+
-      `<div class="sk"${open?"":" hidden"}>${kids.map(([k,kl])=>a(k,beta(k,kl),"ski")).join("")}</div></div>`};
+      `<div class="sk"${open?"":" hidden"}>${kids.map(([k,kl])=>a(k,(k.startsWith("upgrade/")?nsl(k):"")+beta(k,kl),"ski")).join("")}</div></div>`};
   $("sideNav").innerHTML=
     `<nav aria-label="Menu">`+a("",NI.home+"<span>Main Page</span>","si")+
     GROUPS.filter(g=>g[0]!=="admin").map(grp).join("")+
@@ -3788,7 +3800,7 @@ function renderNav(){
   $("topNav").innerHTML=[["tools","Tools"],["upgrade","Upgrade Cost"],["progress","Progress List"],["skills","Skill Booster"],["divine","Divine Simulator"],...ADM?[["admin","Control Panel"]]:[]].map(([g,l])=>{
     const kids=(GROUPS.find(x=>x[0]===g)||[])[2]||[];
     return `<div class="tn${tnShut===g?" shut":""}" data-g="${g}"><a href="${href(g)}"${k===g||k.startsWith(g+"/")?' aria-current="page"':""}>${NI[g]}<span>${l}</span>${kids.length?'<i aria-hidden="true">⌄</i>':""}</a>`+
-      (kids.length?`<div class="tdd"><div>${kids.map(([kk,kl])=>`<a href="${href(kk)}"${kk===k?' aria-current="page"':""}>${beta(kk,kl)}</a>`).join("")}</div></div>`:"")+`</div>`}).join("");
+      (kids.length?`<div class="tdd"><div>${kids.map(([kk,kl])=>`<a href="${href(kk)}"${kk===k?' aria-current="page"':""}>${kk.startsWith("upgrade/")?nsl(kk):""}${beta(kk,kl)}</a>`).join("")}</div></div>`:"")+`</div>`}).join("");
 }
 let lastV="";
 /* quiet: a redraw of the open page (database loaded), keeps its place and doesn't replay the animations */
