@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-23T18:52:54Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-23T18:55:03Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1515,7 +1515,7 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 <main id="v-upgrade" hidden>
   <p class="crumb"><a href="#/">← Main Page</a></p>
   <h1>Upgrade Cost</h1><p class="sub">Pick an item type.</p>
-  <div class="cards"><a class="card" href="#/upgrade/weapons" style="--i:0"><b>Weapons<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/jewellery" style="--i:1"><b>Jewellery<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/armour" style="--i:2"><b>Armour<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/helmets" style="--i:3"><b>Helmets<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/shields" style="--i:4"><b>Shields<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/progress" style="--i:6"><b>Progress</b><span>The items and skills you added, and everything they need together.</span></a><a class="card" href="#/upgrade/shoes" style="--i:5"><b>Shoes<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/talismans" style="--i:5"><b>Talismans<em class="beta">Soon</em></b><span>+0 to +50 upgrade cost and craft cost.</span></a><a class="card" href="#/upgrade/rings" style="--i:5"><b>Rings<em class="beta">Soon</em></b><span>Ring craft cost.</span></a><a class="card" href="#/upgrade/sigils" style="--i:5"><b>Sigils<em class="beta">Soon</em></b><span>Sigil upgrade cost.</span></a><a class="card" href="#/upgrade/dews" style="--i:5"><b>Dew Upgrade<em class="beta">Soon</em></b><span>+0 to +9 and craft cost of every dew kind.</span></a><a class="card" href="#/upgrade/pet-artifact" style="--i:6"><b>Pet Artifact<em class="beta">Soon</em></b><span>Pet Artifact upgrade cost.</span></a></div>
+  <div class="cards"><a class="card" href="#/upgrade/weapons" style="--i:0"><b>Weapons<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/jewellery" style="--i:1"><b>Jewellery<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/armour" style="--i:2"><b>Armour<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/helmets" style="--i:3"><b>Helmets<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/shields" style="--i:4"><b>Shields<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/progress" style="--i:6"><b>Progress</b><span>The items and skills you added, and everything they need together.</span></a><a class="card" href="#/upgrade/shoes" style="--i:5"><b>Shoes<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/talismans" style="--i:5"><b>Talismans<em class="beta">Soon</em></b><span>+0 to +50 upgrade cost and craft cost.</span></a><a class="card" href="#/upgrade/rings" style="--i:5"><b>Rings<em class="beta">Soon</em></b><span>Ring craft cost.</span></a><a class="card" href="#/upgrade/sigils" style="--i:5"><b>Sigils<em class="beta">Soon</em></b><span>Sigil craft cost.</span></a><a class="card" href="#/upgrade/dews" style="--i:5"><b>Dew Upgrade<em class="beta">Soon</em></b><span>+0 to +9 and craft cost of every dew kind.</span></a><a class="card" href="#/upgrade/pet-artifact" style="--i:6"><b>Pet Artifact<em class="beta">Soon</em></b><span>Pet Artifact upgrade cost.</span></a></div>
 </main>
 
 
@@ -2352,7 +2352,7 @@ const palerp=(a,b)=>{const u=/%$/.test(a)?"%":"",x=parseFloat(a),y=parseFloat(b)
 const petArt=a=>({n:a[0],y:PA.y.slice(),m:PA.m.map(m=>({n:m.n,c:m.c.slice()})),a:[{n:a[3],v:palerp(a[1],a[2])},{n:"Defense against Magic Power",v:palerp("2","40")},{n:"Primary stat to Pet Attribute Bonus",v:palerp("0.5%","10%")}],cr:{y:0,m:[]}});
 /* rings: craft only so far (+0 to +9 costs not known yet) */
 const ringC=(n,e)=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:5e8,m:[{n:"Shard",c:300000},{n:"Storm Crystal Shard",c:350000},{n:e,c:10}]}});
-/* sigils: craft = 250M Yang, 125,000 Shard, 100 of its own Shiny Fragment, 50 Rainbow Fragment; +0 to +9 costs not known yet */
+/* sigils: craft = 250M Yang, 125,000 Shard, 100 of its own Shiny Fragment, 50 Rainbow Fragment; they have no + levels, craft only */
 const SIGF={Armor:"Gray",Life:"Violett",Power:"Red",Skills:"Yellow",Soulforce:"Blue",Variety:"Green"};
 const SIG=Object.keys(SIGF).map(e=>"Sigil of "+e);
 const sigCr=n=>({y:25e7,m:[{n:"Shard",c:125000},{n:SIGF[n.slice(9)]+" Shiny Fragment",c:100},{n:"Rainbow Fragment",c:50}]});
@@ -2445,7 +2445,7 @@ function loadCat(c){
 }
 loadCat("weapons");
 const cw=()=>W[WS];
-const coreOnly=()=>CAT==="talismans"&&!!W[WS]&&W[WS].n==="Talisman Core";   // craft only: no levels
+const coreOnly=()=>!!W[WS]&&(CAT==="sigils"||CAT==="talismans"&&W[WS].n==="Talisman Core");   // craft only: no levels (sigils, Talisman Core)
 const crX=()=>crOn||coreOnly();
 /* items listed in natural name order (P50, P200, P450 ...); W keeps its saved order and indexes */
 const wOrd=()=>W.map((w,i)=>[w,i]).sort((a,b)=>a[0].n.localeCompare(b[0].n,"en",{numeric:true,sensitivity:"base"}));
