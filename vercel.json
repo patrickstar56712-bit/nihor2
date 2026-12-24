@@ -1,4 +1,6 @@
 {
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "dist",
   "functions": {
     "api/admin.js": {
       "includeFiles": "api/_panel/**"
