@@ -7,8 +7,8 @@
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
-<link rel="preload" href="/png/bg.jpg" as="image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap"></noscript>
+<link rel="preload" href="/png/bg.webp" as="image">
 <title>Projects</title>
 <meta name="description" content="Nihor, 123 Lobby and ARAM Arena.">
 <style>
@@ -17,7 +17,7 @@
 *{box-sizing:border-box}
 html{background:#070514}
 body{margin:0;min-height:100vh;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(rgba(6,4,18,.25),rgba(6,4,18,.25)),url(/png/bg.jpg) center/cover no-repeat;animation:zoom 40s ease-in-out infinite alternate}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(rgba(6,4,18,.25),rgba(6,4,18,.25)),url(/png/bg.webp) center/cover no-repeat;animation:zoom 40s ease-in-out infinite alternate}
 @keyframes zoom{to{transform:scale(1.08)}}
 ::selection{background:var(--gold);color:#fff}
 /* floating lights */

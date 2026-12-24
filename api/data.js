@@ -130,7 +130,7 @@ function charStmts(ch) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Cache-Control", req.method === "GET" && !(req.query && req.query.fresh) ? "public, max-age=0, s-maxage=60, stale-while-revalidate=86400" : "no-store");
   /* settings missing in Vercel -> say which, so the Control Panel can show it */
   const miss = missing();
   if (miss.length) return res.status(500).json({ error: "Missing in Vercel Environment Variables: " + miss.join(", ") });

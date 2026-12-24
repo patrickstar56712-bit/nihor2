@@ -17,14 +17,13 @@
       "source": "/123lobby",
       "destination": "/123lobby/",
       "permanent": false
-    },
-    {
-      "source": "/",
-      "destination": "/projects",
-      "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/",
+      "destination": "/projects/index.html"
+    },
     {
       "source": "/discord",
       "destination": "/api/discord"

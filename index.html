@@ -7,11 +7,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-24T19:00:24Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-24T19:05:51Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;display=swap"></noscript>
+<link rel="preload" href="/png/bg.webp" as="image">
 <style>
 :root{--bg:#f3f1ec;--panel:#fff;--ink:#1b2430;--mute:#6b7380;--line:#dcd8cf;--gold:#a8700f;--jade:#16705c;--hl:#fbf3dc;--ease:cubic-bezier(.22,1,.36,1)}
 @media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#12171f;--panel:#1a212b;--ink:#ebe6d8;--mute:#8d96a3;--line:#2b3441;--gold:#e5a93d;--jade:#5fc2a6;--hl:#2a2616}}
@@ -476,7 +477,7 @@ span.pin::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5
 /* ---------- wallpaper + glass center panel ---------- */
 html{background:#070514}
 body{background:transparent}
-body::before{inset:0;background:linear-gradient(rgba(6,4,18,.2),rgba(6,4,18,.2)),url(png/bg.jpg) center/cover no-repeat;animation:none}
+body::before{inset:0;background:linear-gradient(rgba(6,4,18,.2),rgba(6,4,18,.2)),url(png/bg.webp) center/cover no-repeat;animation:none}
 #side{background:color-mix(in srgb,var(--panel) 62%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 main[id^=v-]{margin:18px auto 28px;padding:28px 20px 44px;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:18px;box-shadow:0 30px 80px -40px rgba(0,0,0,.75)}
 @media (max-width:760px){main[id^=v-]{margin:10px 8px 20px;padding:20px 12px 36px}}
@@ -1712,7 +1713,7 @@ function dbApply(d,force){
 }
 async function dbLoad(note){
   if(API)try{
-    const r=await fetch(API,{cache:"no-store"});if(!r.ok)throw await why(r);
+    const r=await fetch(API+(ADK?"?fresh="+Date.now():""),ADK?{cache:"no-store"}:{});   // visitors get the CDN copy (up to a minute old), admins a fresh oneif(!r.ok)throw await why(r);
     const d=await r.json();dbOn=true;dbErr="";dbUpd=d.updated||"";drawLastUp();
     const pc=setPics(d.pics);
     if(!d.empty)dbApply(d,pc);else if(pc)route(true);
