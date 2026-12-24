@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-24T18:30:51Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-24T18:37:00Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1143,6 +1143,13 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .dvp{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 .dvw,.dvbar{grid-column:1/-1}
 .dvh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--gold) 45%,var(--line))}
+.dvhr{display:flex;align-items:center;gap:10px}
+.dvedb{font-size:12px;padding:4px 10px;border-radius:8px}
+.dvsl.dvedr{flex-wrap:wrap;gap:6px;overflow:visible;padding:5px 8px}
+.dvedr select{font-size:12.5px;padding:3px 6px;border-radius:6px;min-width:0}
+.dvedr select[data-k=n]{flex:1;min-width:150px}
+.dvedr label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute);cursor:pointer}
+.dvedr label.off{opacity:.4;cursor:not-allowed}
 .dvh b{color:var(--gold);font-size:14px}.dvh small{color:var(--mute);font-size:12px}
 .dvsh{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:10px 0 6px}
 .dvwb{display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:14px}
@@ -1274,7 +1281,7 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
   <p class="sub">Try orbs on an item without spending a thing. Rules from the wiki's Exalted and Divine Attributes guides, values from the game's bonus list. Not in the guides, so guessed: every tier is equally likely, and an Exalted Orb gives an exalted attribute half the time.</p>
   <div class="dv">
     <section class="dvp dvw">
-      <div class="dvh"><b>Workpiece</b><small>Pick an item for the bench</small></div>
+      <div class="dvh"><b>Workpiece</b><span class="dvhr"><small id="dvHint">Pick an item for the bench</small><button id="dvEdB" class="dvedb" aria-pressed="false" title="Write the attributes your own item has">Edit attributes</button></span></div>
       <div class="dvwb">
         <div class="dvbench">
           <div class="dvpl" id="dvPl"></div>
@@ -3000,6 +3007,18 @@ const DV_ORBS={fund:[
 /* a slot: null = never held anything, {p:1} = prepared (annulled), or an attribute {n, v: tier values, t: tier, ex: exalted, dv: divine} */
 let dvIt="",dvS=Array(8).fill(null),dvCat="fund",dvO=0,dvQn=1,dvLogL=[],dvSpent=0,dvAnn=0,dvPot=82,dvUsed={};
 const dvTier=n=>1+Math.floor(Math.random()*n);
+/* Edit attributes: the user writes the attributes of their own item into slots 1-7 (type, Exalted, Divined, tier) and then uses the orbs on it */
+let dvEd=false,dvEdF={};   // dvEdF[slot] = {ex, dv} ticked on a slot that is still empty
+const dvPool=(i,ex,dv)=>ex?(dv?"Exalted + Divine":"Exalted")+(i>=5?" 6/7":""):(dv?"Divine":i<5?"Normal":"6/7")+(dv&&i>=5?" 6/7":"");
+function dvEdRow(i){
+  const s=dvAt(i),f=dvEdF[i]||{},ex=s?!!s.ex:!!f.ex,dv=s?!!s.dv:!!f.dv,own=dvOwn(i),rows=dvRows(dvPool(i,ex,dv)).filter(r=>!own.has(r[0]));
+  const exOff=DV_NOEX.has(dvIt)||(i<5&&!ex&&dvExCount()>=dvExMax());
+  return `<div class="dvsl dvedr" data-ei="${i}"><span>${i+1}</span>`+
+    `<select data-k="n" aria-label="Attribute of slot ${i+1}"><option value="">– empty –</option>${rows.map(r=>`<option${s&&s.n===r[0]?" selected":""}>${esc(r[0])}</option>`).join("")}</select>`+
+    `<label class="${exOff?"off":""}" title="${DV_NOEX.has(dvIt)?"This item takes no exalted attributes":exOff?"No more exalted attributes fit in slots 1-5":"Exalted attribute"}"><input type="checkbox" data-k="ex"${ex?" checked":""}${exOff?" disabled":""}>Exalted</label>`+
+    `<label><input type="checkbox" data-k="dv"${dv?" checked":""}>Divined</label>`+
+    (s?`<select data-k="t" aria-label="Tier of slot ${i+1}">${s.v.map((v,k)=>`<option value="${k+1}"${s.t===k+1?" selected":""}>T${k+1} · ${esc(v)}</option>`).join("")}</select>`:"")+`</div>`;
+}
 const dvAt=i=>dvS[i]&&dvS[i].n?dvS[i]:null;
 const dvRows=p=>{if(!DVB)return[];const i=DVB.items.indexOf(dvIt);return(DVB.pools[p]||[]).filter(r=>r[1].includes(i)&&!DVOFF.has(p+"|"+r[0]))};
 const dvOwn=skip=>new Set(dvS.filter((s,i)=>s&&s.n&&i!==skip).map(s=>s.n));
@@ -3057,8 +3076,11 @@ function drawDv(fx=[]){
   const o=dvOrb();
   $("dvPl").innerHTML=dvIt?`<i>${dvIt[0]}</i>`:"";
   $("dvNm").textContent=dvIt||"No item on the bench";
+  if(!dvIt||!DVB)dvEd=false;
+  $("dvEdB").disabled=!dvIt||!DVB;$("dvEdB").setAttribute("aria-pressed",String(dvEd));$("dvEdB").textContent=dvEd?"Done":"Edit attributes";
+  $("dvHint").textContent=!dvIt?"Pick an item for the bench":dvEd?"Write your item's attributes":"";
   $("dvPick").innerHTML=DV_ITEMS.map(n=>`<button data-it="${n}" aria-pressed="${n===dvIt}">${n}</button>`).join("");
-  $("dvSlots").innerHTML=DV_BANDS.map(([l,r,a,b,c])=>`<div class="dvband ${c}">${l} · ${r}</div>`+dvS.slice(a,b).map((s,j)=>{const i=a+j,at=s&&s.n?s:null;
+  $("dvSlots").innerHTML=DV_BANDS.map(([l,r,a,b,c])=>`<div class="dvband ${c}">${l} · ${r}</div>`+dvS.slice(a,b).map((s,j)=>{const i=a+j,at=s&&s.n?s:null;if(dvEd&&dvIt&&DVB&&dvOpen(i))return dvEdRow(i);
     return `<div class="dvsl${at&&at.ex?" ex":""}${at&&at.dv&&at.t>=6?" d6"+(at.t>=at.v.length?" d10":""):""}${s&&s.p?" pr":""}${fx.includes(i)&&$("dvAnim").checked?" fx":""}"><span>${i+1}</span>${at?`<span class="gl ${dvEl(at.n)}" title="${esc(dvLine(at))}"><span>${esc(dvLine(at))}</span></span><span class="dvch" title="Tier ${at.t} of ${at.v.length}${at.ex?" · pool value × potential":""}">${at.ex?`<em class="cx">EXALTED</em>`:""}<em class="${at.dv?(at.ex?"ced":"cd"):"ct"}">${at.dv?(at.ex?"ED-":"D-"):""}T${at.t}</em></span>`
       :s&&s.p?`<span class="e">– prepared –</span>`:`<span class="e">– ${i===7?"godly slot, not part of these orbs":dvIt&&i>=5&&!dvRows("6/7").length?"no slot 6-7 on this item":dvIt&&!dvOpen(i)?"locked for a weapon":"empty"} –</span>`}</div>`}).join("")).join("");
   const top=dvS.filter(x=>x&&x.n).reduce((m,s)=>!m||s.t/s.v.length>m.t/m.v.length?s:m,null);
@@ -3083,6 +3105,15 @@ function dvSide(){
 }
 $("dvPick").onclick=e=>{const b=e.target.closest("[data-it]");if(!b)return;
   if(b.dataset.it!==dvIt){dvIt=b.dataset.it;dvFresh();dvLogL.push(`${dvIt} put on the bench`)}drawDv()};
+$("dvEdB").onclick=()=>{dvEd=!dvEd;dvEdF={};if(!dvEd)dvLogL.push("Attributes written by hand");drawDv()};
+$("dvSlots").addEventListener("change",e=>{const row=e.target.closest("[data-ei]");if(!row)return;const i=+row.dataset.ei,k=e.target.dataset.k,old=dvAt(i);
+  const n=row.querySelector('[data-k=n]').value,ex=row.querySelector('[data-k=ex]').checked,dv=row.querySelector('[data-k=dv]').checked;
+  dvEdF[i]={ex,dv};
+  if(!n){dvS[i]=null;drawDv();return}
+  const r=dvRows(dvPool(i,ex,dv)).find(x=>x[0]===n);
+  if(!r){dvS[i]=null;drawDv();return}   // the attribute is not in the new pool (Exalted / Divined changed): pick it again
+  const t=k==="t"?+e.target.value:old?Math.min(old.t,r[2].length):1;
+  dvS[i]={n,v:r[2],t:Math.max(1,Math.min(r[2].length,t)),ex,dv:dv?1:0};drawDv()});
 $("dvClr").onclick=()=>{dvIt="";dvS=Array(8).fill(null);dvAnn=0;dvLogL=[];dvSpent=0;dvUsed={};drawDv()};
 $("dvOrbs").onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;dvO=+b.dataset.o;
   $("dvOrbs").querySelectorAll("[data-o]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));dvSide()};
