@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-24T18:48:36Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-24T18:50:52Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -175,7 +175,7 @@ main.enter .hero h1{animation:fadeUp .6s var(--ease) both,shine 10s linear infin
 .cbox.s{--c:#e04fc4}
 .cbox.e{--c:#d7dbe0}
 .cbox.j{--c:#ef3b5f}
-.sum{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr 1.5fr;gap:9px;margin-bottom:15px}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr 2.4fr;gap:9px;margin-bottom:15px}
 @media (max-width:640px){.sum{grid-template-columns:1fr 1fr}.sum>div:last-child{grid-column:1/-1}}
 .sum>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s,background-color .35s}
 .sum>div:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--gold) 60%,var(--line));box-shadow:0 10px 24px -14px color-mix(in srgb,var(--gold) 60%,transparent)}
@@ -184,7 +184,10 @@ main.enter .hero h1{animation:fadeUp .6s var(--ease) both,shine 10s linear infin
 .sum b{display:inline-block;font-size:17px;font-weight:800;color:var(--gold);transform-origin:left center}
 .sum b.bump{animation:bump .45s var(--ease)}
 .sum .main b{font-size:20px}
-.sum.tight{grid-template-columns:.8fr .8fr .8fr 1.6fr 1.6fr}
+.sum.tight{grid-template-columns:.8fr .8fr .8fr 3fr}
+.sum>.trng{display:grid;grid-template-columns:auto 1fr;gap:16px}
+.trng>div{min-width:0}
+.trng>div+div{padding-left:16px;border-left:1px solid var(--line)}
 .sum.tight b{font-size:15px}
 .sum.tight .main b{font-size:17px}
 .ph{display:inline-block;font-size:12px;font-weight:400;margin-left:6px;color:var(--ink)}
@@ -1496,8 +1499,7 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
     <div class="main"><small>Total Value</small><b id="tot">0</b><span class="ph" id="totph"></span></div>
     <div><small>Yang Drop</small><b id="yang">0</b></div>
     <div><small>Material Values</small><b id="itemv">0</b></div>
-    <div title="Time actually spent getting drops"><small>Active Time</small><b id="act">–</b></div>
-    <div><small>Time Range</small><b id="hdur">–</b><span class="ph blk" id="rngph"></span></div>
+    <div class="trng"><div title="Time actually spent getting drops"><small>Active Time</small><b id="act">–</b></div><div><small>Time Range</small><b id="hdur">–</b><span class="ph blk" id="rngph"></span></div></div>
   </div>
 
   <div class="bar tbar">
