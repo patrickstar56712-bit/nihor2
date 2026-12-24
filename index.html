@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-23T19:11:25Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-24T18:30:51Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1869,16 +1869,16 @@ function applyTh(){
 
 /* ---------- custom accent colors: [primary, secondary] override --gold and --jade/--teal ---------- */
 const ACP=[["#e5a93d","#5fc2a6"],["#3b82f6","#ec4899"],["#e11d48","#f59e0b"],["#8b5cf6","#06b6d4"],["#22c55e","#a3e635"],["#f97316","#14b8a6"]];
+const ACD=["#8b5cf6","#06b6d4"];   // default colours (purple / cyan); "Reset to default" goes back to these
 let AC=ld("lootAccent",null);
 function applyAc(){
-  const s=document.documentElement.style;
-  if(AC){s.setProperty("--gold",AC[0]);s.setProperty("--jade",AC[1]);s.setProperty("--teal",AC[1]);s.setProperty("--hl",`color-mix(in srgb,${AC[0]} 14%,var(--panel))`)}
-  else["--gold","--jade","--teal","--hl"].forEach(p=>s.removeProperty(p));
+  const s=document.documentElement.style,c=AC||ACD;
+  s.setProperty("--gold",c[0]);s.setProperty("--jade",c[1]);s.setProperty("--teal",c[1]);s.setProperty("--hl",`color-mix(in srgb,${c[0]} 14%,var(--panel))`);
 }
 function syncAc(){
   const cs=getComputedStyle(document.documentElement),hx=(p,d)=>{const v=cs.getPropertyValue(p).trim();return/^#[0-9a-f]{6}$/i.test(v)?v:d};
   $("c1").value=hx("--gold","#e5a93d");$("c2").value=hx("--teal","#5fc2a6");
-  $("sws").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(!!AC&&AC[0]===ACP[i][0]&&AC[1]===ACP[i][1])));
+  $("sws").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String((AC||ACD)[0]===ACP[i][0]&&(AC||ACD)[1]===ACP[i][1])));
 }
 function setAc(v){AC=v;sv("lootAccent",AC);applyAc();syncAc()}
 $("sws").innerHTML=ACP.map(([a,b])=>`<button style="--a:${a};--b:${b}" aria-pressed="false" aria-label="Colors ${a} and ${b}" title="${a} / ${b}"></button>`).join("");
