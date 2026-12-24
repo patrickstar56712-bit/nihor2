@@ -104,7 +104,7 @@ const SIGNIN = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta
 html{background:#070514}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:transparent;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
-  background:linear-gradient(rgba(6,4,18,.2),rgba(6,4,18,.2)),url(png/bg.jpg) center/cover no-repeat,
+  background:linear-gradient(rgba(6,4,18,.2),rgba(6,4,18,.2)),url(png/bg.webp) center/cover no-repeat,
     radial-gradient(900px 600px at 15% 0%,color-mix(in srgb,var(--gold) 22%,transparent),transparent 70%),
     radial-gradient(800px 600px at 90% 20%,color-mix(in srgb,var(--jade) 18%,transparent),transparent 70%),#070514}
 .box{width:100%;max-width:360px;padding:26px 24px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(6px);display:grid;gap:14px}
