@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-24T18:56:19Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-24T19:00:24Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -710,9 +710,9 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .tn:hover .tdd,.tn:focus-within .tdd{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s}
 .tn.shut .tdd{opacity:0;visibility:hidden}
 .tdd>div{display:grid;gap:2px;padding:6px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.35)}
-.nsl{width:22px;height:22px;flex:none;object-fit:contain;padding:2px;border-radius:6px;background:var(--soft);border:1px solid var(--line);transition:opacity .25s}
-.nsl.fade{opacity:.15}
-.nsl0{display:grid;text-decoration:none;place-items:center;font-size:11px;font-weight:800;color:var(--gold)}
+.nsl{display:grid;place-items:center;width:22px;height:22px;flex:none;padding:2px;border-radius:6px;background:var(--soft);border:1px solid var(--line);text-decoration:none;overflow:hidden}
+.nsl img{width:100%;height:100%;object-fit:contain;display:block}
+.nsl0{place-items:center;font-size:11px;font-weight:800;color:var(--gold)}
 .ski:has(.nsl){display:flex;align-items:center;gap:8px}
 #topNav .tdd a{padding:8px 12px;font-size:14px;font-weight:600;border-radius:8px;box-shadow:none}
 .tb #topR{display:flex;align-items:center;gap:8px}
@@ -3808,11 +3808,18 @@ const NI={home:nIco('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 
 /* menu: a small square before each Upgrade Cost page that shows its item pictures one after another */
 const navPics=c=>{const l=ld(UPG(c),null);return(Array.isArray(l)&&l.length?l:c==="weapons"?DEFW:DEFS[c]||[]).filter(w=>w&&w.n).map(w=>w.im||"png/"+slug(w.n)+".png")};
 const NBAD=new Set();
-const nsl=k=>{const c=k.slice(8);if(!CATS[c])return"";const l=navPics(c).filter(u=>!NBAD.has(u));return l.length?`<img class="nsl" data-c="${c}" data-i="0" src="${esc(l[0])}" alt="" aria-hidden="true" onerror="nslErr(this)">`:nsl0(c)};
-const nsl0=c=>`<u class="nsl nsl0" aria-hidden="true">${esc(CATS[c][0][0])}</u>`;   // <u>: the narrow top bar hides <span>s   // no pictures yet: the first letter
-function nslErr(el){const u=el.getAttribute("src");if(/\.png$/.test(u)){el.src=u.replace(/\.png$/,".webp");return}NBAD.add(u.replace(/\.webp$/,".png"));nslNext(el)}
-function nslNext(el){const l=navPics(el.dataset.c).filter(u=>!NBAD.has(u));if(!l.length){el.outerHTML=nsl0(el.dataset.c);return}const i=(+el.dataset.i+1)%l.length;el.dataset.i=i;el.src=l[i]}
-setInterval(()=>{if(document.hidden||RM.matches)return;document.querySelectorAll("img.nsl").forEach(el=>{if(navPics(el.dataset.c).length<2)return;el.classList.add("fade");setTimeout(()=>{nslNext(el);el.classList.remove("fade")},250)})},1600);
+/* the square stays put; only the picture inside it changes (the next one is loaded first, so there is no flash) */
+const nsl=k=>{const c=k.slice(8);if(!CATS[c])return"";const l=navPics(c).filter(u=>!NBAD.has(u));return l.length?`<u class="nsl" data-c="${c}" data-i="0" aria-hidden="true"><img src="${esc(l[0])}" alt="" onerror="nslErr(this)"></u>`:nsl0(c)};
+const nsl0=c=>`<u class="nsl nsl0" aria-hidden="true">${esc(CATS[c][0][0])}</u>`;   // <u>: the narrow top bar hides <span>s; no pictures yet: the first letter
+function nslErr(im){const u=im.getAttribute("src");if(/\.png$/.test(u)){im.src=u.replace(/\.png$/,".webp");return}NBAD.add(u.replace(/\.webp$/,".png"));nslNext(im.parentElement)}
+/* shows the next picture that loads (png, then webp); pictures that load neither way are skipped from then on */
+function nslNext(box,tries=0){if(!box||!box.isConnected)return;const l=navPics(box.dataset.c).filter(u=>!NBAD.has(u));if(!l.length){box.outerHTML=nsl0(box.dataset.c);return}
+  const i=(+box.dataset.i+1)%l.length,u=l[i],pre=new Image(),im=box.querySelector("img");box.dataset.i=i;
+  const show=x=>{if(im&&im.getAttribute("src")!==x)im.src=x};
+  pre.onload=()=>show(pre.src.startsWith("data:")?u:pre.getAttribute("src"));
+  pre.onerror=()=>{if(/\.png$/.test(pre.getAttribute("src"))){pre.src=u.replace(/\.png$/,".webp");return}NBAD.add(u);if(tries<l.length)nslNext(box,tries+1)};
+  pre.src=u}
+setInterval(()=>{if(document.hidden||RM.matches)return;document.querySelectorAll("u.nsl[data-c]").forEach(b=>{if(navPics(b.dataset.c).length>1)nslNext(b)})},900);
 const BETA=new Set(["tools/screen","tools/live"]),beta=(k,l)=>l+(BETA.has(k)?`<em class="beta">Beta</em>`:k.startsWith("upgrade/")?`<em class="beta">Soon</em>`:"");   // pages still being tried out / not finished
 function renderNav(){
   const k=cur().k;
