@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-25T17:20:30Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-25T17:22:55Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1224,15 +1224,16 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 @media (max-width:900px){.dv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dvwb{grid-template-columns:minmax(0,1fr)}.dvbench{flex-direction:row;flex-wrap:wrap;align-items:center}.dvpl{width:96px;height:96px}.dvnm{flex:1}.dvpick{flex-basis:100%}}
 @media (max-width:560px){.dv{grid-template-columns:minmax(0,1fr)}.dvbar{grid-template-columns:minmax(0,1fr)}}
 /* ad spaces: upright ones left and right of the page (only where there is room beside it; --pw is the page's width), a flat one below it */
-.content{position:relative;--pw:980px}
+.content{position:relative;--pw:980px;min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px);padding-bottom:168px}   /* room for the flat box, which sits at the very bottom */
+body.noad .content{min-height:0;padding-bottom:0}
 .content:has(>#v-divine:not([hidden])){--pw:1090px}
 .content:has(>#v-dloot:not([hidden])){--pw:1450px}
 .content:has(>#v-screen:not([hidden])){--pw:1500px}
 .adb,.adr aside{display:grid;place-items:center;text-align:center;border:1px dashed color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--mute);font-weight:700;letter-spacing:.04em}
-.adb{box-sizing:border-box;width:min(980px,100% - 24px);min-height:140px;margin:0 auto 28px;padding:14px;font-size:clamp(21px,3vw,32px)}
+.adb{box-sizing:border-box;position:absolute;left:0;right:0;bottom:20px;width:min(980px,100% - 24px);height:140px;margin:0 auto;padding:14px;font-size:clamp(21px,3vw,32px)}
 .adr{container-type:inline-size;position:absolute;top:0;bottom:0;width:max(0px,(100% - var(--pw))/2);padding-top:18px;pointer-events:none}
 .adr.l{left:0}.adr.r{right:0}
-.adr aside{position:sticky;top:74px;width:min(240px,100% - 16px);height:min(720px,100vh - 92px);margin:0 auto;writing-mode:vertical-rl;font-size:32px}
+.adr aside{--h:min(720px,100vh - 92px);position:sticky;top:calc(56px + (100vh - 56px - var(--h))/2);width:min(240px,100% - 16px);height:var(--h);margin:0 auto;writing-mode:vertical-rl;font-size:32px}
 .adr.l aside{transform:rotate(180deg)}
 @container (max-width:119px){.adr aside{display:none}}
 body.noad .adb,body.noad .adr{display:none}
