@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-25T18:02:46Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-25T18:04:19Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1226,7 +1226,7 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .wrup p{margin:12px 0 0;font-size:14px}
 #wrMsg:empty{display:none}
 #wrMsg{color:var(--ink);font-weight:600}
-#wrYs .bseg{max-width:240px;margin-top:14px}
+#wrLs{max-width:240px;margin-bottom:16px}
 .wrpl{display:flex;flex-wrap:wrap;gap:8px}
 .wrpl button{margin-top:14px;padding:11px 24px;border:0;border-radius:999px;background:linear-gradient(120deg,var(--gold),var(--jade));color:#fff;font-size:16px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.45);cursor:pointer}
 #wrD{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#fff;background:#08060f;overflow:hidden;overflow:clip}   /* clip: the oversized background must not make the cards scroll */
@@ -1377,13 +1377,12 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 
 <main id="v-wrapped" hidden>
   <p class="crumb"><a href="#/tools">← Tools</a></p>
-  <h1>Nihor Wrapped</h1><p class="sub">Your farming year in a few cards: hours, Yang, drops, portals, and a picture to share.</p>
+  <h1>Nihor Wrapped</h1><p class="sub" id="wrSub"></p>
   <section class="add wrup">
-    <label class="fbtn" for="wrPick" id="wrSel" tabindex="0">Select log files</label>
+    <div class="bseg" id="wrLs" role="group" aria-label="Language / Dil"><button data-l="en" lang="en">English</button><button data-l="tr" lang="tr">Türkçe</button></div>
+    <label class="fbtn" for="wrPick" id="wrSel" tabindex="0"></label>
     <input id="wrPick" type="file" accept=".txt,.log,text/plain" multiple hidden>
-    <p class="muted">Pick <b>info_chat_loot.log</b> from the game folder together with every file in <b>loot_history_archive</b>. Lines found in more than one file count once.</p>
-    <p class="muted">The files are read in your browser and are not uploaded.</p>
-    <p class="muted">Music: <a href="https://soundcloud.com/crxxk/fray" target="_blank" rel="noopener noreferrer">Fray by Crook</a> on SoundCloud.</p>
+    <div id="wrInf"></div>
     <p id="wrMsg" role="status"></p>
     <div id="wrYs"></div>
   </section>
@@ -2308,7 +2307,10 @@ let wrY={},wrO=null,wrI=0,wrL=[],wrBl=null,wrU="",wrRun=0;
 let wrLg=ld("wrLang",null)||(/^tr/i.test(navigator.language||"")?"tr":"en");
 const WRT={
   en:{mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],h:"h",m:"m",
-    ready:"Ready. Pick a language, then play.",noPrice:"No unit prices yet, so the cards about value are left out. Set prices in the Loot Tracker and select the files again.",play:y=>"▶ Play "+y,
+    sub:"Your farming year in a few cards: hours, Yang, drops, portals, and a picture to share.",sel:"Select all log files",
+    inf:["Pick <b>info_chat_loot.log</b> from the game folder together with every file in <b>loot_history_archive</b>. Lines found in more than one file count once.","The files are read in your browser and are not uploaded.",a=>`Music: ${a} on SoundCloud.`],
+    read:(k,n,p)=>`Reading file ${k} of ${n} · ${p}%`,add:"Adding it up…",none:"No readable loot lines found in these files.",fail:"The files could not be read. Try again with fewer files.",
+    ready:"Ready.",noPrice:"No unit prices yet, so the cards about value are left out. Set prices in the Loot Tracker and select the files again.",play:y=>"▶ Play "+y,
     back:"← Back",next:"Next →",close:"Close",start:"Click to start.",copy:"Copy picture",copied:"Copied · Ctrl+V",useDl:"Use Download",dl:"Download",
     t1:"You farmed for",hours:"hours",t1p:(d,n)=>`That is ${d} full days, spread over ${n} day${n==="1"?"":"s"}.`,
     t2:"You picked up",t2p:v=>`About ${v} for every hour of farming.`,top:"Your most looted items",
@@ -2322,7 +2324,10 @@ const WRT={
       week:["Weekend Warrior",()=>"Saturday and Sunday are for Nihor."],daily:["Daily Grinder",o=>`You farmed on ${wrF(o.days.size)} of ${wrF(o.to-o.from+1)} days.`],
       steady:["Steady Farmer",()=>"No rush, no drama. The Yang comes anyway."]}},
   tr:{mon:["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"],h:"sa",m:"dk",
-    ready:"Hazır. Dili seç, sonra oynat.",noPrice:"Henüz birim fiyat girilmemiş, bu yüzden değerle ilgili kartlar çıkmayacak. Loot Tracker'da fiyatları girip dosyaları yeniden seç.",play:y=>`▶ ${y} özetini oynat`,
+    sub:"Farm yılın birkaç kartta: saatler, Yang, drop'lar, portallar ve paylaşabileceğin bir resim.",sel:"Tüm log dosyalarını seç",
+    inf:["Oyun klasöründeki <b>info_chat_loot.log</b> ile <b>loot_history_archive</b> içindeki tüm dosyaları birlikte seç. Birden fazla dosyada geçen satırlar bir kez sayılır.","Dosyalar tarayıcında okunur, hiçbir yere yüklenmez.",a=>`Müzik: ${a} (SoundCloud).`],
+    read:(k,n,p)=>`${n} dosyanın ${k}. okunuyor · %${p}`,add:"Hesaplanıyor…",none:"Bu dosyalarda okunabilir loot satırı bulunamadı.",fail:"Dosyalar okunamadı. Daha az dosyayla tekrar dene.",
+    ready:"Hazır.",noPrice:"Henüz birim fiyat girilmemiş, bu yüzden değerle ilgili kartlar çıkmayacak. Loot Tracker'da fiyatları girip dosyaları yeniden seç.",play:y=>`▶ ${y} özetini oynat`,
     back:"← Geri",next:"İleri →",close:"Kapat",start:"Başlamak için tıkla.",copy:"Resmi kopyala",copied:"Kopyalandı · Ctrl+V",useDl:"İndir'i kullan",dl:"İndir",
     t1:"Bu kadar farmladın",hours:"saat",t1p:(d,n)=>`Toplam ${d} tam gün eder, ${n} farklı güne yayılmış.`,
     t2:"Topladığın Yang",t2p:v=>`Farmladığın her saat için yaklaşık ${v}.`,top:"En çok düşürdüğün eşyalar",
@@ -2347,7 +2352,7 @@ async function wrRead(fs,say){
   for(let k=0;k<fs.length;k++){
     const ls=(await fs[k].text()).split("\n"),one=new Map();
     for(let i=0;i<ls.length;i++){
-      if(i%40000===0){say(`Reading file ${k+1} of ${fs.length} · ${Math.round(i/ls.length*100)}%`);await new Promise(r=>setTimeout(r))}
+      if(i%40000===0){say(wrT().read(k+1,fs.length,Math.round(i/ls.length*100)));await new Promise(r=>setTimeout(r))}
       const m=RX.exec(ls[i].trim());if(!m)continue;
       const s=Date.UTC(2000+ +m[3],+m[2]-1,+m[1],+m[4],+m[5],+m[6])/1000;
       let n=idx.get(m[8]);if(n===undefined){n=names.length;idx.set(m[8],n);names.push(m[8])}
@@ -2497,32 +2502,38 @@ async function wrOpen(o){
   const b=await wrPng(o);if(wrO!==o||!b)return;
   wrBl=b;wrU=URL.createObjectURL(b);if($("wrImg"))$("wrImg").src=wrU;
 }
-/* after the files are read: the language, then a play button for each year */
+/* the start page in the picked language */
+function wrText(){
+  const T=wrT();
+  $("v-wrapped").lang=wrLg;$("wrSub").textContent=T.sub;$("wrSel").textContent=T.sel;
+  $("wrInf").innerHTML=T.inf.map(x=>`<p class="muted">${typeof x==="string"?x:x('<a href="https://soundcloud.com/crxxk/fray" target="_blank" rel="noopener noreferrer">Fray by Crook</a>')}</p>`).join("");
+  $("wrLs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===wrLg)));
+  if(Object.keys(wrY).length)wrMenu();
+}
+/* after the files are read: a play button for each year */
 function wrMenu(){
   const T=wrT(),ys=Object.keys(wrY).sort((a,b)=>b-a);
   $("wrMsg").textContent=T.ready+(ys.some(y=>wrY[y].one)?"":" "+T.noPrice);
-  $("wrYs").innerHTML=`<div class="bseg" role="group" aria-label="Language / Dil">${[["en","English"],["tr","Türkçe"]].map(([k,l])=>`<button data-l="${k}" lang="${k}" aria-pressed="${k===wrLg}">${l}</button>`).join("")}</div><div class="wrpl">${ys.map(y=>`<button data-y="${y}">${T.play(y)}</button>`).join("")}</div>`;
+  $("wrYs").innerHTML=`<div class="wrpl">${ys.map(y=>`<button data-y="${y}">${T.play(y)}</button>`).join("")}</div>`;
 }
 async function wrLoad(fs){
   fs=[...fs];if(!fs.length)return;
   const say=t=>{$("wrMsg").textContent=t};
-  $("wrYs").innerHTML="";$("wrPick").disabled=true;
+  wrY={};$("wrYs").innerHTML="";$("wrPick").disabled=true;
   try{
     const r=await wrRead(fs,say);
-    say("Adding it up…");await new Promise(x=>setTimeout(x));
+    say(wrT().add);await new Promise(x=>setTimeout(x));
     wrY=wrCalc(r);
     if(Object.keys(wrY).length)wrMenu();
-    else say("No readable loot lines found in "+(fs.length>1?"these files.":"this file."));
-  }catch(e){say("The files could not be read. Try again with fewer files.")}
+    else say(wrT().none);
+  }catch(e){say(wrT().fail)}
   $("wrPick").disabled=false;$("wrPick").value="";
 }
 $("wrPick").onchange=()=>wrLoad($("wrPick").files);
 $("wrSel").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("wrPick").click()}};
-$("wrYs").onclick=e=>{
-  const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.y)wrOpen(wrY[b.dataset.y]);
-  else{wrLg=b.dataset.l;sv("wrLang",wrLg);wrMenu();$("wrYs").querySelector(`[data-l=${wrLg}]`).focus()}
-};
+$("wrYs").onclick=e=>{const b=e.target.closest("[data-y]");if(b)wrOpen(wrY[b.dataset.y])};
+$("wrLs").onclick=e=>{const b=e.target.closest("button");if(!b)return;wrLg=b.dataset.l;sv("wrLang",wrLg);if(!$("wrPick").disabled&&!Object.keys(wrY).length)$("wrMsg").textContent="";wrText()};
+wrText();
 $("wrX").onclick=()=>$("wrD").close();$("wrP").onclick=()=>wrShow(wrI-1);$("wrF").onclick=wrNext;
 $("wrD").onclose=()=>{wrRun++;wrMusOff()};
 $("wrMb").onclick=()=>{if(wrOn&&wrW&&!wrPl){wrW.play();return}   // the browser held the song back: this click starts it
