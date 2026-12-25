@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-25T18:07:24Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-25T18:12:01Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2482,7 +2482,7 @@ let wrW=null,wrSet=false,wrWant=false;   // the player, waiting at the start poi
 const wrApi=()=>window.SC&&window.SC.Widget?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement("script");x.src="https://w.soundcloud.com/player/api.js";x.onload=ok;x.onerror=()=>{x.remove();no()};document.head.append(x)});
 async function wrMusLoad(){
   if($("wrMf").firstChild)return;
-  const fr=document.createElement("iframe");fr.title="Fray by Crook, SoundCloud";fr.allow="autoplay; encrypted-media";fr.tabIndex=-1;
+  const fr=document.createElement("iframe");fr.title="Fray by Crook, SoundCloud";fr.allow="autoplay; encrypted-media 'none'";fr.tabIndex=-1;   // no DRM: Brave would ask every visitor to install Widevine
   fr.src="https://w.soundcloud.com/player/?url="+encodeURIComponent("https://api.soundcloud.com/tracks/"+WRSONG.id)+"&auto_play=false&show_artwork=false&visual=false";
   $("wrMf").append(fr);
   try{await wrApi()}catch(e){fr.remove();return}   // no connection or blocked: the cards go on without music
