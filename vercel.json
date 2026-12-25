@@ -57,6 +57,10 @@
       "destination": "/projects/index.html"
     },
     {
+      "source": "/jinteia",
+      "destination": "/jinteia/index.html"
+    },
+    {
       "source": "/pixelhunt",
       "destination": "/pixelhunt/index.html"
     },
@@ -65,7 +69,7 @@
       "destination": "/pixelhunt/index.html"
     },
     {
-      "source": "/((?!api/|123lobby/|aram|projects|pixelhunt)[^.]*)",
+      "source": "/((?!api/|123lobby/|aram|projects|pixelhunt|jinteia)[^.]*)",
       "destination": "/index.html"
     }
   ]
