@@ -8,7 +8,7 @@ import { minify as minJs } from "terser";
 
 const OUT = "dist";
 /* not part of the website: functions (Vercel builds api/ itself), tools, data exports, secrets */
-const SKIP = new Set(["api", "node_modules", ".git", ".vercel", OUT, "bot", "bot.zip", "schema.sql", "package.json", "package-lock.json",
+const SKIP = new Set(["api", "node_modules", ".git", ".vercel", OUT, "bot", "bot.zip", "pathofjinteia", "schema.sql", "package.json", "package-lock.json",
   "nihor-items.json", "nihor-bonuses.json", "nihor-icons (2).json", ".gitignore", ".env", "vercel.json"]);
 
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -18,7 +18,7 @@ for (const e of fs.readdirSync(".")) {
   fs.cpSync(e, path.join(OUT, e), { recursive: true });
 }
 
-const HTML = ["index.html", "projects/index.html", "aram/index.html"];
+const HTML = ["index.html", "projects/index.html", "aram/index.html", "jinteia/index.html"];
 const htmlOpt = {
   collapseWhitespace: true, conservativeCollapse: true,   // keeps one space where there was one, so inline layout does not change
   removeComments: true, minifyCSS: true,
