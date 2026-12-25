@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-25T17:50:30Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-25T17:57:20Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1236,6 +1236,10 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 #wrBar i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.25)}
 #wrBar i.on{background:#fff}
 #wrX{position:absolute;right:14px;top:28px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:17px;cursor:pointer}
+#wrM{position:absolute;left:14px;top:28px;z-index:2;display:flex;align-items:center;gap:8px;max-width:calc(100% - 80px)}
+#wrMb{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#111;font-size:19px;cursor:pointer}
+#wrMb[aria-pressed=false]{background:rgba(0,0,0,.35);color:#fff;text-decoration:line-through}
+#wrMf iframe{display:block;width:min(260px,100vw - 140px);height:20px;border:0;border-radius:4px}
 #wrS{flex:1;min-height:0;overflow:auto;display:flex;padding:24px 20px;cursor:pointer}
 .wrc{margin:auto;width:min(620px,100%);text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.45)}
 .wrc>*{animation:fadeUp .6s calc(var(--i,0)*.12s) var(--ease) both}
@@ -1277,6 +1281,7 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 </header>
 <dialog id="wrD" aria-label="Nihor Wrapped">
   <div id="wrBar" aria-hidden="true"></div>
+  <div id="wrM"><button id="wrMb" aria-label="Music" aria-pressed="true">♪</button><span id="wrMf"></span></div>
   <button id="wrX" aria-label="Close">✕</button>
   <div id="wrS" aria-live="polite"></div>
   <div id="wrN"><button id="wrP">← Back</button><span id="wrC"></span><button id="wrF">Next →</button></div>
@@ -2466,9 +2471,27 @@ async function wrPng(o){
     tx(o.one[0],x+s,1206,34,800,"left",1,hw-s);tx(wrK(o.one[1]),x+s,1240,26,600,"left",.85,hw-s)}
   return new Promise(ok=>c.toBlob(ok,"image/png"));
 }
+/* music: SoundCloud's own small player (the song stays on SoundCloud), loaded only when the cards are played with music on */
+const WRSONG={id:1226600209,start:0,vol:50};   // start in seconds
+let wrW=null,wrOn=ld("wrMusic",true);
+const wrApi=()=>window.SC&&window.SC.Widget?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement("script");x.src="https://w.soundcloud.com/player/api.js";x.onload=ok;x.onerror=()=>{x.remove();no()};document.head.append(x)});
+function wrMusOff(){wrW=null;$("wrMf").innerHTML=""}   // without its frame the song stops
+async function wrMus(){
+  $("wrMb").setAttribute("aria-pressed",String(wrOn));wrMusOff();
+  if(!wrOn)return;
+  const fr=document.createElement("iframe");fr.title="Fray by Crook, SoundCloud";fr.allow="autoplay; encrypted-media";
+  fr.src="https://w.soundcloud.com/player/?url="+encodeURIComponent("https://api.soundcloud.com/tracks/"+WRSONG.id)+"&auto_play=false&show_artwork=false&visual=false&color=8b5cf6";
+  $("wrMf").append(fr);
+  try{await wrApi()}catch(e){if(fr.isConnected)wrMusOff();return}   // no connection or blocked: the cards go on without music
+  if(!fr.isConnected)return;
+  const W=window.SC.Widget,w=wrW=W(fr),E=W.Events;let first=true;   // window.SC: SoundCloud's script needs that name, so the site has no SC of its own
+  w.bind(E.READY,()=>{w.setVolume(WRSONG.start?0:WRSONG.vol);w.play()});
+  w.bind(E.PLAY,()=>{if(!first)return;first=false;if(WRSONG.start){w.seekTo(WRSONG.start*1e3);setTimeout(()=>w.setVolume(WRSONG.vol),250)}});   // it can only jump once it plays
+  w.bind(E.FINISH,()=>{first=true;w.play()});
+}
 async function wrOpen(o){
   wrO=o;wrL=wrCards(o);if(wrU)URL.revokeObjectURL(wrU);wrU="";wrBl=null;
-  $("wrD").lang=wrLg;$("wrD").showModal();wrShow(0);$("wrF").focus();
+  $("wrD").lang=wrLg;$("wrD").showModal();wrShow(0);wrMus();$("wrF").focus();
   const b=await wrPng(o);if(wrO!==o||!b)return;
   wrBl=b;wrU=URL.createObjectURL(b);if($("wrImg"))$("wrImg").src=wrU;
 }
@@ -2499,7 +2522,8 @@ $("wrYs").onclick=e=>{
   else{wrLg=b.dataset.l;sv("wrLang",wrLg);wrMenu();$("wrYs").querySelector(`[data-l=${wrLg}]`).focus()}
 };
 $("wrX").onclick=()=>$("wrD").close();$("wrP").onclick=()=>wrShow(wrI-1);$("wrF").onclick=wrNext;
-$("wrD").onclose=()=>{wrRun++};
+$("wrD").onclose=()=>{wrRun++;wrMusOff()};
+$("wrMb").onclick=()=>{wrOn=!wrOn;sv("wrMusic",wrOn);wrMus()};
 $("wrD").onkeydown=e=>{if(e.key==="ArrowRight"&&wrI<wrL.length-1)wrShow(wrI+1);else if(e.key==="ArrowLeft")wrShow(wrI-1)};
 const wrSay=(b,t)=>{const o=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;setTimeout(()=>{b.textContent=o},2400)};
 $("wrS").onclick=async e=>{
@@ -3770,7 +3794,7 @@ function scVars(im){
 }
 
 const SCAPI=API?"/api/screen":"";
-let SC=ld("scLast",null);if(!SC||!Array.isArray(SC.items)||!Array.isArray(SC.unk))SC={name:"",items:[],unk:[]};
+let SCN=ld("scLast",null);if(!SCN||!Array.isArray(SCN.items)||!Array.isArray(SCN.unk))SCN={name:"",items:[],unk:[]};
 let SCD=ld("scDg",[]),DGP=ld("dgPrices",{}),DGT=ld("dgTimes",{});if(!Array.isArray(SCD))SCD=[];   // added dungeons [{n, r: runs, p: price per run, s: seconds per run}], last price / time per dungeon
 /* "2m30s", "2dk30sn", "2:30", "1:02:30" or plain minutes -> seconds */
 function scSecs(v){
@@ -3832,22 +3856,22 @@ async function scFiles(fl){
     $("scMsg").textContent=prev.length?"No items found in the picture. Crop it to the inventory slots and try again.":"The picture could not be opened.";
     drawSc();return;
   }
-  SC={name:fl.map(x=>x.name).join(", "),items:[...items],unk:[...unk.values()]};sv("scLast",SC);
-  $("scMsg").textContent=`${read} item slot${read===1?"":"s"} read`+(SC.unk.length?` · ${SC.unk.length} not recognized, sent to the admins so they can add the picture.`:".");
+  SCN={name:fl.map(x=>x.name).join(", "),items:[...items],unk:[...unk.values()]};sv("scLast",SCN);
+  $("scMsg").textContent=`${read} item slot${read===1?"":"s"} read`+(SCN.unk.length?` · ${SCN.unk.length} not recognized, sent to the admins so they can add the picture.`:".");
   if(SCAPI&&miss.length)try{fetch(SCAPI,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({miss:miss.slice(0,20)}),keepalive:true}).catch(()=>{})}catch(e){}
   statHit({up:"screen",n:read});
   drawSc();
 }
 function drawSc(){
-  const has=SC.items.length+SC.unk.length>0;
-  $("scName").textContent=SC.name||"No picture was selected";$("scClr").hidden=!has&&!scPrev.length;$("scUp").classList.toggle("loaded",has);
+  const has=SCN.items.length+SCN.unk.length>0;
+  $("scName").textContent=SCN.name||"No picture was selected";$("scClr").hidden=!has&&!scPrev.length;$("scUp").classList.toggle("loaded",has);
   $("scPv").innerHTML=scPrev.map(p=>`<div style="width:${Math.min(p.w*2,1100)}px"><img src="${p.url}" alt="Uploaded screenshot" style="width:100%">`+
     p.box.map(([x,y,s,ok])=>`<i class="${ok?"":"no"}" style="left:${x/p.w*100}%;top:${y/p.h*100}%;width:${s/p.w*100}%;height:${s/p.h*100}%"></i>`).join("")+`</div>`).join("");
   $("scSum").hidden=!scPrev.length;   // the values only beside an uploaded picture
   $("scAcc").hidden=!has&&!SCD.length&&!scPrev.length;
   if($("scAcc").hidden){$("scMats").innerHTML="";return}
   $("scAcc").open=true;
-  const it=SC.items.slice().sort((a,b)=>(P[b[0]]||0)*b[1]-(P[a[0]]||0)*a[1]||a[0].localeCompare(b[0]));let k=0;
+  const it=SCN.items.slice().sort((a,b)=>(P[b[0]]||0)*b[1]-(P[a[0]]||0)*a[1]||a[0].localeCompare(b[0]));let k=0;
   $("scMats").innerHTML=`<div class="skmg">`+SCD.map((d,j)=>{const en=esc(d.n),dd=dlDun(d.n);
       return `<div class="skm dg" style="--i:${Math.min(k++,20)}" title="${en}"><span class="mpic">${img(dd?dd.ic:d.n)}<i>${en.charAt(0).toUpperCase()}</i></span><span class="mnn">${en}</span>`+
         `<label class="skpi scq"><input data-dr="${j}" value="${d.r}" inputmode="numeric" aria-label="${en} runs"><em>run${d.r===1?"":"s"}</em></label>`+
@@ -3857,29 +3881,29 @@ function drawSc(){
       return `<div class="skm" data-n="${en}" style="--i:${Math.min(k++,20)}" title="${en}"><span class="mpic">${img(n)}<i>${en.charAt(0).toUpperCase()}</i></span><span class="mnw"><span class="mnn">${en}</span><span class="dc" title="Drop chance: pieces per dungeon run" hidden></span></span>`+
         `<label class="skpi scq"><input data-sq="${en}" value="${q}" inputmode="numeric" aria-label="${en} count"><em>pcs</em></label>`+
         `<label class="skpi"><input data-pn="${en}" value="${p?fp(p):""}" placeholder="Unit price" inputmode="decimal" aria-label="${en} unit price"><em>Yang</em></label><span class="ut">${fv(p*q)}</span></div>`}).join("")+
-    SC.unk.map((u,j)=>{const en=esc(u.n||"");   // not recognized (red) or added by hand: name them to count their value
+    SCN.unk.map((u,j)=>{const en=esc(u.n||"");   // not recognized (red) or added by hand: name them to count their value
       return `<div class="skm unk" style="--i:${Math.min(k++,20)}"><span class="mpic">${u.im?`<img class="ic scc" src="${u.im}" alt="">`:u.n?img(u.n)+`<i>${en.charAt(0).toUpperCase()}</i>`:"<b>+</b>"}</span>`+
         `<div class="scdd scun"><input data-un="${j}" data-cb="items" value="${en}" placeholder="Item name" aria-label="Item name" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><ul role="listbox" hidden></ul></div>`+
         `<label class="skpi scq"><input data-su="${j}" value="${u.q}" inputmode="numeric" aria-label="${en||"Item"} count"><em>pcs</em></label>`+
         `<label class="skpi"><input data-up="${j}" value="${scUp(u)?fp(scUp(u)):""}" placeholder="Unit price" inputmode="decimal" aria-label="${en||"Item"} unit price"><em>Yang</em></label><span class="ut"></span>`+
         `<button class="xb" data-ux="${j}" aria-label="Remove">✕</button></div>`}).join("")+`</div>`+
     `<button class="scadd" id="scAddL">+ Add loot</button>`+
-    (SC.unk.some(u=>u.im)?`<p class="muted">Items not recognized were sent to the admins; once their picture is added they are read like the others.</p>`:"");
+    (SCN.unk.some(u=>u.im)?`<p class="muted">Items not recognized were sent to the admins; once their picture is added they are read like the others.</p>`:"");
   scTot();
 }
 /* materials minus the dungeons' keys / tickets (runs x price per run) */
 const scUp=u=>u.n&&P[u.n]||u.p||0;   // unit price of an item named by hand
 function scTot(){
   let t=0,k=0;const neg=v=>v>0?"−"+fv(v):"0";
-  for(const[nm,q]of SC.items)t+=(P[nm]||0)*q;
-  for(const u of SC.unk)t+=scUp(u)*(u.q||0);
-  $("scMats").querySelectorAll(".skm.unk").forEach((r,j)=>{const u=SC.unk[j];if(u)r.querySelector(".ut").textContent=scUp(u)?fv(scUp(u)*(u.q||0)):"–"});
+  for(const[nm,q]of SCN.items)t+=(P[nm]||0)*q;
+  for(const u of SCN.unk)t+=scUp(u)*(u.q||0);
+  $("scMats").querySelectorAll(".skm.unk").forEach((r,j)=>{const u=SCN.unk[j];if(u)r.querySelector(".ut").textContent=scUp(u)?fv(scUp(u)*(u.q||0)):"–"});
   for(const d of SCD)k+=d.r*d.p;
-  $("scMats").querySelectorAll(".skm[data-n]").forEach(r=>{const it=SC.items.find(x=>x[0]===r.dataset.n);if(it)r.querySelector(".ut").textContent=fv((P[it[0]]||0)*it[1])});
+  $("scMats").querySelectorAll(".skm[data-n]").forEach(r=>{const it=SCN.items.find(x=>x[0]===r.dataset.n);if(it)r.querySelector(".ut").textContent=fv((P[it[0]]||0)*it[1])});
   $("scMats").querySelectorAll(".skm.dg").forEach((r,j)=>{const d=SCD[j];if(d)r.querySelector(".ut").textContent=neg(d.r*d.p)});
   /* drop chance: the item's pieces over all the dungeon runs added (3 from 30 runs = 10%) */
   const runs=SCD.reduce((a,d)=>a+d.r,0);
-  $("scMats").querySelectorAll(".skm[data-n] .dc").forEach(e=>{const it=SC.items.find(x=>x[0]===e.closest(".skm").dataset.n),p=it&&runs?it[1]/runs*100:0;
+  $("scMats").querySelectorAll(".skm[data-n] .dc").forEach(e=>{const it=SCN.items.find(x=>x[0]===e.closest(".skm").dataset.n),p=it&&runs?it[1]/runs*100:0;
     e.hidden=!p;e.textContent=!p?"":p<=100?(p<10?Math.round(p*10)/10:Math.round(p))+"%":(p<1000?Math.round(p/10)/10:Math.round(p/100))+"/run"});   // more than one a run: pieces per run
   setOut($("scM"),fv(t));setOut($("scK"),neg(k));setOut($("scT"),t-k<0?neg(k-t):fv(t-k));
   /* per hour: the Total Value over the time of all the runs (runs x average time) */
@@ -3889,10 +3913,10 @@ function scTot(){
 $("scMats").addEventListener("input",e=>{
   const i=e.target,d=i.dataset;
   if(d.pn!==undefined){const v=parse(i.value);if(v>0)P[d.pn]=v;else delete P[d.pn];sv("lootPrices",P);calm=true;draw()}
-  else if(d.sq!==undefined){const it=SC.items.find(x=>x[0]===d.sq);if(it)it[1]=Math.round(parse(i.value));sv("scLast",SC)}
+  else if(d.sq!==undefined){const it=SCN.items.find(x=>x[0]===d.sq);if(it)it[1]=Math.round(parse(i.value));sv("scLast",SCN)}
   else if(d.un!==undefined){scName(i);return}
-  else if(d.up!==undefined){const u=SC.unk[+d.up];if(u){const v=Math.max(0,parse(i.value));if(u.n){if(v>0)P[u.n]=v;else delete P[u.n];sv("lootPrices",P);calm=true;draw()}else u.p=v;sv("scLast",SC)}}
-  else if(d.su!==undefined){const u=SC.unk[+d.su];if(u)u.q=Math.round(parse(i.value));sv("scLast",SC)}
+  else if(d.up!==undefined){const u=SCN.unk[+d.up];if(u){const v=Math.max(0,parse(i.value));if(u.n){if(v>0)P[u.n]=v;else delete P[u.n];sv("lootPrices",P);calm=true;draw()}else u.p=v;sv("scLast",SCN)}}
+  else if(d.su!==undefined){const u=SCN.unk[+d.su];if(u)u.q=Math.round(parse(i.value));sv("scLast",SCN)}
   else if(d.dr!==undefined){const g=SCD[+d.dr];if(g){g.r=Math.max(0,Math.round(parse(i.value)));const em=i.nextElementSibling;if(em)em.textContent=g.r===1?"run":"runs";sv("scDg",SCD)}}
   else if(d.ds!==undefined){const g=SCD[+d.ds];if(g){g.s=scSecs(i.value);DGT[g.n]=g.s;sv("dgTimes",DGT);sv("scDg",SCD)}}
   else if(d.dp!==undefined){const g=SCD[+d.dp];if(g){g.p=Math.max(0,parse(i.value));DGP[g.n]=g.p;sv("dgPrices",DGP);sv("scDg",SCD)}}
@@ -3900,16 +3924,16 @@ $("scMats").addEventListener("input",e=>{
 });
 /* a name typed or picked for an item not recognized / added by hand: its price is the item's price */
 function scName(i){
-  const u=SC.unk[+i.dataset.un];if(!u)return;
+  const u=SCN.unk[+i.dataset.un];if(!u)return;
   u.n=i.value.trim().replace(/ +/g," ");
   if(u.n&&u.p&&!P[u.n]){P[u.n]=u.p;sv("lootPrices",P)}
   const pi=i.closest(".skm").querySelector("[data-up]");if(pi&&document.activeElement!==pi)pi.value=scUp(u)?fp(scUp(u)):"";
-  sv("scLast",SC);scTot();
+  sv("scLast",SCN);scTot();
 }
 $("scMats").addEventListener("change",e=>{if(e.target.dataset.un!==undefined)scName(e.target)});
 $("scMats").addEventListener("click",e=>{
-  if(e.target.closest("#scAddL")){SC.unk.push({im:"",q:1,n:""});sv("scLast",SC);drawSc();const l=$("scMats").querySelectorAll("[data-un]");l[l.length-1].focus();return}
-  const x=e.target.closest("[data-ux]");if(x){SC.unk.splice(+x.dataset.ux,1);sv("scLast",SC);drawSc();return}
+  if(e.target.closest("#scAddL")){SCN.unk.push({im:"",q:1,n:""});sv("scLast",SCN);drawSc();const l=$("scMats").querySelectorAll("[data-un]");l[l.length-1].focus();return}
+  const x=e.target.closest("[data-ux]");if(x){SCN.unk.splice(+x.dataset.ux,1);sv("scLast",SCN);drawSc();return}
   const b=e.target.closest("[data-dx]");if(!b)return;SCD.splice(+b.dataset.dx,1);sv("scDg",SCD);drawSc()});
 /* dungeons: the Loot Tracker's list to pick from, or any name; the last price per run of each is remembered */
 function scDgAdd(){
@@ -3926,7 +3950,7 @@ $("scDn").onkeydown=e=>{if(e.key==="Enter"&&!$("scDn").nextElementSibling.queryS
 $("scDt").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();scDgAdd()}};
 $("scPick").onchange=()=>scFiles($("scPick").files);
 $("scSel").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("scPick").click()}};
-$("scClr").onclick=()=>{scPrev.forEach(p=>URL.revokeObjectURL(p.url));scPrev=[];SC={name:"",items:[],unk:[]};sv("scLast",SC);$("scMsg").textContent="";drawSc()};
+$("scClr").onclick=()=>{scPrev.forEach(p=>URL.revokeObjectURL(p.url));scPrev=[];SCN={name:"",items:[],unk:[]};sv("scLast",SCN);$("scMsg").textContent="";drawSc()};
 (()=>{
   const z=$("scUp");let n=0;
   z.addEventListener("dragenter",e=>{e.preventDefault();n++;z.classList.add("drag")});
