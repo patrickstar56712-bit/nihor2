@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-25T17:45:57Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-25T17:50:30Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1248,6 +1248,7 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .wrl{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;text-align:left}
 .wrl li{min-height:42px;display:flex;align-items:center;gap:12px;padding:7px 14px;border-radius:12px;background:rgba(0,0,0,.38);font-weight:700;font-size:16px}
 .wrl li em{font-style:normal;opacity:.7;width:1.5em}
+.wrl li i{font-style:normal;font-size:.86em;opacity:.72;white-space:nowrap}
 .wrl li img.ic{width:28px;height:28px;max-width:none;margin:0;object-fit:contain}
 @media (max-height:760px){.wrl{gap:4px;margin-top:12px}.wrl li{min-height:32px;padding:4px 12px;font-size:14px}.wrl li img.ic{width:24px;height:24px}}
 .wrl li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1255,7 +1256,7 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .wrg div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:12px;font-weight:700}
 .wrg u{display:block;min-height:3px;border-radius:6px 6px 2px 2px;background:rgba(255,255,255,.45);text-decoration:none}
 .wrg .mx u{background:#fff}
-@media (max-width:480px){.wrg{gap:3px}.wrg div{font-size:9px;letter-spacing:-.02em}}
+@media (max-width:480px){.wrl li{gap:7px;padding-inline:9px;font-size:13px}.wrl li em{width:1.3em}.wrg{gap:3px}.wrg div{font-size:9px;letter-spacing:-.02em}}
 .wrc .wrpic{display:block;margin:0 auto;max-width:100%;height:min(66vh,680px);object-fit:contain;border-radius:18px;cursor:default}
 .wrb{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
 #wrN{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 18px;font-weight:700}
@@ -2304,11 +2305,11 @@ const WRT={
     back:"← Back",next:"Next →",close:"Close",start:"Click to start.",copy:"Copy picture",copied:"Copied · Ctrl+V",useDl:"Use Download",dl:"Download",
     t1:"You farmed for",hours:"hours",t1p:(d,n)=>`That is ${d} full days, spread over ${n} day${n==="1"?"":"s"}.`,
     t2:"You picked up",t2p:v=>`About ${v} for every hour of farming.`,top:"Your most looted items",
-    best:"Your best single drop",bestV:v=>`Worth ${v} each.`,bestN:(n,d)=>n==="1"?`It dropped once: ${d}.`:`It dropped ${n} times, first on ${d}.`,
+    best:"Your best single drop",bests:"Your best single drops",bestsP:"Price of one piece, and how many you farmed.",pcs:"pcs",bestV:v=>`Worth ${v} each.`,bestN:(n,d)=>n==="1"?`It dropped once: ${d}.`:`It dropped ${n} times, first on ${d}.`,
     val:"Your most valuable drops",valP:v=>`All priced drops together: <b>${v}</b>, with your unit prices.`,content:"Content you cleared",
     long:"Your longest session",longP:(d,t)=>`It started on ${d} at ${t}.`,day:(d,v)=>`Your best day was <b>${d}</b>: ${v} in Yang and priced drops.`,
     months:"Your year, month by month",busy:r=>`Your busiest hour was <b>${r}</b>.`,type:"Your farmer type",
-    p:{h:"Hours farmed",g:"Greater / Elite Portals",l:"Longest session",top:"Most looted",type:"Farmer type",best:"Best single drop"},
+    p:{h:"Hours farmed",g:"Greater / Elite Portals",l:"Longest session",top:"Most looted",val:"Most valuable drops",type:"Farmer type",best:"Best single drop"},
     ty:{owl:["Night Owl",()=>"Most people sleep between midnight and 6. You farm."],bird:["Early Bird",()=>"The first portals of the day are yours."],
       mara:["Marathoner",o=>`One more run, for ${wrFh(o.long[0])} in a row.`],portal:["Portal Hunter",o=>`${wrF((o.g+o.e)/o.act*60)} portals an hour. They fear you.`],
       week:["Weekend Warrior",()=>"Saturday and Sunday are for Nihor."],daily:["Daily Grinder",o=>`You farmed on ${wrF(o.days.size)} of ${wrF(o.to-o.from+1)} days.`],
@@ -2318,11 +2319,11 @@ const WRT={
     back:"← Geri",next:"İleri →",close:"Kapat",start:"Başlamak için tıkla.",copy:"Resmi kopyala",copied:"Kopyalandı · Ctrl+V",useDl:"İndir'i kullan",dl:"İndir",
     t1:"Bu kadar farmladın",hours:"saat",t1p:(d,n)=>`Toplam ${d} tam gün eder, ${n} farklı güne yayılmış.`,
     t2:"Topladığın Yang",t2p:v=>`Farmladığın her saat için yaklaşık ${v}.`,top:"En çok düşürdüğün eşyalar",
-    best:"En iyi tekil drop'un",bestV:v=>`Tanesi ${v} değerinde.`,bestN:(n,d)=>n==="1"?`Bir kez düştü: ${d}.`:`${n} kez düştü, ilki: ${d}.`,
+    best:"En iyi tekil drop'un",bests:"En iyi tekil drop'ların",bestsP:"Tanesinin değeri ve toplam kaç adet farmladığın.",pcs:"adet",bestV:v=>`Tanesi ${v} değerinde.`,bestN:(n,d)=>n==="1"?`Bir kez düştü: ${d}.`:`${n} kez düştü, ilki: ${d}.`,
     val:"En değerli drop'ların",valP:v=>`Fiyatı girilmiş tüm drop'lar: <b>${v}</b> (senin birim fiyatlarınla).`,content:"Bitirdiğin içerikler",
     long:"En uzun oturumun",longP:(d,t)=>`Başlangıç: ${d}, saat ${t}.`,day:(d,v)=>`En iyi günün <b>${d}</b>: Yang ve fiyatlı drop'larla ${v}.`,
     months:"Ay ay yılın",busy:r=>`En yoğun saatin: <b>${r}</b>.`,type:"Farmcı tipin",
-    p:{h:"Farm süresi (saat)",g:"Greater / Elite Portal",l:"En uzun oturum",top:"En çok düşenler",type:"Farmcı tipi",best:"En iyi tekil drop"},
+    p:{h:"Farm süresi (saat)",g:"Greater / Elite Portal",l:"En uzun oturum",top:"En çok düşenler",val:"En değerli drop'lar",type:"Farmcı tipi",best:"En iyi tekil drop"},
     ty:{owl:["Gece Kuşu",()=>"Gece yarısından sabah 6'ya kadar herkes uyur, sen farmlarsın."],bird:["Erkenci Kuş",()=>"Günün ilk portalları senin."],
       mara:["Maratoncu",o=>`"Son bir tur" diye diye aralıksız ${wrFh(o.long[0])}.`],portal:["Portal Avcısı",o=>`Saatte ${wrF((o.g+o.e)/o.act*60)} portal. Senden korkuyorlar.`],
       week:["Hafta Sonu Savaşçısı",()=>"Cumartesi ve pazar Nihor'a ayrılmış."],daily:["Her Gün Farmda",o=>`${wrF(o.to-o.from+1)} günün ${wrF(o.days.size)} gününde farmladın.`],
@@ -2389,10 +2390,10 @@ function wrCalc({names,all}){
     const L=[...o.it].filter(([n])=>n!=="Yang"),ev=r=>L.reduce((s,[n,x])=>s+(r.test(n)?x[1]:0),0);
     o.yang=(o.it.get("Yang")||[0])[0];
     o.top=L.map(([n,x])=>[n,x[0]]).sort((a,b)=>b[1]-a[1]).slice(0,10);
-    o.val=L.map(([n,x])=>[n,x[0]*price(n)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+    o.val=L.map(([n,x])=>[n,x[0]*price(n),x[0]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
     o.mat=o.val.reduce((s,x)=>s+x[1],0);o.val=o.val.slice(0,10);
     /* by the price of one piece: a line can also hold a whole stack (chests, trades), which is not one drop */
-    o.one=L.map(([n,x])=>[n,price(n),x[1],x[2]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0]||null;
+    o.ones=L.map(([n,x])=>[n,price(n),x[1],x[2],x[0]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);o.one=o.ones[0]||null;
     o.g=ev(SPL_G);o.e=ev(SPL_E);
     /* every Content box of the Loot Tracker, most often first */
     o.ct=[["Greater Portal",o.g,"greater portal"],["Elite Portal",o.e,"elite portal"],["Super Elite",o.se,"super elite"],["Tower of Infinity Stages",o.jor,"tower sigil"],
@@ -2410,7 +2411,9 @@ function wrType(o){
   return c[1]>=1?c[0]:"steady";
 }
 const wrBig=(v,k)=>`<b class="big" data-v="${v}" data-k="${k}">${k==="h"?wrF(v):wrK(v)}</b>`;
-const wrLi=l=>`<ol class="wrl">${l.map(([n,v],i)=>`<li><em>${i+1}</em>${img(n)}<span>${esc(n)}</span><b>${wrK(v)}</b></li>`).join("")}</ol>`;
+/* rows [name, value, pieces]; without pieces the value is the count itself */
+const wrQ=n=>n<1e6?wrF(n):wrK(n);
+const wrLi=l=>`<ol class="wrl">${l.map(([n,v,q],i)=>`<li><em>${i+1}</em>${img(n)}<span>${esc(n)}</span>${q?`<i>× ${wrQ(q)}</i><b>${wrK(v)}</b>`:`<b>${wrF(v)}</b><i>${wrT().pcs}</i>`}</li>`).join("")}</ol>`;
 function wrCards(o){
   const T=wrT(),ty=T.ty[o.type],h=o.act/60,mx=Math.max(...o.mo),mi=o.mo.indexOf(mx);
   return[
@@ -2419,6 +2422,7 @@ function wrCards(o){
     o.yang?`<small>${T.t2}</small>${wrBig(o.yang,"y")}<small>Yang</small><p>${T.t2p(wrK(o.yang/h))}</p>`:"",
     o.top.length?`<small>${T.top}</small>${wrLi(o.top)}`:"",
     o.one?`<small>${T.best}</small><div class="wrone">${img(o.one[0])}</div><b class="big t">${esc(o.one[0])}</b><p>${T.bestV(`<b>${wrK(o.one[1])}</b>`)}</p><p>${T.bestN(wrF(o.one[2]),wrDay(Math.floor(o.one[3]/1440)))}</p>`:"",
+    o.ones.length>1?`<small>${T.bests}</small>${wrLi(o.ones.map(x=>[x[0],x[1],x[4]]))}<p>${T.bestsP}</p>`:"",
     o.val.length?`<small>${T.val}</small>${wrLi(o.val)}<p>${T.valP(wrK(o.mat))}</p>`:"",
     ...Array.from({length:Math.ceil(o.ct.length/10)},(_,k)=>`<small>${T.content}</small><ol class="wrl">${o.ct.slice(k*10,k*10+10).map(([l,c,ic],i)=>`<li><em>${k*10+i+1}</em>${img(ic)}<span>${esc(l)}</span><b>${wrF(c)}</b></li>`).join("")}</ol>`),
     `<small>${T.long}</small><b class="big t">${wrFh(o.long[0])}</b><p>${T.longP(wrDay(Math.floor(o.long[1]/1440)),fd(o.long[1]).slice(11))}</p>${o.best[1]?`<p>${T.day(wrDay(o.best[0]),wrK(o.best[1]))}</p>`:""}`,
@@ -2445,16 +2449,16 @@ async function wrPng(o){
   const W=1080,H=1350,P=70,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),FF=getComputedStyle(document.body).fontFamily,T=wrT().p,ty=wrT().ty[o.type][0];
   const tx=(t,x,y,px,wt=800,al="left",a=1,mw=W-2*P)=>{g.globalAlpha=a;g.fillStyle="#fff";g.textAlign=al;g.font=`${wt} ${px}px ${FF}`;while(g.measureText(t).width>mw&&px>16)g.font=`${wt} ${px-=2}px ${FF}`;g.fillText(t,x,y);g.globalAlpha=1};
   const box=(x,y,w,h)=>{g.fillStyle="rgba(0,0,0,.38)";g.beginPath();g.roundRect?g.roundRect(x,y,w,h,24):g.rect(x,y,w,h);g.fill()};
-  const pics=await Promise.all(o.top.map(x=>fxImg(x[0])));
+  const rows=o.val.length?o.val:o.top,pics=await Promise.all(rows.map(x=>fxImg(x[0])));   // by value; without unit prices the most looted ones
   g.fillStyle="#08060f";g.fillRect(0,0,W,H);
   for(const [x,y,r,col] of [[150,120,820,A],[960,1240,860,B]]){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,"transparent");g.globalAlpha=.75;g.fillStyle=q;g.fillRect(0,0,W,H);g.globalAlpha=1}
   tx("Nihor Wrapped "+o.y,P,135,68);tx(wrDay(o.from)+" – "+wrDay(o.to),P,185,28,600,"left",.85);
   const cw=(W-2*P-24)/2,cell=(i,l,v)=>{const x=P+(i%2)*(cw+24),y=225+Math.floor(i/2)*168;box(x,y,cw,144);tx(l,x+28,y+48,26,600,"left",.8,cw-56);tx(v,x+28,y+112,54,800,"left",1,cw-56)};
   [[T.h,wrF(o.act/60)],["Yang",wrK(o.yang)],[T.g,wrF(o.g)+" / "+wrF(o.e)],[T.l,wrFh(o.long[0])]].forEach(([l,v],i)=>cell(i,l,v));
-  tx(T.top,P,625,34);
-  o.top.forEach(([n,q],i)=>{const x=P+(i>4?cw+24:0),y=650+i%5*88,im=pics[i];box(x,y,cw,76);
+  tx(o.val.length?T.val:T.top,P,625,34);
+  rows.forEach(([n,v0,q],i)=>{const x=P+(i>4?cw+24:0),y=650+i%5*88,im=pics[i];box(x,y,cw,76);
     if(im){const k=Math.min(44/im.width,44/im.height);g.drawImage(im,x+16+(44-im.width*k)/2,y+16+(44-im.height*k)/2,im.width*k,im.height*k)}
-    const v=wrK(q);tx(v,x+cw-18,y+48,26,800,"right",1,130);const vw=g.measureText(v).width;tx(n,x+72,y+47,24,700,"left",1,cw-72-18-vw-14)});
+    const v=wrK(v0);tx(v,x+cw-18,y+48,26,800,"right",1,130);const vw=g.measureText(v).width;tx(n,x+72,y+(q?34:47),24,700,"left",1,cw-72-18-vw-14);if(q)tx("× "+wrQ(q),x+72,y+61,20,600,"left",.7,200)});
   const hw=o.one?(W-2*P-40)/2:W-2*P;
   tx(T.type,P,1160,28,600,"left",.85,hw);tx(ty,P,1225,60,800,"left",1,hw);
   if(o.one){const x=P+hw+40,im=await fxImg(o.one[0]),s=im?74:0;tx(T.best,x,1160,28,600,"left",.85,hw);
