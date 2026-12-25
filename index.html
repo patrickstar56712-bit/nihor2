@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-25T17:22:55Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-25T17:24:45Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2037,6 +2037,7 @@ function draw(){
     const h=hid.has(n);
     return `<tr class="${p?"set":""}${pn?" pin":""}${h?" hid":""}" style="--i:${Math.min(i,20)}"><td class="n"><button class="pb" data-p="${en}" aria-pressed="${pn}" aria-label="Pin ${en}">★</button>${img(n)}${en}<button class="hb" data-h="${en}" title="${h?"Show this drop again":"Hide this drop (it still counts)"}" aria-label="${h?"Show":"Hide"} ${en}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${h?'<path d="M3 3l18 18"/>':""}</svg></button></td><td>${f(qt)}</td><td>${phr(qt)}</td><td><input data-n="${en}" value="${p?fp(p):""}" placeholder="0" inputmode="decimal" aria-label="${en} unit price"></td><td class="v">${p?fv(qt*p):"–"}</td></tr>`;
   }).join("")||`<tr><td class="empty" colspan="5">${EV.length?"No items in this range.":"Add a log file above to get started."}</td></tr>`;
+  lgS=lgSig();lgMO.takeRecords();   // what the page itself drew
 }
 
 /* ---------- loot tracker events ---------- */
@@ -2047,6 +2048,19 @@ $("rows").addEventListener("change",e=>{
   sv("lootPrices",P);calm=true;draw();
 });
 /* hidden drops: the list in Advanced Settings, ticked = hidden */
+/* Loot Tracker (and Live): the browser's inspector is made harder to open, and numbers changed with it are drawn again from the log.
+   Only a deterrent: a web page cannot lock the browser's own tools. */
+const lgOn=()=>!$("v-loot").hidden;
+document.addEventListener("contextmenu",e=>{if(lgOn()&&!e.target.closest("input"))e.preventDefault()});   // right click stays in fields (paste)
+addEventListener("keydown",e=>{
+  if(!lgOn())return;
+  const c=e.code,m=e.ctrlKey||e.metaKey;
+  if(e.key==="F12"||m&&(e.shiftKey||e.altKey)&&/^Key[IJCK]$/.test(c)||m&&c==="KeyU"){e.preventDefault();e.stopPropagation()}
+},true);
+let lgS=null;
+const lgSig=()=>[...document.querySelectorAll("#v-loot .sum b,#v-loot .sum .ph,#ctList .cbox>span,#ctList .cbox>b,#rows td")].map(x=>{const i=x.querySelector("input");return i?i.getAttribute("value"):[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join("")}).join("|");
+const lgMO=new MutationObserver(()=>{if(lgS===null||lgSig()===lgS)return;$("ctList").dataset.h="";calm=true;draw()});
+[document.querySelector("#v-loot .sum"),$("ctList"),$("rows")].forEach(x=>lgMO.observe(x,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["value"]}));
 function drawHid(){
   $("shH").checked=shH;
   $("hidX").hidden=!hid.size;
