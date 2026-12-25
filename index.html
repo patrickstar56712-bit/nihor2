@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-25T16:47:25Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-25T16:49:05Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -727,14 +727,15 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .top #setB{display:flex;width:auto;height:34px;padding:0 12px;gap:8px}
 .top #setB i{display:none}
 #topR #setP{position:absolute;right:0;top:100%}
-/* six menu names: the bar is wider than the pages (1120px) */
-.tb .top .in{max-width:1120px}
-@media (max-width:1139px){#topNav a span,.top #setB span{display:none}#topNav a{padding:7px 10px}.tb #topNav{margin-left:6px}}   /* below this the menu names do not fit: icons only */
+/* the menu names need more room than the pages: the bar is wider (1230px) */
+.tb .top .in{max-width:1230px}
+@media (max-width:1259px){#topNav a span,.top #setB span{display:none}#topNav a{padding:7px 10px}.tb #topNav{margin-left:6px}}   /* below this the menu names do not fit: icons only */
 /* logged in: one more menu entry (Control Panel), so the bar gets more room instead of smaller items; below that width the menu shows its icons only */
-.tb:has(.tn[data-g=admin]) .top .in{max-width:1320px}
-@media (min-width:761px) and (max-width:1339px){.tb:has(.tn[data-g=admin]) #topNav a span{display:none}.tb:has(.tn[data-g=admin]) #topNav a{padding:7px 10px}}
+.tb:has(.tn[data-g=admin]) .top .in{max-width:1385px}
+@media (min-width:761px) and (max-width:1409px){.tb:has(.tn[data-g=admin]) #topNav a span{display:none}.tb:has(.tn[data-g=admin]) #topNav a{padding:7px 10px}}
 /* small phones: logo without the name, tighter menu, so all five sections fit next to the links on the right */
 @media (max-width:480px){.tb .brand{font-size:0;gap:0}.tb #topNav{gap:0;margin-left:4px}#topNav a{padding:7px 8px}#topNav .tn>a i{display:none}.tb #topR{gap:5px}#topR .ilk{width:32px;height:32px}}
+@media (max-width:455px){.tb #topNav{margin-left:0}#topNav a{padding:7px 4px}.tb #topR{gap:3px}.top #setB{padding:0 8px}}
 .flb{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;color:var(--gold);
   background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,var(--gold),var(--jade)) border-box;border:1px solid transparent;
   box-shadow:0 6px 18px -10px var(--gold);transition:transform .25s var(--ease),box-shadow .25s,color .2s}
@@ -3805,6 +3806,7 @@ const NI={home:nIco('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 
   skills:nIco('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M12 7v6M9 10h6"/>'),
   progress:nIco('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   divine:nIco('<path d="M12 3l2.2 5.6L20 9.5l-4.5 3.8L17 19l-5-3-5 3 1.5-5.7L4 9.5l5.8-.9z"/>'),
+  jinteia:nIco('<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="4.5" cy="18" r="1.5"/><circle cx="19.5" cy="18" r="1.5"/><path d="M12 5v4.5M10 13.6l-4.3 3.5M14 13.6l4.3 3.5"/>'),
   admin:nIco('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>')};
 /* menu: a small square before each Upgrade Cost page that shows its item pictures one after another */
 const navPics=c=>{const l=ld(UPG(c),null);return(Array.isArray(l)&&l.length?l:c==="weapons"?DEFW:DEFS[c]||[]).filter(w=>w&&w.n).map(w=>w.im||"png/"+slug(w.n)+".png")};
@@ -3834,12 +3836,13 @@ function renderNav(){
     a("progress",NI.progress+"<span>Progress List</span>","si")+
     a("skills",NI.skills+"<span>Skill Booster</span>","si")+
     a("divine",NI.divine+"<span>Divine Simulator</span>","si")+
+    `<a class="si" href="/jinteia">${NI.jinteia}<span>Path of Jinteia</span></a>`+   // its own page, not a route of this one
     GROUPS.filter(g=>g[0]==="admin"&&ADM).map(grp).join("")+
     `</nav>`;
   /* top bar: each heading opens its pages on hover / keyboard focus */
-  $("topNav").innerHTML=[["tools","Tools"],["upgrade","Upgrade Cost"],["progress","Progress List"],["skills","Skill Booster"],["divine","Divine Simulator"],...ADM?[["admin","Control Panel"]]:[]].map(([g,l])=>{
+  $("topNav").innerHTML=[["tools","Tools"],["upgrade","Upgrade Cost"],["progress","Progress List"],["skills","Skill Booster"],["divine","Divine Simulator"],["jinteia","Path of Jinteia"],...ADM?[["admin","Control Panel"]]:[]].map(([g,l])=>{
     const kids=(GROUPS.find(x=>x[0]===g)||[])[2]||[];
-    return `<div class="tn${tnShut===g?" shut":""}" data-g="${g}"><a href="${href(g)}"${k===g||k.startsWith(g+"/")?' aria-current="page"':""}>${NI[g]}<span>${l}</span>${kids.length?'<i aria-hidden="true">⌄</i>':""}</a>`+
+    return `<div class="tn${tnShut===g?" shut":""}" data-g="${g}"><a href="${g==="jinteia"?"/jinteia":href(g)}"${k===g||k.startsWith(g+"/")?' aria-current="page"':""}>${NI[g]}<span>${l}</span>${kids.length?'<i aria-hidden="true">⌄</i>':""}</a>`+
       (kids.length?`<div class="tdd"><div>${kids.map(([kk,kl])=>`<a href="${href(kk)}"${kk===k?' aria-current="page"':""}>${kk.startsWith("upgrade/")?nsl(kk):""}${beta(kk,kl)}</a>`).join("")}</div></div>`:"")+`</div>`}).join("");
 }
 let lastV="";
