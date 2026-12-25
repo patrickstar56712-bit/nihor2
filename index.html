@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-25T16:49:05Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-25T16:57:15Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3757,7 +3757,7 @@ if(HIST){
   document.addEventListener("click",e=>{
     const a=e.target.closest&&e.target.closest("a[href]");
     if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.origin!==location.origin)return;
-    if(a.pathname.startsWith("/api/")||/\.\w+$/.test(a.pathname))return;   // files and the API load normally
+    if(!/^\/(nihor|31\/admin)(\/|$)/.test(a.pathname)||/\.\w+$/.test(a.pathname))return;   // files, the API and the other projects (/jinteia, /aram) load normally
     e.preventDefault();
     if(a.pathname!==location.pathname)history.pushState(null,"",a.pathname);
     route();
