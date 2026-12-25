@@ -18,7 +18,7 @@ for (const e of fs.readdirSync(".")) {
   fs.cpSync(e, path.join(OUT, e), { recursive: true });
 }
 
-const HTML = ["index.html", "projects/index.html", "aram/index.html", "jinteia/index.html"];
+const HTML = ["index.html", "projects/index.html", "aram/index.html"];
 const htmlOpt = {
   collapseWhitespace: true, conservativeCollapse: true,   // keeps one space where there was one, so inline layout does not change
   removeComments: true, minifyCSS: true,
