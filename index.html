@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-25T18:04:19Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-25T18:07:24Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1237,10 +1237,7 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 #wrBar i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.25)}
 #wrBar i.on{background:#fff}
 #wrX{position:absolute;right:14px;top:28px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:17px;cursor:pointer}
-#wrM{position:absolute;left:14px;top:28px;z-index:2;display:flex;align-items:center;gap:8px;max-width:calc(100% - 80px)}
-#wrMb{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#111;font-size:19px;cursor:pointer}
-#wrMb[aria-pressed=false]{background:rgba(0,0,0,.35);color:#fff;text-decoration:line-through}
-#wrMf{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}   /* display:none could stop the song */
+#wrMf{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}   /* display:none could stop the song */
 #wrS{flex:1;min-height:0;overflow:auto;display:flex;padding:24px 20px;cursor:pointer}
 .wrc{margin:auto;width:min(620px,100%);text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.45)}
 .wrc>*{animation:fadeUp .6s calc(var(--i,0)*.12s) var(--ease) both}
@@ -1280,9 +1277,9 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
     <div id="topR"></div>
   </div>
 </header>
+<div id="wrMf" aria-hidden="true"></div>
 <dialog id="wrD" aria-label="Nihor Wrapped">
   <div id="wrBar" aria-hidden="true"></div>
-  <div id="wrM"><button id="wrMb" aria-label="Music" aria-pressed="true">♪</button><span id="wrMf" aria-hidden="true"></span></div>
   <button id="wrX" aria-label="Close">✕</button>
   <div id="wrS" aria-live="polite"></div>
   <div id="wrN"><button id="wrP">← Back</button><span id="wrC"></span><button id="wrF">Next →</button></div>
@@ -2478,27 +2475,36 @@ async function wrPng(o){
     tx(o.one[0],x+s,1206,34,800,"left",1,hw-s);tx(wrK(o.one[1]),x+s,1240,26,600,"left",.85,hw-s)}
   return new Promise(ok=>c.toBlob(ok,"image/png"));
 }
-/* music: SoundCloud's own player, not shown (the song is credited on the start page), loaded only when the cards are played with music on */
-const WRSONG={id:1226600209,start:16.5,vol:50};   // start in seconds
-let wrW=null,wrPl=false,wrOn=ld("wrMusic",true);
+/* music: SoundCloud's own player, not shown (the song is credited on the start page). It loads when log files are picked,
+   goes to the start point without sound and waits there, so the song is heard as soon as the cards open */
+const WRSONG={id:1226600209,start:16.7,vol:50};   // start in seconds
+let wrW=null,wrSet=false,wrWant=false;   // the player, waiting at the start point, cards open
 const wrApi=()=>window.SC&&window.SC.Widget?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement("script");x.src="https://w.soundcloud.com/player/api.js";x.onload=ok;x.onerror=()=>{x.remove();no()};document.head.append(x)});
-function wrMusOff(){wrW=null;wrPl=false;$("wrMf").innerHTML=""}   // without its frame the song stops
-async function wrMus(){
-  $("wrMb").setAttribute("aria-pressed",String(wrOn));wrMusOff();
-  if(!wrOn)return;
+async function wrMusLoad(){
+  if($("wrMf").firstChild)return;
   const fr=document.createElement("iframe");fr.title="Fray by Crook, SoundCloud";fr.allow="autoplay; encrypted-media";fr.tabIndex=-1;
-  fr.src="https://w.soundcloud.com/player/?url="+encodeURIComponent("https://api.soundcloud.com/tracks/"+WRSONG.id)+"&auto_play=false&show_artwork=false&visual=false&color=8b5cf6";
+  fr.src="https://w.soundcloud.com/player/?url="+encodeURIComponent("https://api.soundcloud.com/tracks/"+WRSONG.id)+"&auto_play=false&show_artwork=false&visual=false";
   $("wrMf").append(fr);
-  try{await wrApi()}catch(e){if(fr.isConnected)wrMusOff();return}   // no connection or blocked: the cards go on without music
-  if(!fr.isConnected)return;
-  const W=window.SC.Widget,w=wrW=W(fr),E=W.Events;let first=true;   // window.SC: SoundCloud's script needs that name, so the site has no SC of its own
-  w.bind(E.READY,()=>{w.setVolume(WRSONG.start?0:WRSONG.vol);w.play()});
-  w.bind(E.PLAY,()=>{wrPl=true;if(!first)return;first=false;if(WRSONG.start){w.seekTo(WRSONG.start*1e3);setTimeout(()=>w.setVolume(WRSONG.vol),250)}});   // it can only jump once it plays
-  w.bind(E.FINISH,()=>{first=true;w.play()});
+  try{await wrApi()}catch(e){fr.remove();return}   // no connection or blocked: the cards go on without music
+  const W=window.SC.Widget,w=W(fr),E=W.Events,at=WRSONG.start*1e3;   // window.SC: SoundCloud's script needs that name, so the site has no SC of its own
+  let sought=false;
+  w.bind(E.READY,()=>{wrW=w;w.setVolume(0);w.play()});
+  w.bind(E.PLAY,()=>{if(!sought){sought=true;w.seekTo(at)}});   // it can only jump once it plays
+  w.bind(E.PLAY_PROGRESS,e=>{
+    if(wrSet||e.currentPosition<at-20)return;
+    wrSet=true;if(wrWant)wrMusPlay();else{w.pause();w.seekTo(at)}
+  });
+  w.bind(E.FINISH,()=>{if(wrWant){w.seekTo(at);w.play()}});
 }
+function wrMusPlay(){
+  wrWant=true;if(!wrW){wrMusLoad();return}
+  if(wrSet){wrW.seekTo(WRSONG.start*1e3);wrW.setVolume(WRSONG.vol)}
+  wrW.play();   // not set yet: goes on by itself once it is at the start point
+}
+function wrMusStop(){wrWant=false;if(wrW){wrW.pause();if(wrSet)wrW.seekTo(WRSONG.start*1e3)}}
 async function wrOpen(o){
   wrO=o;wrL=wrCards(o);if(wrU)URL.revokeObjectURL(wrU);wrU="";wrBl=null;
-  $("wrD").lang=wrLg;$("wrD").showModal();wrShow(0);wrMus();$("wrF").focus();
+  $("wrD").lang=wrLg;$("wrD").showModal();wrShow(0);wrMusPlay();$("wrF").focus();
   const b=await wrPng(o);if(wrO!==o||!b)return;
   wrBl=b;wrU=URL.createObjectURL(b);if($("wrImg"))$("wrImg").src=wrU;
 }
@@ -2520,6 +2526,7 @@ async function wrLoad(fs){
   fs=[...fs];if(!fs.length)return;
   const say=t=>{$("wrMsg").textContent=t};
   wrY={};$("wrYs").innerHTML="";$("wrPick").disabled=true;
+  wrMusLoad();
   try{
     const r=await wrRead(fs,say);
     say(wrT().add);await new Promise(x=>setTimeout(x));
@@ -2535,9 +2542,7 @@ $("wrYs").onclick=e=>{const b=e.target.closest("[data-y]");if(b)wrOpen(wrY[b.dat
 $("wrLs").onclick=e=>{const b=e.target.closest("button");if(!b)return;wrLg=b.dataset.l;sv("wrLang",wrLg);if(!$("wrPick").disabled&&!Object.keys(wrY).length)$("wrMsg").textContent="";wrText()};
 wrText();
 $("wrX").onclick=()=>$("wrD").close();$("wrP").onclick=()=>wrShow(wrI-1);$("wrF").onclick=wrNext;
-$("wrD").onclose=()=>{wrRun++;wrMusOff()};
-$("wrMb").onclick=()=>{if(wrOn&&wrW&&!wrPl){wrW.play();return}   // the browser held the song back: this click starts it
-  wrOn=!wrOn;sv("wrMusic",wrOn);wrMus()};
+$("wrD").onclose=()=>{wrRun++;wrMusStop()};
 $("wrD").onkeydown=e=>{if(e.key==="ArrowRight"&&wrI<wrL.length-1)wrShow(wrI+1);else if(e.key==="ArrowLeft")wrShow(wrI-1)};
 const wrSay=(b,t)=>{const o=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;setTimeout(()=>{b.textContent=o},2400)};
 $("wrS").onclick=async e=>{
