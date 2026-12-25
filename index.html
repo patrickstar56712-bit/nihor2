@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-25T17:29:37Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-25T17:34:19Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1219,6 +1219,47 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .dvq{display:flex;align-items:center;gap:6px}.dvq b{min-width:44px;text-align:center;padding:4px 8px;border:1px solid var(--line);border-radius:6px}
 @media (max-width:900px){.dv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dvwb{grid-template-columns:minmax(0,1fr)}.dvbench{flex-direction:row;flex-wrap:wrap;align-items:center}.dvpl{width:96px;height:96px}.dvnm{flex:1}.dvpick{flex-basis:100%}}
 @media (max-width:560px){.dv{grid-template-columns:minmax(0,1fr)}.dvbar{grid-template-columns:minmax(0,1fr)}}
+/* ---------- Nihor Wrapped: start page and the full-screen cards ---------- */
+#v-wrapped{max-width:735px}
+.wrup{margin-top:20px;padding:20px}
+.wrup .fbtn{padding:9px 20px;font-size:15px;font-weight:700}
+.wrup p{margin:12px 0 0;font-size:14px}
+#wrMsg:empty{display:none}
+#wrMsg{color:var(--ink);font-weight:600}
+#wrYs{display:flex;flex-wrap:wrap;gap:8px}
+#wrYs button{margin-top:14px;padding:11px 24px;border:0;border-radius:999px;background:linear-gradient(120deg,var(--gold),var(--jade));color:#fff;font-size:16px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.45);cursor:pointer}
+#wrD{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#fff;background:#08060f;overflow:hidden}
+#wrD[open]{display:flex;flex-direction:column}
+#wrD::before{content:"";position:absolute;left:calc(50% - 75vmax);top:calc(50% - 75vmax);width:150vmax;height:150vmax;z-index:-1;background:radial-gradient(circle at 25% 25%,color-mix(in srgb,var(--gold) 70%,transparent),transparent 45%),radial-gradient(circle at 78% 75%,color-mix(in srgb,var(--jade) 55%,transparent),transparent 45%);transform:rotate(calc(var(--n,0)*47deg));transition:transform 1.1s var(--ease)}
+#wrBar{display:flex;gap:5px;padding:14px 16px 0}
+#wrBar i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.25)}
+#wrBar i.on{background:#fff}
+#wrX{position:absolute;right:14px;top:28px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:17px;cursor:pointer}
+#wrS{flex:1;min-height:0;overflow:auto;display:flex;padding:24px 20px;cursor:pointer}
+.wrc{margin:auto;width:min(620px,100%);text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.wrc>*{animation:fadeUp .6s calc(var(--i,0)*.12s) var(--ease) both}
+.wrc>:nth-child(2){--i:1}.wrc>:nth-child(3){--i:2}.wrc>:nth-child(4){--i:3}.wrc>:nth-child(5){--i:4}
+.wrc small{display:block;font-size:clamp(17px,2.6vw,22px);font-weight:700;opacity:.92}
+.wrc .big{display:block;margin:10px 0;font-size:clamp(52px,13vw,120px);font-weight:800;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
+.wrc .big.t{font-size:clamp(42px,9vw,84px)}
+.wrc p{margin:14px 0 0;font-size:clamp(16px,2.3vw,20px);line-height:1.45}
+.wrl{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;text-align:left}
+.wrl li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.38);font-weight:700;font-size:17px}
+.wrl li em{font-style:normal;opacity:.7;width:1.2em}
+.wrl li img{width:34px;height:34px;object-fit:contain}
+.wrl li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrg{display:flex;align-items:flex-end;gap:6px;height:210px;margin-top:24px}
+.wrg div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:12px;font-weight:700}
+.wrg u{display:block;min-height:3px;border-radius:6px 6px 2px 2px;background:rgba(255,255,255,.45);text-decoration:none}
+.wrg .mx u{background:#fff}
+.wrc .wrpic{display:block;margin:0 auto;max-width:100%;height:min(66vh,680px);object-fit:contain;border-radius:18px;cursor:default}
+.wrb{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+#wrN{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 18px;font-weight:700}
+#wrN button,.wrb button{padding:10px 20px;border:0;border-radius:999px;background:#fff;color:#111;font-size:15px;font-weight:800;cursor:pointer}
+#wrN #wrP{background:rgba(0,0,0,.4);color:#fff}
+#wrN button:disabled{visibility:hidden}
+#wrD button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.wrc>*{animation:none}#wrD::before{transition:none}}
 /* ad spaces: upright ones left and right of the page (only where there is room beside it; --pw is the page's width), a flat one below it */
 .content{position:relative;--pw:980px;min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px);padding-bottom:168px}   /* room for the flat box, which sits at the very bottom */
 body.noad .content{min-height:0;padding-bottom:0}
@@ -1243,6 +1284,12 @@ body.noad .adb,body.noad .adr{display:none}
     <div id="topR"></div>
   </div>
 </header>
+<dialog id="wrD" aria-label="Nihor Wrapped">
+  <div id="wrBar" aria-hidden="true"></div>
+  <button id="wrX" aria-label="Close">✕</button>
+  <div id="wrS" aria-live="polite"></div>
+  <div id="wrN"><button id="wrP">← Back</button><span id="wrC"></span><button id="wrF">Next →</button></div>
+</dialog>
 <output id="dbToast" class="dbt" hidden></output>
 <button id="showSb" hidden>◀ Show sidebar</button>
 <div id="bd" hidden></div>
@@ -1283,7 +1330,8 @@ body.noad .adb,body.noad .adr{display:none}
     <a class="card" href="#/progress" style="--i:2"><b>Progress List</b><span>Everything you added with + Add progress, added up.</span></a>
     <a class="card" href="#/skills" style="--i:3"><b>Skill Booster</b><span>M1 to P10 skill level cost and materials.</span></a>
     <a class="card" href="#/divine" style="--i:4"><b>Divine Simulator</b><span>The crafting bench: orbs, attributes and tiers.</span></a>
-    <a class="card" href="/aram" style="--i:5"><b>ARAM Arena</b><span>Leaderboard, match history and team draws.</span></a>
+    <a class="card" href="#/tools/wrapped" style="--i:5"><b>Nihor Wrapped</b><span>Your farming year from your log files, in cards to share.</span></a>
+    <a class="card" href="/aram" style="--i:6"><b>ARAM Arena</b><span>Leaderboard, match history and team draws.</span></a>
   </div>
 </main>
 
@@ -1327,7 +1375,20 @@ body.noad .adb,body.noad .adr{display:none}
 
 <main id="v-tools" hidden>
   <h1>Tools</h1><p class="sub">Pick a tool.</p>
-  <div class="cards"><a class="card" href="#/tools/loot" style="--i:0"><b>Loot Tracker</b><span>Drop list, values and hourly income from your log file.</span></a><a class="card" href="#/tools/live" style="--i:1"><b>Live Loot Tracker<em class="beta">Beta</em></b><span>Pick your log file once, the Loot Tracker follows it while you play.</span></a><a class="card" href="#/tools/dloot" style="--i:1"><b>Loot Tracker (Detailed)</b><span>Dungeon runs, Super Elites, goals and forecasts from your log file.</span></a><a class="card" href="#/tools/screen" style="--i:2"><b>Screen Tracker<em class="beta">Beta</em></b><span>Upload an inventory screenshot, see the items, their counts and value.</span></a></div>
+  <div class="cards"><a class="card" href="#/tools/loot" style="--i:0"><b>Loot Tracker</b><span>Drop list, values and hourly income from your log file.</span></a><a class="card" href="#/tools/live" style="--i:1"><b>Live Loot Tracker<em class="beta">Beta</em></b><span>Pick your log file once, the Loot Tracker follows it while you play.</span></a><a class="card" href="#/tools/dloot" style="--i:1"><b>Loot Tracker (Detailed)</b><span>Dungeon runs, Super Elites, goals and forecasts from your log file.</span></a><a class="card" href="#/tools/screen" style="--i:2"><b>Screen Tracker<em class="beta">Beta</em></b><span>Upload an inventory screenshot, see the items, their counts and value.</span></a><a class="card" href="#/tools/wrapped" style="--i:3"><b>Nihor Wrapped</b><span>Your farming year from your log files, as cards to click through and share.</span></a></div>
+</main>
+
+<main id="v-wrapped" hidden>
+  <p class="crumb"><a href="#/tools">← Tools</a></p>
+  <h1>Nihor Wrapped</h1><p class="sub">Your farming year in a few cards: hours, Yang, drops, portals, and a picture to share.</p>
+  <section class="add wrup">
+    <label class="fbtn" for="wrPick" id="wrSel" tabindex="0">Select log files</label>
+    <input id="wrPick" type="file" accept=".txt,.log,text/plain" multiple hidden>
+    <p class="muted">Pick <b>info_chat_loot.log</b> from the game folder together with every file in <b>loot_history_archive</b>. Lines found in more than one file count once.</p>
+    <p class="muted">The files are read in your browser and are not uploaded.</p>
+    <p id="wrMsg" role="status"></p>
+    <div id="wrYs"></div>
+  </section>
 </main>
 
 <main id="v-screen" hidden>
@@ -2244,6 +2305,173 @@ function dropInfo(list){
 }
 const keepDrop=(n,q,ok)=>n!=="Yang"||(ok&&q<=YMAX);   // trades / lone Yang are not farming
 $("pick").onchange=()=>loadFile($("pick").files);
+/* ---------- Nihor Wrapped: one year of log files as full-screen cards and a picture ----------
+   Read here in the browser only: unlike the Loot Tracker nothing of these files is sent anywhere. */
+const WRM=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],WRGAP=15;   // a break over 15 min ends a session
+let wrY={},wrO=null,wrI=0,wrL=[],wrBl=null,wrU="",wrRun=0;
+const wrDay=d=>{const x=new Date(d*864e5);return x.getUTCDate()+" "+WRM[x.getUTCMonth()]+" "+x.getUTCFullYear()};
+const wrHr=h=>p2(h)+":00";
+/* files -> Map(second -> [name number, quantity, ...]). The game's archive files overlap: a line that stands in
+   several files counts as often as in the file that has it most often */
+async function wrRead(fs,say){
+  const names=[],idx=new Map(),all=new Map();
+  for(let k=0;k<fs.length;k++){
+    const ls=(await fs[k].text()).split("\n"),one=new Map();
+    for(let i=0;i<ls.length;i++){
+      if(i%40000===0){say(`Reading file ${k+1} of ${fs.length} · ${Math.round(i/ls.length*100)}%`);await new Promise(r=>setTimeout(r))}
+      const m=RX.exec(ls[i].trim());if(!m)continue;
+      const s=Date.UTC(2000+ +m[3],+m[2]-1,+m[1],+m[4],+m[5],+m[6])/1000;
+      let n=idx.get(m[8]);if(n===undefined){n=names.length;idx.set(m[8],n);names.push(m[8])}
+      const a=one.get(s);if(a)a.push(n,+m[7]);else one.set(s,[n,+m[7]]);
+    }
+    for(const [s,a] of one){
+      const b=all.get(s);if(!b){all.set(s,a);continue}
+      const left=new Map();for(let i=0;i<b.length;i+=2){const q=b[i]+"|"+b[i+1];left.set(q,(left.get(q)||0)+1)}
+      for(let i=0;i<a.length;i+=2){const q=a[i]+"|"+a[i+1],c=left.get(q)||0;if(c)left.set(q,c-1);else b.push(a[i],a[i+1])}
+    }
+  }
+  return{names,all};
+}
+/* the same rules as the Loot Tracker: a drop = lines within GAP seconds, Yang without a farming drop does not count */
+function wrCalc({names,all}){
+  const ys={};
+  const of=t=>{const y=new Date(t*MIN).getUTCFullYear();return ys[y]||(ys[y]={y,it:new Map(),mins:new Set(),se:0,dv:new Map(),mv:Array(12).fill(0)})};
+  let cur=[],last=0;
+  const flush=()=>{
+    if(!cur.length)return;
+    const d=dropInfo(cur.map(x=>[x[1],x[2]]));
+    if(d.se)of(cur[0][0]).se++;
+    for(const [t,n,q] of cur){
+      if(!keepDrop(n,q,d.ok))continue;
+      const o=of(t),x=o.it.get(n)||[0,0],v=q*price(n),dd=Math.floor(t/1440);
+      x[0]+=q;x[1]++;o.it.set(n,x);o.mins.add(t);
+      if(v){o.dv.set(dd,(o.dv.get(dd)||0)+v);o.mv[new Date(t*MIN).getUTCMonth()]+=v}
+    }
+    cur=[];
+  };
+  for(const s of [...all.keys()].sort((a,b)=>a-b)){
+    if(cur.length&&s>last+GAP)flush();
+    const a=all.get(s),t=Math.floor(s/60);for(let i=0;i<a.length;i+=2)cur.push([t,names[a[i]],a[i+1]]);
+    last=s;
+  }
+  flush();
+  for(const o of Object.values(ys)){
+    const ms=[...o.mins].sort((a,b)=>a-b);
+    o.act=0;o.hr=Array(24).fill(0);o.mo=Array(12).fill(0);o.days=new Set();o.we=0;o.long=[0,0];let st=ms[0];
+    ms.forEach((t,i)=>{
+      const g=i?t-ms[i-1]:0,a=i&&g<=AGAP?g:1,d=new Date(t*MIN),w=d.getUTCDay();
+      if(i&&g>WRGAP)st=t;
+      if(t-st+1>o.long[0])o.long=[t-st+1,st];
+      o.act+=a;o.hr[d.getUTCHours()]+=a;o.mo[d.getUTCMonth()]+=a;if(w===0||w===6)o.we+=a;o.days.add(Math.floor(t/1440));
+    });
+    o.from=Math.floor(ms[0]/1440);o.to=Math.floor(ms[ms.length-1]/1440);
+    const L=[...o.it].filter(([n])=>n!=="Yang"),ev=r=>L.reduce((s,[n,x])=>s+(r.test(n)?x[1]:0),0);
+    o.yang=(o.it.get("Yang")||[0])[0];
+    o.top=L.map(([n,x])=>[n,x[0]]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    o.val=L.map(([n,x])=>[n,x[0]*price(n)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+    o.mat=o.val.reduce((s,x)=>s+x[1],0);o.val=o.val.slice(0,5);
+    o.g=ev(SPL_G);o.e=ev(SPL_E);
+    o.ch=CHESTS.map(([r,l,,ic])=>{const x=L.find(([n])=>r.test(n));return x?[l,x[1][1],ic||x[0]]:null}).filter(Boolean).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    o.best=[...o.dv].reduce((a,b)=>b[1]>a[1]?b:a,[o.from,0]);
+    o.ph=o.hr.indexOf(Math.max(...o.hr));
+    o.type=wrType(o);
+  }
+  return ys;
+}
+/* the farmer type: whichever habit goes furthest over its mark */
+function wrType(o){
+  const sh=(a,b)=>o.hr.slice(a,b).reduce((s,x)=>s+x,0)/o.act,h=o.act/60;
+  const c=[["Night Owl","Most people sleep between midnight and 6. You farm.",sh(0,6)/.25],
+    ["Early Bird","The first portals of the day are yours.",sh(6,11)/.3],
+    ["Marathoner","One more run, for "+fh(o.long[0]/60)+" in a row.",o.long[0]/480],
+    ["Portal Hunter",f((o.g+o.e)/h)+" portals an hour. They fear you.",(o.g+o.e)/h/20],
+    ["Weekend Warrior","Saturday and Sunday are for Nihor.",o.we/o.act/.45],
+    ["Daily Grinder","You farmed on "+f(o.days.size)+" of "+f(o.to-o.from+1)+" days.",o.to-o.from>13?o.days.size/(o.to-o.from+1)/.85:0]].sort((a,b)=>b[2]-a[2])[0];
+  return c[2]>=1?c:["Steady Farmer","No rush, no drama. The Yang comes anyway."];
+}
+const wrBig=(v,k)=>`<b class="big" data-v="${v}" data-k="${k}">${k==="h"?f(v):fk(v)}</b>`;
+const wrLi=(l,fmt)=>`<ol class="wrl">${l.map(([n,v],i)=>`<li><em>${i+1}</em>${img(n)}<span>${esc(n)}</span><b>${fmt(v)}</b></li>`).join("")}</ol>`;
+function wrCards(o){
+  const h=o.act/60,mx=Math.max(...o.mo),mi=o.mo.indexOf(mx);
+  return[
+    `<small>Nihor Wrapped</small><b class="big">${o.y}</b><p>${wrDay(o.from)} – ${wrDay(o.to)}</p><p>Click to start.</p>`,
+    `<small>You farmed for</small>${wrBig(Math.round(h),"h")}<small>hours</small><p>That is ${(h/24).toFixed(1)} full days, spread over ${f(o.days.size)} day${o.days.size===1?"":"s"}.</p>`,
+    o.yang?`<small>You picked up</small>${wrBig(o.yang,"y")}<small>Yang</small><p>About ${fk(o.yang/h)} for every hour of farming.</p>`:"",
+    o.top.length?`<small>Your most looted items</small>${wrLi(o.top,fk)}`:"",
+    o.val.length?`<small>Your most valuable drops</small>${wrLi(o.val,fk)}<p>All priced drops together: <b>${fk(o.mat)}</b>, with your unit prices.</p>`:"",
+    o.g+o.e+o.se||o.ch.length?`<small>Portals and bosses</small><ol class="wrl">${[["Greater Portal",o.g,"greater portal"],["Elite Portal",o.e,"elite portal"],["Super Elite",o.se,"super elite"],...o.ch].filter(x=>x[1]).map(([l,c,ic])=>`<li>${img(ic)}<span>${esc(l)}</span><b>${f(c)}</b></li>`).join("")}</ol>`:"",
+    `<small>Your longest session</small><b class="big t">${fh(o.long[0]/60)}</b><p>It started on ${wrDay(Math.floor(o.long[1]/1440))} at ${fd(o.long[1]).slice(11)}.</p>${o.best[1]?`<p>Your best day was <b>${wrDay(o.best[0])}</b>: ${fk(o.best[1])} in Yang and priced drops.</p>`:""}`,
+    `<small>Your year, month by month</small><div class="wrg">${o.mo.map((v,i)=>`<div${i===mi?' class="mx"':""}><span>${v?f(v/60)+"h":""}</span><u style="height:${(v/mx*78).toFixed(1)}%"></u><span>${WRM[i]}</span></div>`).join("")}</div><p>Your busiest hour was <b>${wrHr(o.ph)} – ${wrHr((o.ph+1)%24)}</b>.</p>`,
+    `<small>Your farmer type</small><b class="big t">${o.type[0]}</b><p>${o.type[1]}</p>`,
+    `<img class="wrpic" id="wrImg" alt="Summary of your ${o.y}"><div class="wrb"><button id="wrCp">Copy picture</button><button id="wrDn">Download</button></div>`
+  ].filter(Boolean);
+}
+function wrShow(i){
+  wrI=Math.max(0,Math.min(wrL.length-1,i));
+  $("wrD").style.setProperty("--n",wrI);
+  $("wrBar").innerHTML=wrL.map((_,k)=>`<i${k<=wrI?' class="on"':""}></i>`).join("");
+  $("wrC").textContent=wrI+1+" / "+wrL.length;$("wrP").disabled=!wrI;$("wrF").textContent=wrI===wrL.length-1?"Close":"Next →";
+  $("wrS").innerHTML=`<div class="wrc">${wrL[wrI]}</div>`;$("wrS").scrollTop=0;
+  if($("wrImg")&&wrU)$("wrImg").src=wrU;
+  const b=$("wrS").querySelector("[data-v]"),run=++wrRun;
+  if(b&&!RM.matches){const v=+b.dataset.v,fm=b.dataset.k==="h"?f:fk,t0=performance.now();
+    const st=now=>{if(run!==wrRun)return;const k=Math.max(0,Math.min(1,(now-t0)/1600));b.textContent=fm(v*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+}
+const wrNext=()=>wrI===wrL.length-1?$("wrD").close():wrShow(wrI+1);
+/* the picture for sharing: 1080 x 1350 */
+async function wrPng(o){
+  const cs=getComputedStyle(document.documentElement),A=cs.getPropertyValue("--gold").trim()||ACD[0],B=cs.getPropertyValue("--jade").trim()||ACD[1];
+  const W=1080,H=1350,P=70,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),FF=getComputedStyle(document.body).fontFamily;
+  const tx=(t,x,y,px,wt=800,al="left",a=1,mw=W-2*P)=>{g.globalAlpha=a;g.fillStyle="#fff";g.textAlign=al;g.font=`${wt} ${px}px ${FF}`;while(g.measureText(t).width>mw&&px>16)g.font=`${wt} ${px-=2}px ${FF}`;g.fillText(t,x,y);g.globalAlpha=1};
+  const box=(x,y,w,h)=>{g.fillStyle="rgba(0,0,0,.38)";g.beginPath();g.roundRect?g.roundRect(x,y,w,h,24):g.rect(x,y,w,h);g.fill()};
+  const pics=await Promise.all(o.top.map(x=>fxImg(x[0])));
+  g.fillStyle="#08060f";g.fillRect(0,0,W,H);
+  for(const [x,y,r,col] of [[150,120,820,A],[960,1240,860,B]]){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,"transparent");g.globalAlpha=.75;g.fillStyle=q;g.fillRect(0,0,W,H);g.globalAlpha=1}
+  tx("Nihor Wrapped "+o.y,P,135,68);tx(wrDay(o.from)+" – "+wrDay(o.to),P,185,28,600,"left",.85);
+  const cw=(W-2*P-24)/2,cell=(i,l,v)=>{const x=P+(i%2)*(cw+24),y=225+Math.floor(i/2)*168;box(x,y,cw,144);tx(l,x+28,y+48,26,600,"left",.8,cw-56);tx(v,x+28,y+112,54,800,"left",1,cw-56)};
+  [["Hours farmed",f(o.act/60)],["Yang",fk(o.yang)],["Greater / Elite Portals",f(o.g)+" / "+f(o.e)],["Longest session",fh(o.long[0]/60)]].forEach(([l,v],i)=>cell(i,l,v));
+  tx("Most looted",P,625,34);
+  o.top.forEach(([n,q],i)=>{const y=650+i*88;box(P,y,W-2*P,76);const im=pics[i];if(im){const k=Math.min(50/im.width,50/im.height);g.drawImage(im,P+24+(50-im.width*k)/2,y+13+(50-im.height*k)/2,im.width*k,im.height*k)}
+    tx(n,P+94,y+49,30,700,"left",1,560);tx(fk(q),W-P-28,y+49,32,800,"right",1,220)});
+  tx("Farmer type",P,1165,28,600,"left",.85);tx(o.type[0],P,1240,72);
+  tx(location.host||"Nihor",W-P,H-45,26,600,"right",.85);
+  return new Promise(ok=>c.toBlob(ok,"image/png"));
+}
+async function wrOpen(o){
+  wrO=o;wrL=wrCards(o);if(wrU)URL.revokeObjectURL(wrU);wrU="";wrBl=null;
+  $("wrD").showModal();wrShow(0);$("wrF").focus();
+  const b=await wrPng(o);if(wrO!==o||!b)return;
+  wrBl=b;wrU=URL.createObjectURL(b);if($("wrImg"))$("wrImg").src=wrU;
+}
+async function wrLoad(fs){
+  fs=[...fs];if(!fs.length)return;
+  const say=t=>{$("wrMsg").textContent=t};
+  $("wrYs").innerHTML="";$("wrPick").disabled=true;
+  try{
+    const r=await wrRead(fs,say);
+    say("Adding it up…");await new Promise(x=>setTimeout(x));
+    wrY=wrCalc(r);
+    const l=Object.keys(wrY).sort((a,b)=>b-a);
+    say(l.length?"Ready.":"No readable loot lines found in "+(fs.length>1?"these files.":"this file."));
+    $("wrYs").innerHTML=l.map(y=>`<button data-y="${y}">▶ Play ${y}</button>`).join("");
+  }catch(e){say("The files could not be read. Try again with fewer files.")}
+  $("wrPick").disabled=false;$("wrPick").value="";
+}
+$("wrPick").onchange=()=>wrLoad($("wrPick").files);
+$("wrSel").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("wrPick").click()}};
+$("wrYs").onclick=e=>{const b=e.target.closest("[data-y]");if(b)wrOpen(wrY[b.dataset.y])};
+$("wrX").onclick=()=>$("wrD").close();$("wrP").onclick=()=>wrShow(wrI-1);$("wrF").onclick=wrNext;
+$("wrD").onclose=()=>{wrRun++};
+$("wrD").onkeydown=e=>{if(e.key==="ArrowRight"&&wrI<wrL.length-1)wrShow(wrI+1);else if(e.key==="ArrowLeft")wrShow(wrI-1)};
+const wrSay=(b,t)=>{const o=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;setTimeout(()=>{b.textContent=o},2400)};
+$("wrS").onclick=async e=>{
+  const b=e.target.closest("button");
+  if(!b){if(wrI<wrL.length-1)wrShow(wrI+1);return}   // a click on a card goes on; the last card stays
+  if(!wrBl)return;
+  if(b.id==="wrCp")try{await navigator.clipboard.write([new ClipboardItem({"image/png":wrBl})]);wrSay(b,"Copied · Ctrl+V")}catch(x){wrSay(b,"Use Download")}
+  else{const a=document.createElement("a");a.href=wrU;a.download=`nihor-wrapped-${wrO.y}.png`;a.click()}
+};
+
 /* ---------- live loot tracker: the picked log file is read again whenever the game writes to it (Chrome / Edge) ----------
    the file handle is kept in IndexedDB, so after a reload one click (the browser asks again) picks it up */
 const LVOK=typeof window.showOpenFilePicker==="function",LVMS=1000;
@@ -3749,8 +3977,8 @@ document.addEventListener("pointermove",e=>{
 });
 
 /* ---------- sidebar & routing ---------- */
-const V={"":"home",tools:"tools","tools/loot":"loot","tools/live":"loot",upgrade:"upgrade","upgrade/weapons":"weapons","upgrade/jewellery":"weapons","upgrade/armour":"weapons","upgrade/helmets":"weapons","upgrade/shields":"weapons","upgrade/shoes":"weapons","upgrade/rings":"weapons","upgrade/sigils":"weapons","upgrade/talismans":"weapons","upgrade/dews":"weapons","upgrade/pet-artifact":"weapons","upgrade/progress":"progress",progress:"progress",skills:"skills",divine:"divine","tools/dloot":"dloot","tools/screen":"screen","upgrade/skills":"skills"};
-const GROUPS=[["tools","Tools",[["tools/loot","Loot Tracker"],["tools/live","Live Loot Tracker"],["tools/dloot","Loot Tracker (Detailed)"],["tools/screen","Screen Tracker"]]],["upgrade","Upgrade Cost",[["upgrade/weapons","Weapons"],["upgrade/jewellery","Jewellery"],["upgrade/armour","Armour"],["upgrade/helmets","Helmets"],["upgrade/shields","Shields"],["upgrade/shoes","Shoes"],["upgrade/rings","Rings"],["upgrade/sigils","Sigils"],["upgrade/talismans","Talismans"],["upgrade/dews","Dew Upgrade"],["upgrade/pet-artifact","Pet Artifact"]]]];   // the Control Panel adds its own group
+const V={"":"home",tools:"tools","tools/loot":"loot","tools/live":"loot",upgrade:"upgrade","upgrade/weapons":"weapons","upgrade/jewellery":"weapons","upgrade/armour":"weapons","upgrade/helmets":"weapons","upgrade/shields":"weapons","upgrade/shoes":"weapons","upgrade/rings":"weapons","upgrade/sigils":"weapons","upgrade/talismans":"weapons","upgrade/dews":"weapons","upgrade/pet-artifact":"weapons","upgrade/progress":"progress",progress:"progress",skills:"skills",divine:"divine","tools/dloot":"dloot","tools/screen":"screen","tools/wrapped":"wrapped","upgrade/skills":"skills"};
+const GROUPS=[["tools","Tools",[["tools/loot","Loot Tracker"],["tools/live","Live Loot Tracker"],["tools/dloot","Loot Tracker (Detailed)"],["tools/screen","Screen Tracker"],["tools/wrapped","Nihor Wrapped"]]],["upgrade","Upgrade Cost",[["upgrade/weapons","Weapons"],["upgrade/jewellery","Jewellery"],["upgrade/armour","Armour"],["upgrade/helmets","Helmets"],["upgrade/shields","Shields"],["upgrade/shoes","Shoes"],["upgrade/rings","Rings"],["upgrade/sigils","Sigils"],["upgrade/talismans","Talismans"],["upgrade/dews","Dew Upgrade"],["upgrade/pet-artifact","Pet Artifact"]]]];   // the Control Panel adds its own group
 /* addresses: on the website every page has a real path (/upgrade/weapons; vercel.json serves index.html
    for all of them), opened as a file the #/ addresses are used.
    The Control Panel is hidden: its pages live under /31/admin and open nowhere else; once opened,
