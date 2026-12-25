@@ -2472,7 +2472,7 @@ async function wrPng(o){
   return new Promise(ok=>c.toBlob(ok,"image/png"));
 }
 /* music: SoundCloud's own small player (the song stays on SoundCloud), loaded only when the cards are played with music on */
-const WRSONG={id:1226600209,start:0,vol:50};   // start in seconds
+const WRSONG={id:1226600209,start:16,vol:50};   // start in seconds
 let wrW=null,wrOn=ld("wrMusic",true);
 const wrApi=()=>window.SC&&window.SC.Widget?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement("script");x.src="https://w.soundcloud.com/player/api.js";x.onload=ok;x.onerror=()=>{x.remove();no()};document.head.append(x)});
 function wrMusOff(){wrW=null;$("wrMf").innerHTML=""}   // without its frame the song stops
