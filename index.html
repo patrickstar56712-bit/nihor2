@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T07:43:25Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T07:44:31Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1301,7 +1301,7 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .fkh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 18px;font-size:20px}
 #fkS{position:absolute;inset:auto 0 0;width:100%;height:calc(100% - 60px);border:0;border-radius:0;background:rgba(0,0,0,.35);color:#fff;font-size:24px;font-weight:800}
 #fkS[hidden]{display:none}
-#fkV iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+#fkV video{display:block;width:100%;max-height:calc(100vh - 110px);background:#000}
 #wrD{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#fff;background:#08060f;overflow:hidden;overflow:clip}   /* clip: the oversized background must not make the cards scroll */
 html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 #wrD[open]{display:flex;flex-direction:column}
@@ -2399,7 +2399,7 @@ async function loadFile(fs,quiet,adm){   // adm: opened from the Control Panel
 /* a joke for edited logs: this browser remembers each loaded log as minute -> [lines, checksum] (never sent anywhere). The game only adds
    lines at the end, so when the same log comes back with lines added or changed in its past, a video opens. A log edited before
    its first load here cannot be noticed. Missing lines alone do not count (that is also how an edited log is put right again) */
-const FKVID="vz8F7HKgY0s";
+const FKVID="kanimizdondu.mp4";
 async function fkCheck(txt){
   try{
     const m=new Map();
@@ -2428,36 +2428,16 @@ async function fkCheck(txt){
     all.unshift({a,b,m});await lvDb("readwrite",st=>st.put(all.slice(0,6),"seen"));
   }catch(e){}
 }
-let fkSt=null;   // what the player last said it is doing: null = no answer yet, 1 = playing
-const fkSay=(func,args=[])=>{const fr=$("fkV").firstChild;if(fr)fr.contentWindow.postMessage(JSON.stringify({event:"command",func,args}),"*")};
-function fkShow(k=1){
-  const d=$("fkD"),fr=document.createElement("iframe");fkSt=null;$("fkS").hidden=true;
-  fr.title="Video";fr.allow="autoplay; fullscreen; encrypted-media 'none'";fr.referrerPolicy="strict-origin-when-cross-origin";   // no DRM: Brave would ask to install Widevine
-  fr.src="https://www.youtube-nocookie.com/embed/"+FKVID+"?autoplay=1&playsinline=1&rel=0&loop=1&playlist="+FKVID+"&enablejsapi=1&origin="+encodeURIComponent(location.origin);
-  $("fkV").replaceChildren(fr);if(!d.open)d.showModal();
-  let up=0;
-  const iv=setInterval(()=>{
-    if(!fr.isConnected){clearInterval(iv);return}
-    if(fkSt===null){fr.contentWindow.postMessage('{"event":"listening","id":1}',"*");return}
-    if(fkSt===1||fkSt===3){if(fkSt===1)clearInterval(iv);return}
-    /* it did not start by itself: ask it to; if the browser allows no sound without a click (a dropped file is none), start muted */
-    up++;
-    if(up===5){fkSay("mute");$("fkS").hidden=false}
-    if(up<40)fkSay("playVideo");else clearInterval(iv);
-  },300);
-  /* some networks break the first connection: no answer from the player in 4 s = load it again, up to 4 times */
-  setTimeout(()=>{if(fr.isConnected&&fkSt===null&&k<4)fkShow(k+1)},4000);
+async function fkShow(){
+  const d=$("fkD"),v=document.createElement("video");
+  v.src=FKVID;v.loop=v.playsInline=v.controls=true;
+  $("fkS").hidden=true;$("fkV").replaceChildren(v);if(!d.open)d.showModal();
+  try{await v.play()}
+  catch(e){if(!v.isConnected)return;v.muted=true;$("fkS").hidden=false;v.play().catch(()=>{})}   // no sound allowed before a click on the page (a dropped file is none): start muted
 }
-addEventListener("message",e=>{
-  if(e.origin!=="https://www.youtube-nocookie.com")return;
-  let i;try{i=JSON.parse(e.data)}catch(x){return}
-  const st=i.event==="onStateChange"?i.info:i.info&&i.info.playerState;
-  if(typeof st==="number"){fkSt=st;if(st===0){fkSay("seekTo",[0,true]);fkSay("playVideo")}}   // ended: again from the start
-  else if(fkSt===null)fkSt=-1;
-});
-$("fkS").onclick=()=>{fkSay("unMute");fkSay("setVolume",[100]);fkSay("playVideo");$("fkS").hidden=true};
+$("fkS").onclick=()=>{const v=$("fkV").firstChild;$("fkS").hidden=true;if(v){v.muted=false;v.play().catch(()=>{})}};
 $("fkX").onclick=()=>$("fkD").close();
-$("fkD").onclose=()=>$("fkV").replaceChildren();   // stops the sound
+$("fkD").onclose=()=>{const v=$("fkV").firstChild;if(v)v.pause();$("fkV").replaceChildren()};   // stops the sound
 /* the loot lines of a loaded log (nothing else from the file), gzipped, go to Control Panel -> Loot Tracker;
    not from an admin's browser (an admin opening a kept log would keep it again) */
 const LOGAPI=API?"/api/logs":"";
