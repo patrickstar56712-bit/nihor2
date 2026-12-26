@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T06:42:45Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T06:47:49Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -746,9 +746,6 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 /* six menu names: the bar is wider than the pages (1120px) */
 .tb .top .in{max-width:1120px}
 @media (max-width:1139px){#topNav a span,.top #setB span{display:none}#topNav a{padding:7px 10px}.tb #topNav{margin-left:6px}}   /* below this the menu names do not fit: icons only */
-/* logged in: one more menu entry (Control Panel), so the bar gets more room instead of smaller items; below that width the menu shows its icons only */
-.tb:has(.tn[data-g=admin]) .top .in{max-width:1320px}
-@media (min-width:761px) and (max-width:1339px){.tb:has(.tn[data-g=admin]) #topNav a span{display:none}.tb:has(.tn[data-g=admin]) #topNav a{padding:7px 10px}}
 /* small phones: logo without the name, tighter menu, so all five sections fit next to the links on the right */
 @media (max-width:480px){.tb .brand{font-size:0;gap:0}.tb #topNav{gap:0;margin-left:4px}#topNav a{padding:7px 8px}#topNav .tn>a i{display:none}.tb #topR{gap:5px}#topR .ilk{width:32px;height:32px}}
 .flb{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;color:var(--gold);
@@ -841,6 +838,9 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 #setP{position:absolute;right:0;top:100%;padding-top:6px;z-index:30;animation:menuIn .22s var(--ease);transform-origin:top right}
 #setP .tmb{gap:10px;padding:12px;width:230px}
 #setP h3{margin:0;font-size:14px}
+#setCp a{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;border:1px solid var(--gold);color:var(--ink);font-size:14px;font-weight:700;text-decoration:none}
+#setCp a:hover,#setCp a[aria-current]{background:var(--hl)}
+#setCp svg{width:17px;height:17px;color:var(--gold)}
 .cpk{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute)}
 .cpk input{width:46px;height:30px;padding:2px;cursor:pointer}
 .sws{display:flex;flex-wrap:wrap;gap:6px}
@@ -1336,6 +1336,7 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
     <div class="set" id="set">
       <button class="sb-btn" id="setB" aria-expanded="false" aria-controls="setP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span><i aria-hidden="true">›</i></button>
       <div id="setP" hidden><div class="tmb" role="group" aria-label="Settings">
+        <div id="setCp" hidden></div>
         <h3>Theme</h3>
         <label class="cpk">Primary color <input type="color" id="c1"></label>
         <label class="cpk">Secondary color <input type="color" id="c2"></label>
@@ -2024,7 +2025,7 @@ $("c2").oninput=()=>setAc([$("c1").value,$("c2").value]);
 $("cRst").onclick=()=>setAc(null);
 function openSet(on){$("setP").hidden=!on;$("setB").setAttribute("aria-expanded",String(on));if(on)syncAc()}
 $("setB").onclick=()=>openSet($("setP").hidden);
-document.addEventListener("click",e=>{if(!$("setP").hidden&&!e.target.closest("#set"))openSet(false)});
+document.addEventListener("click",e=>{if(!$("setP").hidden&&(!e.target.closest("#set")||e.target.closest("#setCp a")))openSet(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("setP").hidden){openSet(false);$("setB").focus()}});
 
 /* ---------- data ---------- */
@@ -4184,7 +4185,7 @@ const HIST=location.protocol!=="file:"&&!LOCALSV,CPB="31/";
 const isCp=k=>k==="admin"||k.startsWith("admin/")||k==="tools/items";
 const href=k=>HIST?(isCp(k)?"/"+CPB+k:"/nihor"+(k?"/"+k:"")):"#/"+k;   // the tracker lives under /nihor; the Control Panel stays on /31/admin
 const onCp=()=>!HIST||/^\/31\/admin(\/|$)/.test(location.pathname);
-let ADM=false;   // the Control Panel's menu: shown once its pages are loaded
+let ADM=false;   // the Control Panel's button in Settings: shown once its pages are loaded
 function cur(){
   let k;
   if(HIST){
@@ -4268,10 +4269,11 @@ function renderNav(){
     a("progress",NI.progress+"<span>Progress List</span>","si")+
     a("skills",NI.skills+"<span>Skill Booster</span>","si")+
     a("divine",NI.divine+"<span>Divine Simulator</span>","si")+
-    GROUPS.filter(g=>g[0]==="admin"&&ADM).map(grp).join("")+
     `</nav>`;
+  /* the Control Panel: a button in Settings, only in a browser the server let in (ADM) */
+  $("setCp").hidden=!ADM;$("setCp").innerHTML=ADM?`<a href="${href("admin")}"${isCp(k)?' aria-current="page"':""}>${NI.admin}<span>Control Panel</span></a>`:"";
   /* top bar: each heading opens its pages on hover / keyboard focus */
-  $("topNav").innerHTML=[["tools","Tools"],["upgrade","Upgrade Cost"],["progress","Progress List"],["skills","Skill Booster"],["divine","Divine Simulator"],...ADM?[["admin","Control Panel"]]:[]].map(([g,l])=>{
+  $("topNav").innerHTML=[["tools","Tools"],["upgrade","Upgrade Cost"],["progress","Progress List"],["skills","Skill Booster"],["divine","Divine Simulator"]].map(([g,l])=>{
     const kids=(GROUPS.find(x=>x[0]===g)||[])[2]||[];
     return `<div class="tn${tnShut===g?" shut":""}" data-g="${g}"><a href="${href(g)}"${k===g||k.startsWith(g+"/")?' aria-current="page"':""}>${NI[g]}<span>${l}</span>${kids.length?'<i aria-hidden="true">⌄</i>':""}</a>`+
       (kids.length?`<div class="tdd"><div>${kids.map(([kk,kl])=>`<a href="${href(kk)}"${kk===k?' aria-current="page"':""}>${beta(kk,kl)}</a>`).join("")}</div></div>`:"")+`</div>`}).join("");
