@@ -148,6 +148,7 @@ async function drawStats(){
       ups.map(([,l,u,w,x])=>`<div class="stu"><span>${l}</span><b>${f(x.files)}</b>${stBar(x.files,umax)}<small>${f(x.lines)} ${w}${x.files?` · about ${f(x.lines/x.files)} per ${u}`:""}</small></div>`).join("")+
     `</div></section></div>`+
     `<section class="panel stv"><h2>Visitors</h2><p class="muted">Each code is one browser. Click a code to give it a name; only the Control Panel shows it.</p>`+
+      `<p class="stme">This browser (you): ${vTag(vid(),(vis.find(v=>v.id===vid())||{}).name)}</p>`+
       (vis.length?`<div class="ltw"><table class="ltt"><thead><tr><th>Visitor</th><th>Last visit</th><th>First visit</th><th>Days visited</th></tr></thead><tbody>`+
       vis.map(v=>`<tr><td>${vTag(v.id,v.name)}</td><td>${ago(v.last)}</td><td>${ago(v.first)}</td><td>${f(v.days)}</td></tr>`).join("")+`</tbody></table></div>`:`<p class="muted">No visitors yet.</p>`)+`</section>`;
   $("stG").onclick=e=>{const t=e.target.closest("[data-m]");if(t){stM=t.dataset.m;stDraw()}};
