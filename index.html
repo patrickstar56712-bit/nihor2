@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T07:13:40Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T07:14:23Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1655,7 +1655,7 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
   <form class="add crf" id="crF" hidden>
     <div class="scdd"><input id="crN" data-cb="items" placeholder="Crafted item" aria-label="Crafted item" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><ul role="listbox" hidden></ul></div>
     <input id="crQ" inputmode="numeric" value="1" aria-label="Quantity" autocomplete="off"><button class="primary">Add</button>
-    <p class="muted">The log does not say what was crafted. Skill books, talismans, sigils and their craft materials that came alone are tagged Crafted by themselves; anything that came with a Jewel of Retribution is a drop. Use the hammer next to an item to correct it, and add crafts missing from the list here.</p>
+    <p class="muted">The log does not say what was crafted. Skill books, talismans, sigils and their craft materials that came alone are tagged Crafted by themselves; anything that came with a Jewel of Retribution or from a portal or Super Elite is a drop. Use the hammer next to an item to correct it, and add crafts missing from the list here.</p>
   </form>
 
   <details class="acc" id="advS">
@@ -1983,7 +1983,7 @@ function statView(c){
 let P=ld("lootPrices",{});                       // unit prices
 let pins=new Set(ld("lootPins",[]));              // pinned items, the latest last
 /* crafted items: the log has no craft lines. crA = typed in by hand [{n, q, t = minute}], crM = what the hammer button decided, name -> 1 crafted / 0 drop;
-   names without a decision: a craftable item that came alone is a craft. Whatever came together with a Jewel of Retribution is always a drop */
+   names without a decision: a craftable item that came alone is a craft. Whatever came together with a Jewel of Retribution, or in a portal / Super Elite drop, is always a drop */
 let crA=(v=>Array.isArray(v)?v:[])(ld("lootCrafted",[])),crM=(v=>Array.isArray(v)?Object.fromEntries(v.map(n=>[n,1])):v||{})(ld("lootCraftMark",{}));
 const CRAFT=n=>/\[M-G\]$/.test(n)&&!/Chest/.test(n)||/^(Earth|Fire|Ice|Lightning|Shadow|Wind) Talisman ?\+0$|^Talisman Core$|^Sigil of (Armor|Life|Power|Skills|Soulforce|Variety)$|^(Compressed energy|Writings of Nature|Book page of the Ice King)$/i.test(n);
 let hid=new Set(ld("lootHidden",[])),shH=false;   // drops hidden from the Loot Tracker list (still counted); shH: show them anyway
@@ -2144,10 +2144,10 @@ const JOR=/^jewel of retribution$/i, JOR_MIN=1, JOR_MAX=8;   // a Jewel of Retri
 function draw(){
   const w=win(),m={},mins=new Set();
   /* crafted ones leave the drops: own rows, own box, in no total. cl = crafted per the log, cc = drops the hammer could still turn into crafts */
-  const cm={},cl={},cc={};
+  const cm={},cl={},cc={},ln={};   // ln = lines per item for Content, tagged or not
   EV.forEach(([t,n,q,e,nq,ne,aq,ae])=>{
     if(t>=w.a&&t<w.b){
-      const s=crM[n],c=s===1?nq:s===0?0:aq,ce=s===1?ne:s===0?0:ae;mins.add(t);
+      const s=crM[n],c=s===1?nq:s===0?0:aq,ce=s===1?ne:s===0?0:ae;mins.add(t);ln[n]=(ln[n]||0)+e;
       if(ce)cl[n]=cm[n]=(cm[n]||0)+c;
       if(e>ce){const x=m[n]||(m[n]=[0,0]);x[0]+=q-c;x[1]+=e-ce;if(ne>ce)cc[n]=1}
     }
@@ -2176,8 +2176,8 @@ function draw(){
   const names=[...KN];
   /* a box shows only when it counted something in the range (no 0 boxes) */
   const gName=names.find(n=>SPL_G.test(n)),eName=names.find(n=>SPL_E.test(n));
-  const gc=gName?(m[gName]||[0,0])[1]:0,ec=eName?(m[eName]||[0,0])[1]:0;
-  const ch=CHESTS.map(([r,l,,ic])=>{const n=names.find(x=>r.test(x));return n?[l,(m[n]||[0,0])[1],n,ic||n]:null}).filter(x=>x&&x[1]>0);
+  const gc=ln[gName]||0,ec=ln[eName]||0;
+  const ch=CHESTS.map(([r,l,,ic])=>{const n=names.find(x=>r.test(x));return n?[l,ln[n]||0,n,ic||n]:null}).filter(x=>x&&x[1]>0);
   const se=SUP.filter(t=>t>=w.a&&t<w.b).length,jr=JORT.filter(t=>t>=w.a&&t<w.b).length;
   $("ctSec").hidden=!(gc||ec||se||ch.length||jr);
   let ci=0;const si=()=>` style="--i:${ci++}"`;
@@ -2402,7 +2402,7 @@ async function loadFile(fs,quiet){
   ln.sort((a,b)=>a[0]-b[0]);
   const fl={name:fs.length>1?fs.length+" files":fs[0].name};
   const items=[],idx={},mp={},sup=[],jor=[];let from=1e12,to=0,c=0,cur=[],cmax=0;
-  /* a row: [minute, item, pieces, lines, pieces + lines without a Jewel of Retribution in the drop, pieces + lines that came as a craft would] */
+  /* a row: [minute, item, pieces, lines, pieces + lines that may be a craft (no Jewel of Retribution, portal or Super Elite in the drop), pieces + lines that came as a craft would] */
   const add=(t,n,q,nj,al)=>{
     let i=idx[n];if(i===undefined){i=idx[n]=items.length;items.push(n)}
     const k=t+"|"+i,r=mp[k]||(mp[k]=[t,i,0,0,0,0,0,0]);r[2]+=q;r[3]++;if(nj){r[4]+=q;r[5]++}if(al){r[6]+=q;r[7]++}
@@ -2412,7 +2412,7 @@ async function loadFile(fs,quiet){
     if(!cur.length)return;
     const d=dropInfo(cur.map(x=>[x[1],x[2]]));
     if(d.se)sup.push(cur[0][0]);
-    const nj=!cur.some(x=>JOR.test(x[1])),al=nj&&cur.every(x=>CRAFT(x[1]));
+    const nj=!d.ok&&!d.se&&!cur.some(x=>JOR.test(x[1])),al=nj&&cur.every(x=>CRAFT(x[1]));
     for(const [t,n,q] of cur)if(keepDrop(n,q,d.ok)){add(t,n,q,nj,al);if(JOR.test(n)&&q>=JOR_MIN&&q<=JOR_MAX)jor.push(t)}
     cur=[];
   };
