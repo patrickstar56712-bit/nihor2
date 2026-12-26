@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T14:58:36Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T15:01:18Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2415,6 +2415,37 @@ function bokShow(){
   for(let i=0;i<26;i++)h+=`<b style="left:${R(-4,96)}%;top:${R(0,94)}%;font-size:${R(50,170)}px;rotate:${R(-50,50)}deg;animation-delay:${R(0,2.5)}s">💩</b>`;   // splats that stay
   for(let i=0;i<50;i++)h+=`<i style="left:${R(-2,98)}%;font-size:${R(22,64)}px;animation-duration:${R(2.5,6)}s;animation-delay:${R(-6,0)}s">💩</i>`;   // the rain
   d.innerHTML=h;document.body.append(d);document.body.classList.add("bok");
+  bokPlay();
+}
+/* its song: Grieg's "In the Hall of the Mountain King" (public domain) played with farts, faster each time, then a long one. Samples at rate R */
+function bokSong(R){
+  const T=[[0,1],[2,1],[3,1],[5,1],[7,1],[3,1],[7,2],[6,1],[2,1],[6,2],[5,1],[1,1],[5,2],[0,1],[2,1],[3,1],[5,1],[7,1],[3,1],[7,1],[12,1],[10,1],[7,1],[3,1],[7,1],[10,4]],N=[];
+  for(const u of [.25,.19,.14])for(const [k,n] of T)N.push([82*2**(k/12),n*u,0]);
+  N.push([98,2.2,1],[0,.9,0]);
+  const o=new Float32Array(Math.ceil(N.reduce((a,n)=>a+n[1],0)*R));let at=0,ph=0,j=1,g=1,lp=0,l2=0;
+  for(const [f,d,end] of N){
+    const n=Math.round(d*R),len=f?n*(end?1:.86):0;
+    for(let i=0;i<len&&at+i<o.length;i++){
+      const x=i/len,w=end?.16:.035;
+      ph+=f*(end?1.25-.8*x+.08*Math.sin(i/R*38):1+.12*Math.exp(-x*14)-.05*x*x)*j/R;
+      if(ph>=1){ph-=1;j=1+(Math.random()-.5)*2*w;g=.65+Math.random()*.35}   // every flap a little different
+      const v=(Math.exp(-ph*7)*2-.55+(Math.random()-.5)*.7*Math.exp(-ph*4))*g;
+      lp+=(v-lp)*Math.min(1,7000/R);l2+=(lp-l2)*Math.min(1,9000/R);
+      o[at+i]=l2*Math.min(1,i/(R*.008),(len-i)/(R*.02));
+    }
+    at+=n;
+  }
+  let m=0;for(const v of o)m=Math.max(m,Math.abs(v));for(let i=0;i<o.length;i++)o[i]*=.9/m;
+  return o;
+}
+let bokA=null;
+function bokPlay(){
+  try{
+    const c=bokA=new AudioContext(),d=bokSong(22050),b=c.createBuffer(1,d.length,22050),q=c.createBufferSource(),g=c.createGain();
+    b.copyToChannel(d,0);q.buffer=b;q.loop=true;g.gain.value=.5;q.connect(g).connect(c.destination);q.start();
+    const go=()=>{if(c.state!=="running"&&!$("fkD").open)c.resume().catch(()=>{})};
+    for(const e of ["pointerdown","keydown"])addEventListener(e,go,true);   // no sound allowed before a click on the page: the first one starts it
+  }catch(e){}
 }
 if(bokT)bokShow();
 const FKVID="kanimizdondu.mp4";
@@ -2465,13 +2496,13 @@ async function fkCheck(fs){   // every file on its own, also when several are lo
 async function fkShow(){
   const d=$("fkD"),v=document.createElement("video");
   v.src=FKVID;v.loop=v.playsInline=v.controls=true;
-  $("fkS").hidden=true;$("fkV").replaceChildren(v);if(!d.open)d.showModal();
+  $("fkS").hidden=true;$("fkV").replaceChildren(v);if(!d.open)d.showModal();if(bokA)bokA.suspend();
   try{await v.play()}
   catch(e){if(!v.isConnected)return;v.muted=true;$("fkS").hidden=false;v.play().catch(()=>{})}   // no sound allowed before a click on the page (a dropped file is none): start muted
 }
 $("fkS").onclick=()=>{const v=$("fkV").firstChild;$("fkS").hidden=true;if(v){v.muted=false;v.play().catch(()=>{})}};
 $("fkX").onclick=()=>$("fkD").close();
-$("fkD").onclose=()=>{const v=$("fkV").firstChild;if(v)v.pause();$("fkV").replaceChildren()};   // stops the sound
+$("fkD").onclose=()=>{const v=$("fkV").firstChild;if(v)v.pause();$("fkV").replaceChildren();if(bokA)bokA.resume().catch(()=>{})};   // stops the sound
 /* the loot lines of a loaded log (nothing else from the file), gzipped, go to Control Panel -> Loot Tracker;
    not from an admin's browser (an admin opening a kept log would keep it again) */
 const LOGAPI=API?"/api/logs":"";
