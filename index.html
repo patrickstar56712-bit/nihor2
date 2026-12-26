@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T07:16:57Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T07:21:06Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2348,7 +2348,15 @@ async function loadFile(fs,quiet){
   fs=fs?fs.length===undefined?[fs]:[...fs]:[];if(!fs.length)return;   // one file or a list of them
   /* several files: their loot lines are merged in time order, so a drop split over two files stays one */
   const key=l=>{const m=RX.exec(l.trim());return m?Date.UTC(2000+ +m[3],+m[2]-1,+m[1],+m[4],+m[5],+m[6]):null},ln=[];
-  for(const f of fs)for(const l of (await f.text()).split(/\r?\n/)){const k=key(l);if(k!==null)ln.push([k,l])}
+  /* the game's archive files overlap: a line that stands in several files counts as often as in the file that has it most often */
+  const had=new Map();
+  for(const f of fs){
+    const one=new Map();
+    for(const l0 of (await f.text()).split(/\r?\n/)){
+      const l=l0.trim(),k=key(l);if(k===null)continue;
+      const c=(one.get(l)||0)+1;one.set(l,c);if(c>(had.get(l)||0)){had.set(l,c);ln.push([k,l])}
+    }
+  }
   ln.sort((a,b)=>a[0]-b[0]);
   const fl={name:fs.length>1?fs.length+" files":fs[0].name};
   const items=[],idx={},mp={},sup=[],jor=[];let from=1e12,to=0,c=0,cur=[],cmax=0;
