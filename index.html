@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T07:14:23Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T07:16:57Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -209,18 +209,6 @@ main.enter>*{animation:pgIn .2s ease-out}
 .sum b{display:inline-block;font-size:17px;font-weight:800;color:var(--gold);transform-origin:left center}
 .sum b.bump{animation:bump .45s var(--ease)}
 .sum .main b{font-size:20px}
-.sum>[hidden]{display:none}
-.sum.cr,.sum.cr.tight{grid-template-columns:repeat(4,1fr)}
-.sum.cr>.trng{grid-column:1/-1}
-@media (max-width:640px){.sum.cr,.sum.cr.tight{grid-template-columns:1fr 1fr}.sum.cr>.main{grid-column:auto}}
-#crBox b,.crt2{color:var(--jade)}
-.crt2{display:inline-block;margin-left:8px;padding:1px 7px;border:1px solid color-mix(in srgb,var(--jade) 55%,transparent);border-radius:6px;font-size:11px;font-weight:700;vertical-align:middle}
-.crf{display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin-bottom:12px}
-.crf[hidden]{display:none}
-.crf .scdd{flex:1;min-width:180px}
-#crB{margin-left:auto}
-#crQ{width:90px;text-align:right}
-.crf p{flex-basis:100%;margin:0;font-size:13px}
 .sum.tight{grid-template-columns:.8fr .8fr .8fr 3fr}
 .sum>.trng{display:grid;grid-template-columns:auto 1fr;gap:16px}
 .trng>div{min-width:0}
@@ -1650,13 +1638,7 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
       <label>Start <input type="time" id="cs"></label>
       <label>End <input type="time" id="ce"></label>
     </div>
-    <button id="crB" aria-expanded="false" aria-controls="crF" title="The game does not write crafts into the log: add them here">+ Crafted</button>
   </div>
-  <form class="add crf" id="crF" hidden>
-    <div class="scdd"><input id="crN" data-cb="items" placeholder="Crafted item" aria-label="Crafted item" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><ul role="listbox" hidden></ul></div>
-    <input id="crQ" inputmode="numeric" value="1" aria-label="Quantity" autocomplete="off"><button class="primary">Add</button>
-    <p class="muted">The log does not say what was crafted. Skill books, talismans, sigils and their craft materials that came alone are tagged Crafted by themselves; anything that came with a Jewel of Retribution or from a portal or Super Elite is a drop. Use the hammer next to an item to correct it, and add crafts missing from the list here.</p>
-  </form>
 
   <details class="acc" id="advS">
     <summary>Advanced Settings <small class="muted" id="advC"></small></summary>
@@ -1676,7 +1658,6 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
     <div class="main"><small>Total Value</small><b id="tot">0</b><span class="ph" id="totph"></span></div>
     <div><small>Yang Drop</small><b id="yang">0</b></div>
     <div><small>Material Values</small><b id="itemv">0</b></div>
-    <div id="crBox" hidden title="Not part of Total Value: the materials used were already counted when they dropped"><small>Crafted</small><b id="crv">0</b></div>
     <div class="trng"><div title="Time actually spent getting drops"><small>Active Time</small><b id="act">–</b></div><div><small>Time Range</small><b id="hdur">–</b><span class="ph blk" id="rngph"></span></div></div>
   </div>
 
@@ -1982,10 +1963,6 @@ function statView(c){
 /* ---------- state ---------- */
 let P=ld("lootPrices",{});                       // unit prices
 let pins=new Set(ld("lootPins",[]));              // pinned items, the latest last
-/* crafted items: the log has no craft lines. crA = typed in by hand [{n, q, t = minute}], crM = what the hammer button decided, name -> 1 crafted / 0 drop;
-   names without a decision: a craftable item that came alone is a craft. Whatever came together with a Jewel of Retribution, or in a portal / Super Elite drop, is always a drop */
-let crA=(v=>Array.isArray(v)?v:[])(ld("lootCrafted",[])),crM=(v=>Array.isArray(v)?Object.fromEntries(v.map(n=>[n,1])):v||{})(ld("lootCraftMark",{}));
-const CRAFT=n=>/\[M-G\]$/.test(n)&&!/Chest/.test(n)||/^(Earth|Fire|Ice|Lightning|Shadow|Wind) Talisman ?\+0$|^Talisman Core$|^Sigil of (Armor|Life|Power|Skills|Soulforce|Variety)$|^(Compressed energy|Writings of Nature|Book page of the Ice King)$/i.test(n);
 let hid=new Set(ld("lootHidden",[])),shH=false;   // drops hidden from the Loot Tracker list (still counted); shH: show them anyway
 const pinCmp=(a,b)=>{const l=[...pins];return pins.has(b)-pins.has(a)||l.indexOf(b)-l.indexOf(a)};   // pinned first, the latest pin on top
 let short=ld("lootShort",1)!==0;                  // kk format
@@ -2087,7 +2064,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("setP").hidden){
 function rebuild(){
   EV=[];KN=new Set();SUP=X?X.sup:[];JORT=X?X.jor:[];
   if(X){
-    X.rows.forEach(([t,i,...v])=>{const n=X.items[i];EV.push([t,n,...v]);KN.add(n)});
+    X.rows.forEach(([t,i,q,e])=>{const n=X.items[i];EV.push([t,n,q,e]);KN.add(n)});
     T0=X.from;T1=X.to;H=(X.to-X.from+1)/60;
   }else{T0=T1=H=0}
   $("clr").hidden=!X;
@@ -2143,25 +2120,16 @@ const JOR=/^jewel of retribution$/i, JOR_MIN=1, JOR_MAX=8;   // a Jewel of Retri
 
 function draw(){
   const w=win(),m={},mins=new Set();
-  /* crafted ones leave the drops: own rows, own box, in no total. cl = crafted per the log, cc = drops the hammer could still turn into crafts */
-  const cm={},cl={},cc={},ln={};   // ln = lines per item for Content, tagged or not
-  EV.forEach(([t,n,q,e,nq,ne,aq,ae])=>{
+  EV.forEach(([t,n,q,e])=>{
     if(t>=w.a&&t<w.b){
-      const s=crM[n],c=s===1?nq:s===0?0:aq,ce=s===1?ne:s===0?0:ae;mins.add(t);ln[n]=(ln[n]||0)+e;
-      if(ce)cl[n]=cm[n]=(cm[n]||0)+c;
-      if(e>ce){const x=m[n]||(m[n]=[0,0]);x[0]+=q-c;x[1]+=e-ce;if(ne>ce)cc[n]=1}
+      const x=m[n]||(m[n]=[0,0]);x[0]+=q;x[1]+=e;mins.add(t);
     }
   });
-  /* one typed in after the log's last line counts to its end */
-  const crIn=x=>mode==="all"||w.ok&&x.t>=w.a&&(x.t<w.b||w.b>T1);
-  crA.forEach(x=>{if(crIn(x))cm[x.n]=(cm[x.n]||0)+x.q});
-  pins.forEach(n=>{if(KN.has(n)&&!m[n]&&!cm[n])m[n]=[0,0]});
+  pins.forEach(n=>{if(KN.has(n)&&!m[n])m[n]=[0,0]});
 
   let y=0,iv=0;
   for(const n in m){if(n==="Yang")y=m[n][0];else iv+=m[n][0]*price(n)}
-  let crv=0;for(const n in cm)crv+=cm[n]*price(n);
-  const crOn=Object.keys(cm).length>0;$("crBox").hidden=!crOn;document.querySelector("#v-loot .sum").classList.toggle("cr",crOn);
-  for(const [i,v] of [["yang",y],["itemv",iv],["tot",y+iv],["crv",crv]]){const el=$(i);el.dataset.v=v;el.textContent=fv(v)}   // no count-up here
+  for(const [i,v] of [["yang",y],["itemv",iv],["tot",y+iv]]){const el=$(i);el.dataset.v=v;el.textContent=fv(v)}   // no count-up here
   $("hdur").textContent=fh(w.h);
 
   /* Active Time = time actually spent getting drops: minutes with drops, gaps up to AGAP min count as farming, longer breaks do not */
@@ -2176,8 +2144,8 @@ function draw(){
   const names=[...KN];
   /* a box shows only when it counted something in the range (no 0 boxes) */
   const gName=names.find(n=>SPL_G.test(n)),eName=names.find(n=>SPL_E.test(n));
-  const gc=ln[gName]||0,ec=ln[eName]||0;
-  const ch=CHESTS.map(([r,l,,ic])=>{const n=names.find(x=>r.test(x));return n?[l,ln[n]||0,n,ic||n]:null}).filter(x=>x&&x[1]>0);
+  const gc=gName?(m[gName]||[0,0])[1]:0,ec=eName?(m[eName]||[0,0])[1]:0;
+  const ch=CHESTS.map(([r,l,,ic])=>{const n=names.find(x=>r.test(x));return n?[l,(m[n]||[0,0])[1],n,ic||n]:null}).filter(x=>x&&x[1]>0);
   const se=SUP.filter(t=>t>=w.a&&t<w.b).length,jr=JORT.filter(t=>t>=w.a&&t<w.b).length;
   $("ctSec").hidden=!(gc||ec||se||ch.length||jr);
   let ci=0;const si=()=>` style="--i:${ci++}"`;
@@ -2195,7 +2163,7 @@ function draw(){
   const t=$("q").value.trim().toLowerCase();
   $("sort").value=SK;
   document.querySelectorAll("th.s").forEach(h=>h.setAttribute("aria-sort",h.dataset.s===SK?(SD>0?"ascending":"descending"):"none"));
-  const r=[...Object.entries(m),...Object.entries(cm).map(([n,q])=>[n,[q,0,1]])].filter(([n,v])=>n!=="Yang"&&(v[2]||shH||!hid.has(n))&&(v[0]>0||pins.has(n))&&(!t||n.toLowerCase().includes(t))&&(sk?isSk(n):v[2]||pins.has(n)||!isSk(n))&&(!pr||price(n)>0));
+  const r=Object.entries(m).filter(([n,v])=>n!=="Yang"&&(shH||!hid.has(n))&&(v[0]>0||pins.has(n))&&(!t||n.toLowerCase().includes(t))&&(sk?isSk(n):pins.has(n)||!isSk(n))&&(!pr||price(n)>0));
   const key=(n,v)=>SK==="n"?n:SK==="q"||SK==="h"?v[0]:SK==="u"?price(n):v[0]*price(n);   // per hour = qty over the same Active Time
   r.sort((a,b)=>{
     const pd=pinCmp(a[0],b[0]);if(pd)return pd;
@@ -2207,12 +2175,10 @@ function draw(){
   const phr=q=>{if(!(act>0))return"–";const v=q/(act/60);return v<10?v.toFixed(1).replace(/.0$/,""):f(v)};
   const tb=$("rows");
   tb.classList.toggle("calm",calm);calm=false;
-  const hm=(n,en,on)=>`<button class="hb crm" data-cm="${en}" data-on="${on?0:1}" title="${on?"Not crafted: count it as a drop":"This was crafted, not dropped (pieces that came with a Jewel of Retribution stay drops)"}" aria-label="${on?"Count as a drop":"Mark as crafted"}: ${en}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 10-9 9a2 2 0 0 1-3-3l9-9"/><path d="M9 5l4-3 9 9-3 3-3-3-2 1-4-4z"/></svg></button>`;
-  tb.innerHTML=r.map(([n,[qt,e,cr]],i)=>{
+  tb.innerHTML=r.map(([n,[qt,e]],i)=>{
     const p=price(n),pn=pins.has(n),en=esc(n);
-    if(cr)return `<tr class="${p?"set":""}${pn?" pin":""}"><td class="n"><button class="pb" data-p="${en}" aria-pressed="${pn}" aria-label="Pin ${en}">★</button>${img(n)}${cpN(en)}<span class="crt2">Crafted</span>${cl[n]?hm(n,en,1):""}${crA.some(x=>x.n===n&&crIn(x))?`<button class="hb" data-cx="${en}" title="Remove the crafts you added" aria-label="Remove crafted ${en}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:""}</td><td>${f(qt)}</td><td>–</td><td><input data-n="${en}" value="${p?fp(p):""}" placeholder="0" inputmode="decimal" aria-label="${en} unit price"></td><td class="v">${p?fv(qt*p):"–"}</td></tr>`;
     const h=hid.has(n);
-    return `<tr class="${p?"set":""}${pn?" pin":""}${h?" hid":""}" style="--i:${Math.min(i,20)}"><td class="n"><button class="pb" data-p="${en}" aria-pressed="${pn}" aria-label="Pin ${en}">★</button>${img(n)}${cpN(en)}<button class="hb" data-h="${en}" title="${h?"Show this drop again":"Hide this drop (it still counts)"}" aria-label="${h?"Show":"Hide"} ${en}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${h?'<path d="M3 3l18 18"/>':""}</svg></button>${cc[n]&&n!=="Yang"?hm(n,en,0):""}</td><td>${f(qt)}</td><td>${phr(qt)}</td><td><input data-n="${en}" value="${p?fp(p):""}" placeholder="0" inputmode="decimal" aria-label="${en} unit price"></td><td class="v">${p?fv(qt*p):"–"}</td></tr>`;
+    return `<tr class="${p?"set":""}${pn?" pin":""}${h?" hid":""}" style="--i:${Math.min(i,20)}"><td class="n"><button class="pb" data-p="${en}" aria-pressed="${pn}" aria-label="Pin ${en}">★</button>${img(n)}${cpN(en)}<button class="hb" data-h="${en}" title="${h?"Show this drop again":"Hide this drop (it still counts)"}" aria-label="${h?"Show":"Hide"} ${en}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${h?'<path d="M3 3l18 18"/>':""}</svg></button></td><td>${f(qt)}</td><td>${phr(qt)}</td><td><input data-n="${en}" value="${p?fp(p):""}" placeholder="0" inputmode="decimal" aria-label="${en} unit price"></td><td class="v">${p?fv(qt*p):"–"}</td></tr>`;
   }).join("")||`<tr><td class="empty" colspan="5">${EV.length?"No items in this range.":"Add a log file above to get started."}</td></tr>`;
   lgS=lgSig();lgMO.takeRecords();   // what the page itself drew
 }
@@ -2248,7 +2214,7 @@ addEventListener("keydown",e=>{
   if(e.key==="F12"||m&&(e.shiftKey||e.altKey)&&/^Key[IJCK]$/.test(c)||m&&c==="KeyU"){e.preventDefault();e.stopPropagation()}
 },true);
 let lgS=null;
-const lgSig=()=>[...document.querySelectorAll("#v-loot .sum b,#v-loot .sum .ph,#ctList .cbox>span,#ctList .cbox>b,#rows td,#rows .cpn,#rows .crt2")].map(x=>{const i=x.querySelector("input");return i?i.getAttribute("value"):[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join("")}).join("|");
+const lgSig=()=>[...document.querySelectorAll("#v-loot .sum b,#v-loot .sum .ph,#ctList .cbox>span,#ctList .cbox>b,#rows td,#rows .cpn")].map(x=>{const i=x.querySelector("input");return i?i.getAttribute("value"):[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join("")}).join("|");
 const lgMO=new MutationObserver(()=>{if(lgS===null||lgSig()===lgS)return;$("ctList").dataset.h="";calm=true;draw()});
 [document.querySelector("#v-loot .sum"),$("ctList"),$("rows")].forEach(x=>lgMO.observe(x,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["value"]}));
 function drawHid(){
@@ -2263,8 +2229,6 @@ $("hidX").onclick=()=>{hid.clear();sv("lootHidden",[]);drawHid();calm=true;draw(
 $("shH").onchange=()=>{shH=$("shH").checked;drawHid();calm=true;draw()};
 drawHid();
 $("rows").addEventListener("click",e=>{
-  const cb=e.target.closest("[data-cm]");if(cb){crM[cb.dataset.cm]=+cb.dataset.on;sv("lootCraftMark",crM);calm=true;draw();return}
-  const cx=e.target.closest("[data-cx]");if(cx){crA=crA.filter(x=>x.n!==cx.dataset.cx);sv("lootCrafted",crA);calm=true;draw();dbNote("Removed: crafted "+cx.dataset.cx);return}
   const hb=e.target.closest(".hb");if(hb){setHid(hb.dataset.h,!hid.has(hb.dataset.h));return}
   const b=e.target.closest(".pb");if(!b)return;
   const n=b.dataset.p;pins.has(n)?pins.delete(n):pins.add(n);
@@ -2272,20 +2236,6 @@ $("rows").addEventListener("click",e=>{
   const nb=[...$("rows").querySelectorAll(".pb")].find(x=>x.dataset.p===n);
   if(nb){nb.classList.add("just");nb.focus({preventScroll:true});nb.closest("tr").scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})}   // the row moved: follow it
 });
-/* + Crafted: the name as the site writes it when it knows the item, the time = now on this clock, like the log's times */
-$("crB").onclick=()=>{const on=$("crF").hidden;$("crF").hidden=!on;$("crB").setAttribute("aria-expanded",String(on));if(on)$("crN").focus()};
-$("crF").onsubmit=async e=>{
-  e.preventDefault();
-  const v=$("crN").value.trim().slice(0,80),q=Math.round(parse($("crQ").value));
-  if(!v){$("crN").focus();return}
-  if(!(q>0)){$("crQ").focus();return}
-  if(!scaO.length)try{scaO=await scaOpts()}catch(x){}   // the site's item names, for the right spelling
-  const k=v.toLowerCase(),n=[...KN,...scaO.map(o=>o.n)].find(x=>x.toLowerCase()===k)||v;
-  if(n==="Yang"){dbNote("Yang cannot be crafted.",true);return}
-  const d=new Date();
-  crA.push({n,q,t:Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes())/MIN)});sv("lootCrafted",crA);
-  $("crN").value="";$("crQ").value="1";cbList($("crN"),false,[]);calm=true;draw();dbNote(`Added: ${f(q)} crafted ${n}`);$("crN").focus();
-};
 $("seg").onclick=e=>{
   const m=e.target.dataset.m;if(!m)return;
   mode=m;[...$("seg").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
@@ -2402,18 +2352,16 @@ async function loadFile(fs,quiet){
   ln.sort((a,b)=>a[0]-b[0]);
   const fl={name:fs.length>1?fs.length+" files":fs[0].name};
   const items=[],idx={},mp={},sup=[],jor=[];let from=1e12,to=0,c=0,cur=[],cmax=0;
-  /* a row: [minute, item, pieces, lines, pieces + lines that may be a craft (no Jewel of Retribution, portal or Super Elite in the drop), pieces + lines that came as a craft would] */
-  const add=(t,n,q,nj,al)=>{
+  const add=(t,n,q)=>{
     let i=idx[n];if(i===undefined){i=idx[n]=items.length;items.push(n)}
-    const k=t+"|"+i,r=mp[k]||(mp[k]=[t,i,0,0,0,0,0,0]);r[2]+=q;r[3]++;if(nj){r[4]+=q;r[5]++}if(al){r[6]+=q;r[7]++}
+    const k=t+"|"+i,r=mp[k]||(mp[k]=[t,i,0,0]);r[2]+=q;r[3]++;
   };
   /* one "drop" = consecutive log lines whose time stays within GAP seconds of the latest line */
   const flush=()=>{
     if(!cur.length)return;
     const d=dropInfo(cur.map(x=>[x[1],x[2]]));
     if(d.se)sup.push(cur[0][0]);
-    const nj=!d.ok&&!d.se&&!cur.some(x=>JOR.test(x[1])),al=nj&&cur.every(x=>CRAFT(x[1]));
-    for(const [t,n,q] of cur)if(keepDrop(n,q,d.ok)){add(t,n,q,nj,al);if(JOR.test(n)&&q>=JOR_MIN&&q<=JOR_MAX)jor.push(t)}
+    for(const [t,n,q] of cur)if(keepDrop(n,q,d.ok)){add(t,n,q);if(JOR.test(n)&&q>=JOR_MIN&&q<=JOR_MAX)jor.push(t)}
     cur=[];
   };
   const txt=ln.map(x=>x[1]).join("\n");
