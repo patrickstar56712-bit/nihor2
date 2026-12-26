@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T06:54:28Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T07:03:08Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -251,6 +251,9 @@ tr.set:hover td{background:color-mix(in srgb,var(--gold) 14%,var(--hl))}
 tr.pin td:first-child{box-shadow:inset 3px 0 var(--gold)}
 td.v{font-weight:600;color:var(--jade)}
 td.n{font-weight:600}
+.cpn{display:inline;padding:0;border:0;border-radius:4px;background:none;font:inherit;color:inherit;text-align:left;vertical-align:middle;text-decoration:underline transparent;text-underline-offset:3px;transition:color .15s,text-decoration-color .15s}
+.cpn:hover,.cpn:focus-visible{color:var(--gold);text-decoration-color:currentColor}
+.cpn:active{transform:none;opacity:.7}
 td input{width:92px;text-align:right;padding:3px 6px;font-size:13px}
 .pb{border:0;background:none;padding:0 6px 0 0;font-size:16px;line-height:1;color:var(--mute);display:inline-block;transition:transform .2s var(--ease),color .2s}
 .pb:hover{transform:scale(1.25) rotate(-12deg);color:var(--gold)}
@@ -2004,6 +2007,7 @@ const parse=s=>{s=String(s).trim().toLowerCase().replace(/\s/g,"");if(!s)return 
   if(x){const u=x[1];m=u[0]==="k"?Math.pow(1e3,u.length):u==="m"?1e6:1e9;s=s.slice(0,-u.length)}
   s=s.replace(/\.(?=\d{3}(\D|$))/g,"").replace(",",".");
   const v=parseFloat(s);return isNaN(v)?0:v*m};
+const cpN=en=>`<button class="cpn" title="Click to copy">${en}</button>`;   // en = the escaped name
 const price=n=>n==="Yang"?1:(P[n]||0);
 const fp=p=>{const s=short?fk(p):"";return s&&parse(s)===p?s:String(Math.round(p*100)/100)};
 const isSk=n=>/Skill Book|\[G-P\]|\[M-G\]/.test(n)&&!/Chest/.test(n);
@@ -2174,10 +2178,23 @@ function draw(){
   tb.innerHTML=r.map(([n,[qt,e]],i)=>{
     const p=price(n),pn=pins.has(n),en=esc(n);
     const h=hid.has(n);
-    return `<tr class="${p?"set":""}${pn?" pin":""}${h?" hid":""}" style="--i:${Math.min(i,20)}"><td class="n"><button class="pb" data-p="${en}" aria-pressed="${pn}" aria-label="Pin ${en}">★</button>${img(n)}${en}<button class="hb" data-h="${en}" title="${h?"Show this drop again":"Hide this drop (it still counts)"}" aria-label="${h?"Show":"Hide"} ${en}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${h?'<path d="M3 3l18 18"/>':""}</svg></button></td><td>${f(qt)}</td><td>${phr(qt)}</td><td><input data-n="${en}" value="${p?fp(p):""}" placeholder="0" inputmode="decimal" aria-label="${en} unit price"></td><td class="v">${p?fv(qt*p):"–"}</td></tr>`;
+    return `<tr class="${p?"set":""}${pn?" pin":""}${h?" hid":""}" style="--i:${Math.min(i,20)}"><td class="n"><button class="pb" data-p="${en}" aria-pressed="${pn}" aria-label="Pin ${en}">★</button>${img(n)}${cpN(en)}<button class="hb" data-h="${en}" title="${h?"Show this drop again":"Hide this drop (it still counts)"}" aria-label="${h?"Show":"Hide"} ${en}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${h?'<path d="M3 3l18 18"/>':""}</svg></button></td><td>${f(qt)}</td><td>${phr(qt)}</td><td><input data-n="${en}" value="${p?fp(p):""}" placeholder="0" inputmode="decimal" aria-label="${en} unit price"></td><td class="v">${p?fv(qt*p):"–"}</td></tr>`;
   }).join("")||`<tr><td class="empty" colspan="5">${EV.length?"No items in this range.":"Add a log file above to get started."}</td></tr>`;
   lgS=lgSig();lgMO.takeRecords();   // what the page itself drew
 }
+
+/* item names in the tracker tables: a click copies the name, to paste into the game's search */
+document.addEventListener("click",async e=>{
+  const b=e.target.closest(".cpn");if(!b)return;
+  const n=b.textContent;let ok=true;
+  try{await navigator.clipboard.writeText(n)}
+  catch(x){   // no clipboard access: the old way
+    const t=document.createElement("textarea");t.value=n;t.style.cssText="position:fixed;left:0;top:0;opacity:0";document.body.append(t);t.select();
+    try{ok=document.execCommand("copy")}catch(y){ok=false}
+    t.remove();b.focus({preventScroll:true});
+  }
+  dbNote(ok?"Copied: "+n:"Could not copy the name.",!ok);
+});
 
 /* ---------- loot tracker events ---------- */
 $("rows").addEventListener("change",e=>{
@@ -2197,7 +2214,7 @@ addEventListener("keydown",e=>{
   if(e.key==="F12"||m&&(e.shiftKey||e.altKey)&&/^Key[IJCK]$/.test(c)||m&&c==="KeyU"){e.preventDefault();e.stopPropagation()}
 },true);
 let lgS=null;
-const lgSig=()=>[...document.querySelectorAll("#v-loot .sum b,#v-loot .sum .ph,#ctList .cbox>span,#ctList .cbox>b,#rows td")].map(x=>{const i=x.querySelector("input");return i?i.getAttribute("value"):[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join("")}).join("|");
+const lgSig=()=>[...document.querySelectorAll("#v-loot .sum b,#v-loot .sum .ph,#ctList .cbox>span,#ctList .cbox>b,#rows td,#rows .cpn")].map(x=>{const i=x.querySelector("input");return i?i.getAttribute("value"):[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join("")}).join("|");
 const lgMO=new MutationObserver(()=>{if(lgS===null||lgSig()===lgS)return;$("ctList").dataset.h="";calm=true;draw()});
 [document.querySelector("#v-loot .sum"),$("ctList"),$("rows")].forEach(x=>lgMO.observe(x,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["value"]}));
 function drawHid(){
@@ -3717,7 +3734,7 @@ function drawDl(){
   $("dlTf").innerHTML=[...dlSel].map(k=>`<span class="dlf">${esc(dlb(k))}<button data-dk="${esc(k)}" aria-label="Remove ${esc(dlb(k))} from Top Drops">✕</button></span>`).join("");
   const top=[...td].sort((a,b)=>pinCmp(a[0],b[0])||(b[1]*price(b[0])-a[1]*price(a[0]))||(b[1]-a[1]));
   $("dlTop").innerHTML=top.map(([n,q],i)=>{const en=esc(n),p=price(n),pn=pins.has(n);
-    return `<tr class="${pn?"pin":""}" style="--i:${Math.min(i,20)}"><td class="n"><button class="pb" data-p="${en}" aria-pressed="${pn}" aria-label="Pin ${en}">★</button>${img(n)}${en}</td><td>${f(q)}</td><td><input data-n="${en}" value="${p?fp(p):""}" placeholder="0" inputmode="decimal" aria-label="${en} unit price"></td><td class="v">${p?fv(q*p):"–"}</td></tr>`}).join("")||empty(none);
+    return `<tr class="${pn?"pin":""}" style="--i:${Math.min(i,20)}"><td class="n"><button class="pb" data-p="${en}" aria-pressed="${pn}" aria-label="Pin ${en}">★</button>${img(n)}${cpN(en)}</td><td>${f(q)}</td><td><input data-n="${en}" value="${p?fp(p):""}" placeholder="0" inputmode="decimal" aria-label="${en} unit price"></td><td class="v">${p?fv(q*p):"–"}</td></tr>`}).join("")||empty(none);
   /* last dungeons */
   $("dlRuns").innerHTML=runs.slice(-dlN).reverse().map((r,i)=>{
     const its=[...r.it].sort((a,b)=>dlHi(a[0])-dlHi(b[0])||b[1]-a[1]),sup=r.se&&r.k==="e";
