@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T06:36:17Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T06:37:02Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,16 +122,6 @@ main.enter .hero h1{animation:fadeUp .6s var(--ease) both,shine 10s linear infin
 .card span{color:var(--mute);font-size:14px}
 /* main page */
 .hmh{padding:20px 0 4px}
-.hmh>p{max-width:none;text-wrap:balance}
-.hmb{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.hmb a{padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;text-decoration:none;transition:border-color .2s,transform .2s var(--ease)}
-.hmb a:hover{border-color:var(--gold);transform:translateY(-2px)}
-.hmb .hmp{background:var(--gold);border-color:var(--gold);color:#fff}
-#hmY{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:18px;font-size:14px;color:var(--mute)}
-#hmY[hidden]{display:none}
-#hmY a{color:inherit;text-decoration:none}
-#hmY a:hover{color:var(--gold)}
-#hmY b{color:var(--ink)}
 .hms{margin-top:36px}
 .hms h2{margin:0 0 12px;font-size:20px;letter-spacing:-.01em}
 .hms .cards{margin-top:12px}
@@ -1375,9 +1365,6 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 <main id="v-home">
   <section class="hero hmh">
     <div class="hrow"><h1>Nihor</h1><small id="lastUp" hidden></small></div>
-    <p>Know what your farming is worth and what your next upgrade will cost.</p>
-    <div class="hmb"><a class="hmp" href="#/tools/loot">Open Loot Tracker</a><a href="#/tools/wrapped">See your Wrapped</a></div>
-    <div id="hmY" hidden></div>
   </section>
 
   <section class="hms"><h2>Loot</h2>
@@ -3410,13 +3397,9 @@ const pgTotal=()=>{const r=new Map();let y=0;for(const e of PG){y+=e.y;for(const
 function pgCost(){const {y,r}=pgTotal(),m=r.reduce((a,[n,c])=>a+c*skPr(n),0);
   for(const [id,v] of [["pY",y],["pM",m],["pT",y+m]]){const el=$(id);el.dataset.v=v;el.textContent=fv(v)}}
 /* the totals only (a typed count redraws these, not the list, so the box keeps its focus) */
-/* main page: the Upgrade Cost pages, and what this browser already holds (nothing on a first visit) */
+/* main page: the Upgrade Cost pages */
 function drawHome(){
   $("hmC").innerHTML=GROUPS.find(g=>g[0]==="upgrade")[2].map(([k,l])=>`<a href="${href(k)}">${l}</a>`).join("");
-  const n=Object.values(P).filter(v=>v>0).length,y=PG.length?pgTotal().y:0,l=[];
-  if(n)l.push(["tools/loot",`<b>${f(n)}</b> item${n===1?"":"s"} with your price`]);
-  if(PG.length)l.push(["progress",`<b>${f(PG.length)}</b> planned upgrade${PG.length===1?"":"s"}${y?`, <b>${fk(y)}</b> Yang needed`:""}`]);
-  $("hmY").hidden=!l.length;$("hmY").innerHTML=l.map(([k,t])=>`<a href="${href(k)}">${t}</a>`).join("");
 }
 function drawPgTot(){
   const {y,r}=pgTotal(),any=PG.length;
