@@ -10,6 +10,10 @@ export const missing = () => ["TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"].filter(k
 
 export const hash = s => createHash("sha256").update(s).digest("hex");
 
+/* names the admin gives to visitor ids (api/stats.js saves them; only admins ever get them) */
+let vn;
+export const setupNames = () => vn ??= client().execute("CREATE TABLE IF NOT EXISTS visitor_names (id TEXT PRIMARY KEY, name TEXT NOT NULL)").catch(e => { vn = null; throw e });
+
 /* the admin password, compared in constant time (only api/admin.js checks it, at login) */
 export function samePw(got) {
   const want = process.env.ADMIN_PASSWORD;

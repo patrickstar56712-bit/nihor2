@@ -1,9 +1,9 @@
 /* Loot Tracker logs kept for the admins (see schema.sql: loot_logs). Only the "You receive" lines, gzip + base64.
    POST /api/logs {name, n, from, to, vid, data} -> anyone: one upload (the newest MAX are kept)
-   GET  /api/logs          -> admin cookie: {logs: [{id, created, name, n, from, to, vid, size}]}, newest first
+   GET  /api/logs          -> admin cookie: {logs: [{id, created, name, n, from, to, vid, who, size}]} (who = the name given to that visitor), newest first
    GET  /api/logs?id=N     -> admin cookie: {data} of one upload
    POST /api/logs + admin cookie: {del: [ids]} | {clear: true} */
-import { client, isAdmin, missing } from "./_db.js";
+import { client, isAdmin, missing, setupNames } from "./_db.js";
 
 const BOT = /bot|crawl|spider|slurp|preview|headless|monitor|lighthouse|curl|wget|python|node-fetch/i;
 const B64 = /^[A-Za-z0-9+/]+=*$/;
@@ -44,9 +44,10 @@ export default async function handler(req, res) {
         const r = (await client().execute({ sql: "SELECT data FROM loot_logs WHERE id = ?", args: [id(req.query.id)] })).rows[0];
         return r ? res.status(200).json({ data: r.data }) : res.status(404).json({ error: "Not found" });
       }
-      const r = await client().execute("SELECT id, created, name, n, t0, t1, vid, length(data) AS size FROM loot_logs ORDER BY id DESC");
+      await setupNames();
+      const r = await client().execute("SELECT l.id, l.created, l.name, l.n, l.t0, l.t1, l.vid, v.name AS who, length(l.data) AS size FROM loot_logs l LEFT JOIN visitor_names v ON v.id = l.vid ORDER BY l.id DESC");
       return res.status(200).json({ logs: r.rows.map(x => ({ id: Number(x.id), created: x.created, name: x.name, n: Number(x.n),
-        from: Number(x.t0), to: Number(x.t1), vid: x.vid, size: Number(x.size) })) });
+        from: Number(x.t0), to: Number(x.t1), vid: x.vid, who: x.who || "", size: Number(x.size) })) });
     }
     if (b.clear) await client().execute("DELETE FROM loot_logs");
     else if (Array.isArray(b.del)) await client().batch(b.del.slice(0, MAX).map(x => ({ sql: "DELETE FROM loot_logs WHERE id = ?", args: [id(x)] })), "write");
