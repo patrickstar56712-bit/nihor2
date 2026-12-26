@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T14:55:57Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T14:58:36Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2406,7 +2406,7 @@ async function loadFile(fs,quiet,adm){   // adm: opened from the Control Panel
    lines at the end, so when the same log comes back with lines added or changed in its past, a video opens. A log edited before
    its first load here cannot be noticed. Missing lines alone do not count (that is also how an edited log is put right again) */
 /* a joke for one friend's browser: after a loaded log every picture turns into 💩 and it rains them, until the page is reloaded.
-   Looks only: numbers, prices and saved data stay. Opening the site with ?bok shows it to anybody (preview) */
+   Looks only: numbers, prices and saved data stay. Opening the site with ?bok shows it at once, without a log (preview) */
 const BOK="24f19e",bokT=/[?&]bok\b/.test(location.search);
 function bokShow(){
   if($("bok")||!(bokT||vid().startsWith(BOK)))return;
@@ -2416,6 +2416,7 @@ function bokShow(){
   for(let i=0;i<50;i++)h+=`<i style="left:${R(-2,98)}%;font-size:${R(22,64)}px;animation-duration:${R(2.5,6)}s;animation-delay:${R(-6,0)}s">💩</i>`;   // the rain
   d.innerHTML=h;document.body.append(d);document.body.classList.add("bok");
 }
+if(bokT)bokShow();
 const FKVID="kanimizdondu.mp4";
 async function fkCheck(fs){   // every file on its own, also when several are loaded at once
   try{
