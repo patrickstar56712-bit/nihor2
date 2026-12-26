@@ -96,7 +96,7 @@ async function ltOpen(id,name){
     const bin=Uint8Array.from(atob((await r.json()).data),c=>c.charCodeAt(0));
     const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     history.pushState(null,"",href("tools/loot"));route();
-    await loadFile(new File([txt],name||"log.txt"));
+    await loadFile(new File([txt],name||"log.txt"),false,true);
     dbNote(`Opened ${name||"the log"} in the Loot Tracker.`);
   }catch(e){dbNote("Could not open the log ("+(typeof e==="string"?e:"broken file")+").",true)}
 }
