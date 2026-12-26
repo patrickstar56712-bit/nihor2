@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T07:21:06Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T07:33:23Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1296,6 +1296,10 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 @media (max-width:560px){.writ{padding:16px 12px}.wrr{grid-template-columns:28px minmax(0,1fr) 76px;gap:6px 10px}.wrr>i{grid-area:1/1}.wrr>span{grid-area:1/2}.wrr button{grid-area:1/3}.wrr input{grid-area:2/2;font-size:16px}.wrr u{grid-area:2/3}}
 .wrpl{display:flex;flex-wrap:wrap;gap:8px}
 .wrpl button{margin-top:14px;padding:11px 24px;border:0;border-radius:999px;background:linear-gradient(120deg,var(--gold),var(--jade));color:#fff;font-size:16px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.45);cursor:pointer}
+#fkD{width:min(860px,calc(100vw - 24px));max-width:none;padding:0;border:1px solid var(--gold);border-radius:16px;background:var(--bg);color:var(--ink);overflow:hidden}
+#fkD::backdrop{background:rgba(0,0,0,.8)}
+.fkh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 18px;font-size:20px}
+#fkV iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
 #wrD{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#fff;background:#08060f;overflow:hidden;overflow:clip}   /* clip: the oversized background must not make the cards scroll */
 html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 #wrD[open]{display:flex;flex-direction:column}
@@ -1345,6 +1349,7 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
   </div>
 </header>
 <div id="wrMf" aria-hidden="true"></div>
+<dialog id="fkD" aria-label="Nice try"><div class="fkh"><b>Nice try 😄</b><button id="fkX" aria-label="Close">✕</button></div><div id="fkV"></div></dialog>
 <dialog id="wrD" aria-label="Nihor Wrapped">
   <div id="wrBar" aria-hidden="true"></div>
   <button id="wrX" aria-label="Close">✕</button>
@@ -2344,7 +2349,7 @@ $("flexB").onclick=async()=>{
 };
 /* ---------- log files (one or more at a time, read together; their loot lines are kept for the admins) ---------- */
 const RX=/^\[(\d\d)\/(\d\d)\/(\d\d)\] \[(\d\d):(\d\d):(\d\d)\]: You receive (\d+) (.+?)\.\s*$/;
-async function loadFile(fs,quiet){
+async function loadFile(fs,quiet,adm){   // adm: opened from the Control Panel
   fs=fs?fs.length===undefined?[fs]:[...fs]:[];if(!fs.length)return;   // one file or a list of them
   /* several files: their loot lines are merged in time order, so a drop split over two files stays one */
   const key=l=>{const m=RX.exec(l.trim());return m?Date.UTC(2000+ +m[3],+m[2]-1,+m[1],+m[4],+m[5],+m[6]):null},ln=[];
@@ -2384,11 +2389,49 @@ async function loadFile(fs,quiet){
   $("pick").value="";$("dPick").value="";
   if(!c){if(!quiet)$("msg").textContent=$("dMsg").textContent=fl.name+": no readable loot lines found.";return}
   X={name:fl.name,from,to,items,rows:Object.values(mp),sup,jor};
-  if(!quiet){statHit({up:lastV==="dloot"?"dloot":"loot",n:c});logKeep(txt,fl.name,c,from,to)}   // a live re-read is not a new upload
+  if(!quiet){statHit({up:lastV==="dloot"?"dloot":"loot",n:c});logKeep(txt,fl.name,c,from,to);if(fs.length===1&&!adm)fkCheck(txt)}   // a live re-read is not a new upload
   $("msg").textContent=$("dMsg").textContent="";
   dlParse(txt,fl.name);
   rebuild();draw();drawDl();
 }
+/* a joke for edited logs: this browser remembers each loaded log as minute -> [lines, checksum] (never sent anywhere). The game only adds
+   lines at the end, so when the same log comes back with lines added or changed in its past, a video opens. A log edited before
+   its first load here cannot be noticed. Missing lines alone do not count (that is also how an edited log is put right again) */
+const FKVID="G2pll-VpSIg";
+async function fkCheck(txt){
+  try{
+    const m=new Map();
+    for(const l of txt.split("\n")){
+      const x=RX.exec(l.trim());if(!x)continue;
+      const t=Date.UTC(2000+ +x[3],+x[2]-1,+x[1],+x[4],+x[5])/MIN,w=x[6]+"|"+x[7]+"|"+x[8].replace(/[^A-Za-z0-9+]/g,"");   // the apostrophe differs between copies of one log
+      let h=2166136261;for(let i=0;i<w.length;i++)h=Math.imul(h^w.charCodeAt(i),16777619);
+      const o=m.get(t);if(o){o[0]++;o[1]=o[1]+h|0}else m.set(t,[1,h|0]);
+    }
+    let a=Infinity,b=-Infinity;for(const t of m.keys()){if(t<a)a=t;if(t>b)b=t}
+    const all=await lvDb("readonly",st=>st.get("seen"))||[];let hit=-1,bad=0;
+    for(let i=0;i<all.length&&hit<0;i++){
+      const s=all[i],lo=Math.max(a,s.a),hi=Math.min(b,s.b);let same=0,n=0,ch=0;   // the first and last minute may be cut
+      for(const [t,o] of m)if(t>lo&&t<hi){n++;const q=s.m.get(t);if(q&&q[0]===o[0]&&q[1]===o[1])same++;else if(!q||o[0]>=q[0])ch++}
+      if(same>=10&&same>=n*.8){hit=i;bad=ch}   // the same log, not another character's
+    }
+    if(bad){fkShow();return}   // the clean one stays remembered
+    if(hit>=0)all.splice(hit,1);
+    all.unshift({a,b,m});await lvDb("readwrite",st=>st.put(all.slice(0,6),"seen"));
+  }catch(e){}
+}
+let fkOk=false;   // the player answered
+function fkShow(k=1){
+  const d=$("fkD"),fr=document.createElement("iframe");fkOk=false;
+  fr.title="Video";fr.allow="autoplay; fullscreen; encrypted-media 'none'";fr.referrerPolicy="strict-origin-when-cross-origin";   // no DRM: Brave would ask to install Widevine
+  fr.src="https://www.youtube-nocookie.com/embed/"+FKVID+"?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin="+encodeURIComponent(location.origin);
+  $("fkV").replaceChildren(fr);if(!d.open)d.showModal();
+  /* some networks break the first connection: no answer from the player in 4 s = load it again, up to 4 times */
+  const ask=setInterval(()=>{if(!fr.isConnected||fkOk)clearInterval(ask);else fr.contentWindow.postMessage('{"event":"listening","id":1}',"*")},400);
+  setTimeout(()=>{if(fr.isConnected&&!fkOk&&k<4)fkShow(k+1)},4000);
+}
+addEventListener("message",e=>{if(e.origin==="https://www.youtube-nocookie.com")fkOk=true});
+$("fkX").onclick=()=>$("fkD").close();
+$("fkD").onclose=()=>$("fkV").replaceChildren();   // stops the sound
 /* the loot lines of a loaded log (nothing else from the file), gzipped, go to Control Panel -> Loot Tracker;
    not from an admin's browser (an admin opening a kept log would keep it again) */
 const LOGAPI=API?"/api/logs":"";
