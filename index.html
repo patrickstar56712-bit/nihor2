@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T06:33:16Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T06:36:17Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1264,6 +1264,25 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 #wrMsg:empty{display:none}
 #wrMsg{color:var(--ink);font-weight:600}
 #wrLs{max-width:240px;margin-bottom:16px}
+.writ{display:block;margin-top:16px;padding:20px}
+.writ[hidden]{display:none}
+.writ h2{margin:0;font-size:20px}
+.writ>p{margin:6px 0 0;font-size:14px}
+.wrtl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.wrtl input{flex:1;min-width:180px}
+#wrRs{max-height:560px;overflow-y:auto;overscroll-behavior:auto;border-top:1px solid var(--line)}
+.wrr{display:grid;grid-template-columns:28px minmax(0,1fr) 110px 86px 76px;align-items:center;gap:10px;padding:7px 8px 7px 0;border-bottom:1px solid var(--line)}
+.wrr[hidden]{display:none}
+.wrr>i{display:flex;justify-content:center}
+.wrr img.ic{width:26px;height:26px;max-width:none;margin:0;object-fit:contain}
+.wrr b{display:block;font-size:14px;overflow-wrap:anywhere}
+.wrr small{color:var(--mute);font-size:12px}
+.wrr input{width:100%;padding:6px 8px;text-align:right;font-size:14px}
+.wrr u{text-align:right;text-decoration:none;font-size:14px;font-weight:700}
+.wrr button{padding:6px 4px;font-size:13px}
+.wrr.off>i,.wrr.off>span,.wrr.off>u{opacity:.4}
+.wrr.off b{text-decoration:line-through}
+@media (max-width:560px){.writ{padding:16px 12px}.wrr{grid-template-columns:28px minmax(0,1fr) 76px;gap:6px 10px}.wrr>i{grid-area:1/1}.wrr>span{grid-area:1/2}.wrr button{grid-area:1/3}.wrr input{grid-area:2/2;font-size:16px}.wrr u{grid-area:2/3}}
 .wrpl{display:flex;flex-wrap:wrap;gap:8px}
 .wrpl button{margin-top:14px;padding:11px 24px;border:0;border-radius:999px;background:linear-gradient(120deg,var(--gold),var(--jade));color:#fff;font-size:16px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.45);cursor:pointer}
 #wrD{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#fff;background:#08060f;overflow:hidden;overflow:clip}   /* clip: the oversized background must not make the cards scroll */
@@ -1442,6 +1461,11 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
     <div id="wrInf"></div>
     <p id="wrMsg" role="status"></p>
     <div id="wrYs"></div>
+  </section>
+  <section class="add writ" id="wrIt" hidden>
+    <h2 id="wrItH"></h2><p class="muted" id="wrItP"></p>
+    <div class="wrtl"><input id="wrQs" type="search" autocomplete="off"><button id="wrHx" hidden></button></div>
+    <div id="wrRs"></div><p class="muted" id="wrNo" hidden></p>
   </section>
 </main>
 
@@ -2359,6 +2383,7 @@ $("pick").onchange=()=>loadFile($("pick").files);
 /* ---------- Nihor Wrapped: one year of log files as full-screen cards and a picture ----------
    Read here in the browser only: unlike the Loot Tracker nothing of these files is sent anywhere. */
 const WRGAP=30;   // a break over 30 min ends a session; shorter ones belong to it but do not count as time
+let wrDat=null,wrSg="",wrHid=new Set(ld("wrHidden",[])||[]);   // the lines read, the prices and hidden items the cards were made with, items kept off the cards
 let wrY={},wrO=null,wrI=0,wrL=[],wrBl=null,wrU="",wrRun=0;
 /* the two languages of the cards and the picture; picked after the files are read (item names stay as in the log) */
 let wrLg=ld("wrLang",null)||(/^tr/i.test(navigator.language||"")?"tr":"en");
@@ -2367,7 +2392,8 @@ const WRT={
     sub:"Your farming year in a few cards: hours, Yang, drops, portals, and a picture to share.",sel:"Select all log files",
     inf:["Pick <b>info_chat_loot.log</b> from the game folder together with every file in <b>loot_history_archive</b>. Lines found in more than one file count once.","The files are read in your browser and are not uploaded.",a=>`Music: ${a} on SoundCloud.`],
     read:(k,n,p)=>`Reading file ${k} of ${n} · ${p}%`,add:"Adding it up…",none:"No readable loot lines found in these files.",fail:"The files could not be read. Try again with fewer files.",
-    ready:"Ready.",noPrice:"No unit prices yet, so the cards about value are left out. Set prices in the Loot Tracker and select the files again.",play:y=>"▶ Play "+y,
+    ready:"Ready.",noPrice:"No unit prices yet, so the cards about value are left out. Enter them in the list below.",
+    itH:"Prices and hidden items",itP:"Prices are shared with the Loot Tracker. Hidden items do not appear on the cards or the picture, but still count in the totals.",find:"Search items",up:"Unit price",hide:"Hide",show:"Show",all:n=>`Show hidden items again (${n})`,noIt:"No items found.",play:y=>"▶ Play "+y,
     back:"← Back",next:"Next →",close:"Close",start:"Click to start.",copy:"Copy picture",copied:"Copied · Ctrl+V",useDl:"Use Download",dl:"Download",
     t1:"You farmed for",hours:"hours",t1p:(d,n)=>`That is ${d} full days, spread over ${n} day${n==="1"?"":"s"}.`,
     t2:"You picked up",t2p:v=>`About ${v} for every hour of farming.`,top:"Your most looted items",
@@ -2384,7 +2410,8 @@ const WRT={
     sub:"Farm yılın birkaç kartta: saatler, Yang, drop'lar, portallar ve paylaşabileceğin bir resim.",sel:"Tüm log dosyalarını seç",
     inf:["Oyun klasöründeki <b>info_chat_loot.log</b> ile <b>loot_history_archive</b> içindeki tüm dosyaları birlikte seç. Birden fazla dosyada geçen satırlar bir kez sayılır.","Dosyalar tarayıcında okunur, hiçbir yere yüklenmez.",a=>`Müzik: ${a} (SoundCloud).`],
     read:(k,n,p)=>`${n} dosyanın ${k}. okunuyor · %${p}`,add:"Hesaplanıyor…",none:"Bu dosyalarda okunabilir loot satırı bulunamadı.",fail:"Dosyalar okunamadı. Daha az dosyayla tekrar dene.",
-    ready:"Hazır.",noPrice:"Henüz birim fiyat girilmemiş, bu yüzden değerle ilgili kartlar çıkmayacak. Loot Tracker'da fiyatları girip dosyaları yeniden seç.",play:y=>`▶ ${y} özetini oynat`,
+    ready:"Hazır.",noPrice:"Henüz birim fiyat girilmemiş, bu yüzden değerle ilgili kartlar çıkmayacak. Aşağıdaki listeden girebilirsin.",
+    itH:"Fiyatlar ve gizlenen eşyalar",itP:"Fiyatlar Loot Tracker ile ortaktır. Gizlenen eşyalar kartlarda ve resimde görünmez, toplamlara yine sayılır.",find:"Eşya ara",up:"Birim fiyat",hide:"Gizle",show:"Göster",all:n=>`Gizlenenleri geri göster (${n})`,noIt:"Eşya bulunamadı.",play:y=>`▶ ${y} özetini oynat`,
     back:"← Geri",next:"İleri →",close:"Kapat",start:"Başlamak için tıkla.",copy:"Resmi kopyala",copied:"Kopyalandı · Ctrl+V",useDl:"İndir'i kullan",dl:"İndir",
     t1:"Bu kadar farmladın",hours:"saat",t1p:(d,n)=>`Toplam ${d} tam gün eder, ${n} farklı güne yayılmış.`,
     t2:"Topladığın Yang",t2p:v=>`Farmladığın her saat için yaklaşık ${v}.`,top:"En çok düşürdüğün eşyalar",
@@ -2457,16 +2484,17 @@ function wrCalc({names,all}){
     });
     o.from=Math.floor(ms[0]/1440);o.to=Math.floor(ms[ms.length-1]/1440);
     const L=[...o.it].filter(([n])=>n!=="Yang"),ev=r=>L.reduce((s,[n,x])=>s+(r.test(n)?x[1]:0),0);
+    const V=L.filter(([n])=>!wrHid.has(n));   // what may be shown; totals and counts use all of L
     o.yang=(o.it.get("Yang")||[0])[0];
-    o.top=L.map(([n,x])=>[n,x[0]]).sort((a,b)=>b[1]-a[1]).slice(0,10);
-    o.val=L.map(([n,x])=>[n,x[0]*price(n),x[0]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
-    o.mat=o.val.reduce((s,x)=>s+x[1],0);o.val=o.val.slice(0,10);
+    o.top=V.map(([n,x])=>[n,x[0]]).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    o.mat=L.reduce((s,[n,x])=>s+x[0]*price(n),0);
+    o.val=V.map(([n,x])=>[n,x[0]*price(n),x[0]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
     /* by the price of one piece: a line can also hold a whole stack (chests, trades), which is not one drop */
-    o.ones=L.map(([n,x])=>[n,price(n),x[1],x[2],x[0]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);o.one=o.ones[0]||null;
+    o.ones=V.map(([n,x])=>[n,price(n),x[1],x[2],x[0]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);o.one=o.ones[0]||null;
     o.g=ev(SPL_G);o.e=ev(SPL_E);
     /* every Content box of the Loot Tracker, most often first */
     o.ct=[["Greater Portal",o.g,"greater portal"],["Elite Portal",o.e,"elite portal"],["Super Elite",o.se,"super elite"],["Tower of Infinity Stages",o.jor,"tower sigil"],
-      ...CHESTS.map(([r,l,,ic])=>{const x=L.find(([n])=>r.test(n));return[l,x?x[1][1]:0,ic||(x?x[0]:"")]})].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+      ...CHESTS.map(([r,l,,ic])=>{const x=V.find(([n])=>r.test(n));return[l,x?x[1][1]:0,ic||(x?x[0]:"")]})].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
     o.best=[...o.dv].reduce((a,b)=>b[1]>a[1]?b:a,[o.from,0]);
     o.ph=o.hr.indexOf(Math.max(...o.hr));
     o.type=wrType(o);
@@ -2529,7 +2557,7 @@ async function wrPng(o){
       if(sub){tx(v,x+24,y+90,36,800,"left",1,mw);tx(sub,x+24,y+124,26,700,"left",.8,mw)}else tx(v,x+24,y+112,50,800,"left",1,mw);x+=w+24}};
   row(225,[[1,T.y,wrK(o.yang)],...o.mat?[[1,T.m,wrK(o.mat)],[1,T.t,wrK(o.yang+o.mat)]]:[[1,T.d,wrF(o.days.size)]]]);
   row(393,[[1,T.h,wrF(o.act/60)],[1.1,T.l,wrFh(o.long[0])],...o.ct.length?[[1.6,T.c,o.ct[0][0],"× "+wrF(o.ct[0][1])]]:[]]);
-  tx(o.val.length?T.val:T.top,P,625,34);
+  if(rows.length)tx(o.val.length?T.val:T.top,P,625,34);
   rows.forEach(([n,v0,q],i)=>{const x=P+(i>4?cw+24:0),y=650+i%5*88,im=pics[i];box(x,y,cw,76);
     if(im){const k=Math.min(44/im.width,44/im.height);g.drawImage(im,x+16+(44-im.width*k)/2,y+16+(44-im.height*k)/2,im.width*k,im.height*k)}
     const v=wrK(v0);tx(v,x+cw-18,y+48,26,800,"right",1,130);const vw=g.measureText(v).width;tx(n,x+72,y+(q?34:47),24,700,"left",1,cw-72-18-vw-14);if(q)tx("× "+wrQ(q),x+72,y+61,20,600,"left",.7,200)});
@@ -2579,31 +2607,69 @@ function wrText(){
   $("v-wrapped").lang=wrLg;$("wrSub").textContent=T.sub;$("wrSel").textContent=T.sel;
   $("wrInf").innerHTML=T.inf.map(x=>`<p class="muted">${typeof x==="string"?x:x('<a href="https://soundcloud.com/crxxk/fray" target="_blank" rel="noopener noreferrer">Fray by Crook</a>')}</p>`).join("");
   $("wrLs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===wrLg)));
-  if(Object.keys(wrY).length)wrMenu();
+  if(Object.keys(wrY).length){wrMenu();wrList()}
 }
 /* after the files are read: a play button for each year */
 function wrMenu(){
   const T=wrT(),ys=Object.keys(wrY).sort((a,b)=>b-a);
-  $("wrMsg").textContent=T.ready+(ys.some(y=>wrY[y].one)?"":" "+T.noPrice);
+  $("wrMsg").textContent=T.ready+(ys.some(y=>[...wrY[y].it.keys()].some(n=>n!=="Yang"&&price(n)>0))?"":" "+T.noPrice);
   $("wrYs").innerHTML=`<div class="wrpl">${ys.map(y=>`<button data-y="${y}">${T.play(y)}</button>`).join("")}</div>`;
 }
+/* the items of the read files with their prices (the site's one price list) and a hide button; most valuable first */
+const wrSig=()=>JSON.stringify([P,[...wrHid]]);
+function wrList(){
+  const T=wrT(),m=new Map();
+  for(const o of Object.values(wrY))for(const [n,x] of o.it)if(n!=="Yang")m.set(n,(m.get(n)||0)+x[0]);
+  $("wrIt").hidden=!m.size;$("wrItH").textContent=T.itH;$("wrItP").textContent=T.itP;$("wrNo").textContent=T.noIt;
+  $("wrQs").placeholder=T.find;$("wrQs").setAttribute("aria-label",T.find);
+  $("wrRs").innerHTML=[...m].sort((a,b)=>b[1]*price(b[0])-a[1]*price(a[0])||b[1]-a[1]).map(([n,q])=>{const en=esc(n);
+    return`<div class="wrr" data-n="${en}" data-q="${q}"><i>${img(n)}</i><span><b>${en}</b><small>× ${wrF(q)}</small></span><input inputmode="decimal" autocomplete="off" placeholder="${T.up}" aria-label="${en}: ${T.up}"><u></u><button></button></div>`}).join("");
+  $("wrRs").querySelectorAll(".wrr").forEach(wrRow);wrFind();wrHc();
+}
+function wrRow(r){
+  const T=wrT(),n=r.dataset.n,p=price(n),h=wrHid.has(n),b=r.querySelector("button");
+  r.classList.toggle("off",h);r.querySelector("input").value=p?fp(p):"";r.querySelector("u").textContent=p?wrK(p*r.dataset.q):"–";
+  b.textContent=h?T.show:T.hide;b.setAttribute("aria-label",b.textContent+": "+n);
+}
+function wrHc(){const n=[...$("wrRs").children].filter(r=>wrHid.has(r.dataset.n)).length;$("wrHx").hidden=!n;$("wrHx").textContent=wrT().all(n)}
+function wrFind(){
+  const q=$("wrQs").value.trim().toLowerCase();let k=0;
+  for(const r of $("wrRs").children){r.hidden=!r.dataset.n.toLowerCase().includes(q);if(!r.hidden)k++}
+  $("wrNo").hidden=k>0;
+}
+$("wrQs").oninput=wrFind;
+$("wrRs").onchange=e=>{
+  const r=e.target.closest(".wrr"),v=parse(e.target.value);
+  if(v>0)P[r.dataset.n]=v;else delete P[r.dataset.n];
+  sv("lootPrices",P);calm=true;draw();wrRow(r);wrMenu();
+};
+$("wrRs").onkeydown=e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT")e.target.blur()};
+$("wrRs").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const r=b.closest(".wrr"),n=r.dataset.n;
+  if(!wrHid.delete(n))wrHid.add(n);
+  sv("wrHidden",[...wrHid]);wrRow(r);wrHc();
+};
+$("wrHx").onclick=()=>{for(const r of $("wrRs").children)if(wrHid.delete(r.dataset.n))wrRow(r);sv("wrHidden",[...wrHid]);wrHc()};
 async function wrLoad(fs){
   fs=[...fs];if(!fs.length)return;
   const say=t=>{$("wrMsg").textContent=t};
-  wrY={};$("wrYs").innerHTML="";$("wrPick").disabled=true;
+  wrY={};wrDat=null;$("wrYs").innerHTML="";$("wrIt").hidden=true;$("wrQs").value="";$("wrPick").disabled=true;
   wrMusLoad();
   try{
     const r=await wrRead(fs,say);
     say(wrT().add);await new Promise(x=>setTimeout(x));
-    wrY=wrCalc(r);
-    if(Object.keys(wrY).length)wrMenu();
+    wrY=wrCalc(r);wrDat=r;wrSg=wrSig();
+    if(Object.keys(wrY).length){wrMenu();wrList()}
     else say(wrT().none);
   }catch(e){say(wrT().fail)}
   $("wrPick").disabled=false;$("wrPick").value="";
 }
 $("wrPick").onchange=()=>wrLoad($("wrPick").files);
 $("wrSel").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("wrPick").click()}};
-$("wrYs").onclick=e=>{const b=e.target.closest("[data-y]");if(b)wrOpen(wrY[b.dataset.y])};
+$("wrYs").onclick=e=>{const b=e.target.closest("[data-y]");if(!b)return;
+  if(wrDat&&wrSg!==wrSig()){wrY=wrCalc(wrDat);wrSg=wrSig()}   // prices or hidden items changed since
+  wrOpen(wrY[b.dataset.y])};
 $("wrLs").onclick=e=>{const b=e.target.closest("button");if(!b)return;wrLg=b.dataset.l;sv("wrLang",wrLg);if(!$("wrPick").disabled&&!Object.keys(wrY).length)$("wrMsg").textContent="";wrText()};
 wrText();
 $("wrX").onclick=()=>$("wrD").close();$("wrP").onclick=()=>wrShow(wrI-1);$("wrF").onclick=wrNext;
@@ -4256,6 +4322,7 @@ function route(quiet){
   }
   if(c.v==="skills"){skP=null;drawSk(!quiet)}
   if(c.v==="home")drawHome();
+  if(c.v==="wrapped"&&wrDat){wrMenu();wrList()}   // prices may have changed on another page
   if(c.v==="progress")drawPg();
   if(c.v==="divine"){drawDv();dvLoad().then(()=>drawDv(),()=>{$("dvWhy").textContent="The bonus list could not be loaded."})}
   if(c.v==="login")drawLogin();
