@@ -1,6 +1,6 @@
 /* Loot Tracker logs kept for the admins (see schema.sql: loot_logs). Only the "You receive" lines, gzip + base64.
    POST /api/logs {name, n, from, to, vid, data} -> anyone: one upload (the newest MAX are kept)
-   GET  /api/logs          -> admin cookie: {logs: [{id, created, name, n, from, to, vid, who, size}]} (who = the name given to that visitor), newest first
+   GET  /api/logs          -> admin cookie: {logs: [{id, created, name, n, from, to, vid, who}]} (who = the name given to that visitor), newest first
    GET  /api/logs?id=N     -> admin cookie: {data} of one upload
    POST /api/logs + admin cookie: {del: [ids]} | {clear: true} */
 import { client, isAdmin, missing, setupNames } from "./_db.js";
@@ -38,16 +38,17 @@ export default async function handler(req, res) {
     const b = req.method === "POST" ? (typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {}) : {};
     if (req.method === "POST" && b.data) return BOT.test(req.headers["user-agent"] || "") ? res.status(204).end() : await keep(b, res);
     if (req.method !== "GET" && req.method !== "POST") return res.status(405).json({ error: "GET or POST" });
-    if (!await isAdmin(req)) return res.status(401).json({ error: "Not logged in" });
+    const [admin] = await Promise.all([isAdmin(req), setupNames()]);
+    if (!admin) return res.status(401).json({ error: "Not logged in" });
     if (req.method === "GET") {
       if (req.query?.id) {
         const r = (await client().execute({ sql: "SELECT data FROM loot_logs WHERE id = ?", args: [id(req.query.id)] })).rows[0];
         return r ? res.status(200).json({ data: r.data }) : res.status(404).json({ error: "Not found" });
       }
-      await setupNames();
-      const r = await client().execute("SELECT l.id, l.created, l.name, l.n, l.t0, l.t1, l.vid, v.name AS who, length(l.data) AS size FROM loot_logs l LEFT JOIN visitor_names v ON v.id = l.vid ORDER BY l.id DESC");
+      /* never touch l.data here (not even its length): that reads every kept log in full, hundreds of MB */
+      const r = await client().execute("SELECT l.id, l.created, l.name, l.n, l.t0, l.t1, l.vid, v.name AS who FROM loot_logs l LEFT JOIN visitor_names v ON v.id = l.vid ORDER BY l.id DESC");
       return res.status(200).json({ logs: r.rows.map(x => ({ id: Number(x.id), created: x.created, name: x.name, n: Number(x.n),
-        from: Number(x.t0), to: Number(x.t1), vid: x.vid, who: x.who || "", size: Number(x.size) })) });
+        from: Number(x.t0), to: Number(x.t1), vid: x.vid, who: x.who || "" })) });
     }
     if (b.clear) await client().execute("DELETE FROM loot_logs");
     else if (Array.isArray(b.del)) await client().batch(b.del.slice(0, MAX).map(x => ({ sql: "DELETE FROM loot_logs WHERE id = ?", args: [id(x)] })), "write");
