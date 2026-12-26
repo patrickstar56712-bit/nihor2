@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T07:44:31Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T08:12:55Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2391,7 +2391,7 @@ async function loadFile(fs,quiet,adm){   // adm: opened from the Control Panel
   $("pick").value="";$("dPick").value="";
   if(!c){if(!quiet)$("msg").textContent=$("dMsg").textContent=fl.name+": no readable loot lines found.";return}
   X={name:fl.name,from,to,items,rows:Object.values(mp),sup,jor};
-  if(!quiet){statHit({up:lastV==="dloot"?"dloot":"loot",n:c});logKeep(txt,fl.name,c,from,to);if(fs.length===1&&!adm)fkCheck(txt)}   // a live re-read is not a new upload
+  if(!quiet){statHit({up:lastV==="dloot"?"dloot":"loot",n:c});logKeep(txt,fl.name,c,from,to);if(!adm)fkCheck(fs)}   // a live re-read is not a new upload
   $("msg").textContent=$("dMsg").textContent="";
   dlParse(txt,fl.name);
   rebuild();draw();drawDl();
@@ -2400,32 +2400,48 @@ async function loadFile(fs,quiet,adm){   // adm: opened from the Control Panel
    lines at the end, so when the same log comes back with lines added or changed in its past, a video opens. A log edited before
    its first load here cannot be noticed. Missing lines alone do not count (that is also how an edited log is put right again) */
 const FKVID="kanimizdondu.mp4";
-async function fkCheck(txt){
+async function fkCheck(fs){   // every file on its own, also when several are loaded at once
   try{
-    const m=new Map();
-    for(const l of txt.split("\n")){
-      const x=RX.exec(l.trim());if(!x)continue;
-      const t=Date.UTC(2000+ +x[3],+x[2]-1,+x[1],+x[4],+x[5])/MIN,w=x[6]+"|"+x[7]+"|"+x[8].replace(/[^A-Za-z0-9+]/g,"");   // the apostrophe differs between copies of one log
-      let h=2166136261;for(let i=0;i<w.length;i++)h=Math.imul(h^w.charCodeAt(i),16777619);
-      const o=m.get(t);if(o){o[0]++;o[1]=o[1]+h|0}else m.set(t,[1,h|0]);
+    const ms=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes())/MIN,now=ms(new Date()),L=[];let bad=0;
+    for(const f of fs){
+      const m=new Map();let c=0;
+      for(const l of (await f.text()).split("\n")){
+        const x=RX.exec(l.trim());if(!x)continue;
+        const t=Date.UTC(2000+ +x[3],+x[2]-1,+x[1],+x[4],+x[5])/MIN,w=x[6]+"|"+x[7]+"|"+x[8].replace(/[^A-Za-z0-9+]/g,"");   // the apostrophe differs between copies of one log
+        let h=2166136261;for(let i=0;i<w.length;i++)h=Math.imul(h^w.charCodeAt(i),16777619);
+        const o=m.get(t);if(o){o[0]++;o[1]=o[1]+h|0}else m.set(t,[1,h|0]);c++;
+      }
+      if(!c)continue;
+      let a=Infinity,b=-Infinity;for(const t of m.keys()){if(t<a)a=t;if(t>b)b=t}
+      /* a drop later than now, or later than the file was last saved, is made up, also on a first load (spare hours for clock changes and time zones) */
+      if(b>now+120||b>ms(new Date(f.lastModified))+240)bad=1;else L.push({a,b,m,c});
     }
-    let a=Infinity,b=-Infinity;for(const t of m.keys()){if(t<a)a=t;if(t>b)b=t}
-    /* the log is written with this computer's clock: a drop in the future is made up, also on a first load (2 h spare for clock changes) */
-    const d=new Date(),now=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes())/MIN;
-    if(b>now+120){fkShow();return}
-    const all=await lvDb("readonly",st=>st.get("seen"))||[];let hit=-1,bad=0;
-    for(let i=0;i<all.length&&hit<0;i++){
-      const s=all[i],lo=Math.max(a,s.a),hi=Math.min(b,s.b);let same=0,n=0,ch=0;   // the first and last minute may be cut
-      for(const [t,o] of m)if(t>lo&&t<hi){n++;const q=s.m.get(t);if(q&&q[0]===o[0]&&q[1]===o[1])same++;else if(!q||o[0]>=q[0])ch++}
+    L.sort((x,y)=>x.b-y.b||x.c-y.c);   // older copies first
+    /* lines of n that were added or changed since the older copy s; -1: not the same log. both: s must not have more either */
+    const diff=(n,s,both)=>{
+      const lo=Math.max(n.a,s.a),hi=Math.min(n.b,s.b);let same=0,k=0,ch=0;   // the first and last minute may be cut
+      for(const [t,o] of n.m)if(t>lo&&t<hi){k++;const q=s.m.get(t);if(q&&q[0]===o[0]&&q[1]===o[1])same++;else if(both||!q||o[0]>=q[0])ch++}
+      if(same<10||same<k*.8)return -1;   // another character's log, or another time
+      if(both)for(const t of s.m.keys())if(t>lo&&t<hi&&!n.m.has(t))ch++;
       /* the first / last minute both have: more lines are normal there, the same number with other contents is an edit */
-      for(const t of new Set([lo,hi])){const o=m.get(t),q=s.m.get(t);if(o&&q&&o[0]===q[0]&&o[1]!==q[1])ch++}
+      for(const t of new Set([lo,hi])){const o=n.m.get(t),q=s.m.get(t);if(o&&q&&o[0]===q[0]&&o[1]!==q[1])ch++}
       /* a newer copy that starts earlier by only a few lines: put in front by hand (a really longer copy has thousands) */
-      if(b>=s.b){let e=0;for(const [t,o] of m)if(t<s.a)e+=o[0];if(e&&e<=200)ch+=e}
-      if(same>=10&&same>=n*.8){hit=i;bad=ch}   // the same log, not another character's
+      if(n.b>=s.b){let e=0;for(const [t,o] of n.m)if(t<s.a)e+=o[0];if(e&&e<=200)ch+=e}
+      return ch;
+    };
+    /* two copies in one load that disagree: one of them is edited, neither is remembered */
+    const no=new Set();
+    for(let i=0;i<L.length;i++)for(let j=0;j<i;j++)if(diff(L[i],L[j],true)>0){no.add(L[i]).add(L[j]);bad=1}
+    const all=await lvDb("readonly",st=>st.get("seen"))||[];
+    for(const n of L){
+      if(no.has(n))continue;
+      let hit=-1,ch=-1;for(let i=0;i<all.length&&ch<0;i++){ch=diff(n,all[i]);if(ch>=0)hit=i}
+      if(ch>0){bad=1;continue}   // the clean one stays remembered
+      if(hit>=0)all.splice(hit,1);
+      all.unshift({a:n.a,b:n.b,m:n.m});
     }
-    if(bad){fkShow();return}   // the clean one stays remembered
-    if(hit>=0)all.splice(hit,1);
-    all.unshift({a,b,m});await lvDb("readwrite",st=>st.put(all.slice(0,6),"seen"));
+    if(bad)fkShow();
+    await lvDb("readwrite",st=>st.put(all.slice(0,16),"seen"));
   }catch(e){}
 }
 async function fkShow(){
