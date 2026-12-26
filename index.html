@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T06:31:10Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T06:33:16Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,6 +120,43 @@ main.enter .hero h1{animation:fadeUp .6s var(--ease) both,shine 10s linear infin
 .card b,.card span{position:relative}
 .card b{display:block;font-size:18px;margin-bottom:4px}
 .card span{color:var(--mute);font-size:14px}
+/* main page */
+.hmh{padding:20px 0 4px}
+.hmh>p{max-width:none;text-wrap:balance}
+.hmb{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hmb a{padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;text-decoration:none;transition:border-color .2s,transform .2s var(--ease)}
+.hmb a:hover{border-color:var(--gold);transform:translateY(-2px)}
+.hmb .hmp{background:var(--gold);border-color:var(--gold);color:#fff}
+#hmY{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:18px;font-size:14px;color:var(--mute)}
+#hmY[hidden]{display:none}
+#hmY a{color:inherit;text-decoration:none}
+#hmY a:hover{color:var(--gold)}
+#hmY b{color:var(--ink)}
+.hms{margin-top:36px}
+.hms h2{margin:0 0 12px;font-size:20px;letter-spacing:-.01em}
+.hms .cards{margin-top:12px}
+.hmf{display:grid;grid-template-columns:3fr 2fr;gap:12px}
+.hmL,.hmW{min-height:232px;padding:22px 48px 22px 22px}
+.hmL b,.hmW b{font-size:26px;letter-spacing:-.02em}
+.hmL>span,.hmW>span{display:block;max-width:44ch;font-size:15px}
+.hmi{display:flex!important;gap:14px;max-width:none!important;margin-top:22px}
+.hmi img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.hmW{display:flex;flex-direction:column;justify-content:flex-end;border-color:transparent;background:radial-gradient(circle at 15% 0,var(--gold),transparent 62%),radial-gradient(circle at 100% 100%,var(--jade),transparent 60%),#08060f;background-origin:border-box;color:#fff}
+.hmW>span{color:#fff;opacity:.9}
+.hmW::after{color:#fff;opacity:.9}
+.hmt{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hmt i{padding:3px 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-style:normal;font-weight:600;color:var(--mute)}
+.hmc{display:flex;flex-direction:column;padding-right:16px}
+.hmc>img{position:relative;width:34px;height:34px;object-fit:contain;margin-bottom:10px}
+.hmc .hmt{margin-top:auto;padding-top:12px}
+.hmU{padding-right:16px}
+.hmU:hover{transform:none}
+.hmU>a{position:relative;display:block;color:inherit;text-decoration:none}
+#hmC{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#hmC a{padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;transition:border-color .2s,color .2s}
+#hmC a:hover{border-color:var(--gold);color:var(--gold)}
+@media (max-width:700px){.hmf{grid-template-columns:minmax(0,1fr)}.hmL,.hmW{min-height:0}.hmW{min-height:190px}}
+
 .crumb{margin:0 0 12px}
 .crumb a{color:var(--gold);text-decoration:none;display:inline-block;transition:transform .25s var(--ease)}
 .crumb a:hover{transform:translateX(-4px)}
@@ -1317,16 +1354,39 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 <div class="content">
 
 <main id="v-home">
-  <section class="hero"><div class="hrow"><h1>Nihor</h1><small id="lastUp" hidden></small></div></section>
-  <div class="cards">
-    <a class="card" href="#/tools/loot" style="--i:0"><b>Loot Tracker</b><span>Upload a log file, see drop values and hourly income.</span></a>
-    <a class="card" href="#/upgrade" style="--i:1"><b>Upgrade Cost</b><span>Yang and material cost of +0 to +9 upgrades.</span></a>
-    <a class="card" href="#/progress" style="--i:2"><b>Progress List</b><span>Everything you added with + Add progress, added up.</span></a>
-    <a class="card" href="#/skills" style="--i:3"><b>Skill Booster</b><span>M1 to P10 skill level cost and materials.</span></a>
-    <a class="card" href="#/divine" style="--i:4"><b>Divine Simulator</b><span>The crafting bench: orbs, attributes and tiers.</span></a>
-    <a class="card" href="#/tools/wrapped" style="--i:5"><b>Nihor Wrapped</b><span>Your farming year from your log files, in cards to share.</span></a>
-    <a class="card" href="/aram" style="--i:6"><b>ARAM Arena</b><span>Leaderboard, match history and team draws.</span></a>
-  </div>
+  <section class="hero hmh">
+    <div class="hrow"><h1>Nihor</h1><small id="lastUp" hidden></small></div>
+    <p>Know what your farming is worth and what your next upgrade will cost.</p>
+    <div class="hmb"><a class="hmp" href="#/tools/loot">Open Loot Tracker</a><a href="#/tools/wrapped">See your Wrapped</a></div>
+    <div id="hmY" hidden></div>
+  </section>
+
+  <section class="hms"><h2>Loot</h2>
+    <div class="hmf">
+      <a class="card hmL" href="#/tools/loot" style="--i:0"><b>Loot Tracker</b><span>Add your log file and see every drop with its quantity, value and income per hour.</span>
+        <span class="hmt"><i>Any time range</i><i>Your own unit prices</i><i>Portal and boss counts</i><i>Drop picture to share</i></span>
+        <span class="hmi" aria-hidden="true"><img src="png/greaterportal.png" alt="" onerror="this.remove()"><img src="png/shard.png" alt="" onerror="this.remove()"><img src="png/stormcrystalshard.webp" alt="" onerror="this.remove()"><img src="png/jewelofretribution.png" alt="" onerror="this.remove()"><img src="png/natarajasmedallion.png" alt="" onerror="this.remove()"></span></a>
+      <a class="card hmW" href="#/tools/wrapped" style="--i:1"><b>Nihor Wrapped</b><span>Your whole farming year as cards with music, in English or Turkish, and a picture for Discord.</span></a>
+    </div>
+    <div class="cards">
+      <a class="card hmc" href="#/tools/live" style="--i:2"><img src="png/portalshard.webp" alt="" width="34" height="34" onerror="this.remove()"><b>Live Loot Tracker<em class="beta">Beta</em></b><span>Pick the log file once. The numbers follow while you play.</span><span class="hmt"><i>Chrome and Edge</i></span></a>
+      <a class="card hmc" href="#/tools/dloot" style="--i:3"><img src="png/eliteportal.png" alt="" width="34" height="34" onerror="this.remove()"><b>Loot Tracker (Detailed)</b><span>Every dungeon run on its own, with goals and forecasts.</span><span class="hmt"><i>Dungeon list</i><i>Top drops</i><i>Goals</i></span></a>
+      <a class="card hmc" href="#/tools/screen" style="--i:4"><img src="png/awakenedemblemchest.webp" alt="" width="34" height="34" onerror="this.remove()"><b>Screen Tracker<em class="beta">Beta</em></b><span>Reads the items and counts from an inventory screenshot.</span><span class="hmt"><i>Item values</i><i>Dungeon costs</i></span></a>
+    </div>
+  </section>
+
+  <section class="hms"><h2>Upgrades and crafting</h2>
+    <div class="card hmU" style="--i:5"><a href="#/upgrade"><b>Upgrade Cost<em class="beta">Soon</em></b><span>Yang and materials from +0 to +9. Pick what you want to upgrade:</span></a><div id="hmC"></div></div>
+    <div class="cards">
+      <a class="card hmc" href="#/skills" style="--i:6"><img src="png/skillbookchestgp.webp" alt="" width="34" height="34" onerror="this.remove()"><b>Skill Booster</b><span>What a skill costs from M1 to P10, with all its materials.</span><span class="hmt"><i>Yang</i><i>Materials</i></span></a>
+      <a class="card hmc" href="#/divine" style="--i:7"><img src="png/annulmentorb.webp" alt="" width="34" height="34" onerror="this.remove()"><b>Divine Simulator</b><span>Try orbs on an item without spending any.</span><span class="hmt"><i>Orbs</i><i>Attributes</i><i>Tiers</i></span></a>
+      <a class="card hmc" href="#/progress" style="--i:8"><img src="png/paragonscroll.webp" alt="" width="34" height="34" onerror="this.remove()"><b>Progress List</b><span>Collect your planned upgrades and see the total they need.</span><span class="hmt"><i>Yang</i><i>Materials</i></span></a>
+    </div>
+  </section>
+
+  <section class="hms"><h2>With friends</h2>
+    <div class="cards"><a class="card" href="/aram" style="--i:9"><b>ARAM Arena</b><span>Leaderboard, match history and team draws.</span></a></div>
+  </section>
 </main>
 
 <main id="v-divine" hidden>
@@ -3284,6 +3344,14 @@ const pgTotal=()=>{const r=new Map();let y=0;for(const e of PG){y+=e.y;for(const
 function pgCost(){const {y,r}=pgTotal(),m=r.reduce((a,[n,c])=>a+c*skPr(n),0);
   for(const [id,v] of [["pY",y],["pM",m],["pT",y+m]]){const el=$(id);el.dataset.v=v;el.textContent=fv(v)}}
 /* the totals only (a typed count redraws these, not the list, so the box keeps its focus) */
+/* main page: the Upgrade Cost pages, and what this browser already holds (nothing on a first visit) */
+function drawHome(){
+  $("hmC").innerHTML=GROUPS.find(g=>g[0]==="upgrade")[2].map(([k,l])=>`<a href="${href(k)}">${l}</a>`).join("");
+  const n=Object.values(P).filter(v=>v>0).length,y=PG.length?pgTotal().y:0,l=[];
+  if(n)l.push(["tools/loot",`<b>${f(n)}</b> item${n===1?"":"s"} with your price`]);
+  if(PG.length)l.push(["progress",`<b>${f(PG.length)}</b> planned upgrade${PG.length===1?"":"s"}${y?`, <b>${fk(y)}</b> Yang needed`:""}`]);
+  $("hmY").hidden=!l.length;$("hmY").innerHTML=l.map(([k,t])=>`<a href="${href(k)}">${t}</a>`).join("");
+}
 function drawPgTot(){
   const {y,r}=pgTotal(),any=PG.length;
   $("pgClr").hidden=!PG.length;$("pgCnt").textContent=PG.length?`${PG.length} item${PG.length===1?"":"s"}`:"";
@@ -4187,6 +4255,7 @@ function route(quiet){
     drawW();
   }
   if(c.v==="skills"){skP=null;drawSk(!quiet)}
+  if(c.v==="home")drawHome();
   if(c.v==="progress")drawPg();
   if(c.v==="divine"){drawDv();dvLoad().then(()=>drawDv(),()=>{$("dvWhy").textContent="The bonus list could not be loaded."})}
   if(c.v==="login")drawLogin();
