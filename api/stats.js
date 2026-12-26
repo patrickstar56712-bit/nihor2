@@ -1,8 +1,9 @@
 /* Site statistics (see schema.sql: stats_daily, visitors). Only counts, never file contents or IPs.
    POST /api/stats  {v: browser id, visit: true on a session's first page, view: page, up: "loot"|"dloot"|"screen", n: lines or items read}
                     -> anyone; adds to today's counters (Turkey time)
-   GET  /api/stats  -> admin cookie: last 30 days, totals, pages and uploads for the Control Panel */
-import { client, isAdmin, missing } from "./_db.js";
+   GET  /api/stats  -> admin cookie: last 30 days, totals, pages and uploads the visitors (random browser id, first / last day, days) for the Control Panel
+   POST /api/stats  {id: visitor id, name} + admin cookie -> names a visitor; an empty name removes it */
+import { client, isAdmin, missing, setupNames } from "./_db.js";
 
 const PAGES = new Set(["home", "tools", "loot", "dloot", "screen", "wrapped", "upgrade", "weapons", "jewellery", "armour", "helmets", "shields", "shoes", "rings", "sigils", "talismans", "dews", "petart", "progress", "skills", "divine"]);
 const TOOLS = new Set(["loot", "dloot", "screen"]);
@@ -15,9 +16,18 @@ const bump = (kind, key, by = 1) => ({
   args: [kind, key, by]
 });
 
-async function record(req, res) {
+async function rename(b, req, res) {
+  if (!await isAdmin(req)) return res.status(401).json({ error: "Not logged in" });
+  const id = String(b.id || "").toLowerCase(), name = String(b.name).trim().slice(0, 40);
+  if (!ID.test(id)) return res.status(400).json({ error: "Unknown visitor" });
+  await setupNames();
+  await client().execute(name ? { sql: "INSERT INTO visitor_names (id, name) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET name = excluded.name", args: [id, name] }
+    : { sql: "DELETE FROM visitor_names WHERE id = ?", args: [id] });
+  return res.status(200).json({ name });
+}
+
+async function record(b, req, res) {
   if (BOT.test(req.headers["user-agent"] || "")) return res.status(204).end();
-  const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
   const st = [];
   if (b.visit) {
     st.push(bump("visit", ""));
@@ -34,14 +44,16 @@ async function record(req, res) {
 
 async function report(res) {
   const since = `date('now', '+3 hours', '-29 days')`;
-  const [daily, uniq, totals, allUniq, pages, tools, today] = await client().batch([
+  await setupNames();
+  const [daily, uniq, totals, allUniq, pages, tools, today, who] = await client().batch([
     `SELECT day, kind, sum(count) AS n FROM stats_daily WHERE day >= ${since} GROUP BY day, kind`,
     `SELECT day, count(*) AS n FROM visitors WHERE day >= ${since} GROUP BY day`,
     "SELECT kind, sum(count) AS n FROM stats_daily GROUP BY kind",
     "SELECT count(DISTINCT id) AS n FROM visitors",
     "SELECT key, sum(count) AS n FROM stats_daily WHERE kind = 'view' GROUP BY key ORDER BY n DESC",
     "SELECT key, kind, sum(count) AS n FROM stats_daily WHERE kind IN ('upload', 'lines') GROUP BY key, kind",
-    `SELECT ${DAY} AS d`
+    `SELECT ${DAY} AS d`,
+    "SELECT v.id, n.name, min(v.day) AS a, max(v.day) AS z, count(*) AS c FROM visitors v LEFT JOIN visitor_names n ON n.id = v.id GROUP BY v.id ORDER BY z DESC, n.name IS NULL, c DESC LIMIT 500"
   ], "read");
   const days = {};
   const day = d => days[d] ??= { day: d, visits: 0, unique: 0, views: 0, uploads: 0 };
@@ -61,7 +73,8 @@ async function report(res) {
     days: Object.values(days).sort((a, b) => a.day < b.day ? -1 : 1),
     totals: tot,
     pages: pages.rows.map(r => ({ page: r.key, views: Number(r.n) })),
-    uploads: up
+    uploads: up,
+    visitors: who.rows.map(r => ({ id: r.id, name: r.name || "", first: r.a, last: r.z, days: Number(r.c) }))
   });
 }
 
@@ -70,7 +83,10 @@ export default async function handler(req, res) {
   const miss = missing();
   if (miss.length) return res.status(500).json({ error: "Missing in Vercel Environment Variables: " + miss.join(", ") });
   try {
-    if (req.method === "POST") return await record(req, res);
+    if (req.method === "POST") {
+      const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+      return await (b.name !== undefined ? rename : record)(b, req, res);
+    }
     if (req.method !== "GET") return res.status(405).json({ error: "GET or POST" });
     if (!process.env.ADMIN_PASSWORD) return res.status(500).json({ error: "Missing in Vercel Environment Variables: ADMIN_PASSWORD" });
     if (!await isAdmin(req)) return res.status(401).json({ error: "Not logged in" });

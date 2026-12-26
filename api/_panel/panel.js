@@ -43,6 +43,30 @@ $("cdvIt").onchange=drawCpDv;$("cdvQ").oninput=drawCpDv;
 $("cdvBody").addEventListener("change",e=>{const k=e.target.dataset.k;if(k===undefined)return;e.target.checked?DVOFF.delete(k):DVOFF.add(k);cdvSave()});
 $("cdvBar").onclick=e=>{const b=e.target.closest("[data-all]");if(!b)return;for(const k of cdvKs)b.dataset.all==="1"?DVOFF.delete(k):DVOFF.add(k);cdvSave()};
 
+/* ---------- visitors: a browser's random code, or the name given to it here; a click renames it (Loot Tracker logs and Statistics) ---------- */
+const vHue=v=>{let h=0;for(const c of v)h=(h*31+c.charCodeAt(0))%360;return h};
+const vTag=(id,name)=>`<button class="ltv${name?" nm":""}" data-vid="${esc(id)}" data-vn="${esc(name||"")}" style="--h:${vHue(id)}" title="${name?"Code "+esc(id.slice(0,6))+" · click to rename":"Same code = same browser · click to name it"}">${esc(name||id.slice(0,6))}</button>`;
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button.ltv");if(!t)return;
+  const id=t.dataset.vid,old=t.dataset.vn,i=document.createElement("input");
+  i.className="ltvi";i.value=old;i.maxLength=40;i.placeholder="Name";i.setAttribute("aria-label","Name for visitor "+id.slice(0,6));
+  t.replaceWith(i);i.focus();i.select();
+  let done=false;
+  const put=n=>{const w=document.createElement("template");w.innerHTML=vTag(id,n);if(i.isConnected)i.replaceWith(w.content)};
+  const end=async ok=>{
+    if(done)return;done=true;
+    const n=i.value.trim();if(!ok||n===old)return put(old);
+    i.disabled=true;
+    try{
+      const r=await fetch(STATS,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id,name:n})});if(!r.ok)throw await why(r);
+      put(n);document.querySelectorAll("button.ltv").forEach(x=>{if(x.dataset.vid===id)x.outerHTML=vTag(id,n)});   // every place that shows this visitor
+      dbNote(n?`Saved: ${id.slice(0,6)} is ${n}.`:"Name removed.");
+    }catch(x){put(old);dbNote("NOT saved ("+(typeof x==="string"?x:"no answer")+").",true)}
+  };
+  i.onkeydown=e=>{if(e.key==="Enter")end(true);else if(e.key==="Escape")end(false)};
+  i.onblur=()=>end(true);
+});
+
 /* ---------- Loot Tracker: the logs visitors loaded (api/logs.js) ---------- */
 async function drawLt(){
   const b=$("ltBody");
@@ -52,11 +76,10 @@ async function drawLt(){
   try{const r=await fetch(LOGAPI,{cache:"no-store"});if(!r.ok)throw await why(r);L=(await r.json()).logs}
   catch(e){b.innerHTML=`<p class="err">Could not load the logs (${esc(typeof e==="string"?e:"no answer")}).</p>`;return}
   const day=t=>new Date(String(t).replace(" ","T")+"Z").toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  const hue=v=>{let h=0;for(const c of v)h=(h*31+c.charCodeAt(0))%360;return h};
   b.innerHTML=`<section class="dlc"><h2>Loaded Logs <small>${L.length}</small>${L.length?`<button class="scax" id="ltClr">Clear all</button>`:""}</h2>`+
     (L.length?`<div class="ltw"><table class="ltt"><thead><tr><th>Loaded</th><th>File</th><th>Loot lines</th><th>Game time</th><th>Visitor</th><th></th></tr></thead><tbody>`+
       L.map((l,i)=>`<tr style="--i:${Math.min(i,30)}"><td>${day(l.created)}</td><td class="ltf" title="${esc(l.name)}">${esc(l.name||"–")}</td><td>${f(l.n)}</td>`+
-        `<td>${l.from?fd(l.from)+" – "+fd(l.to):"–"}</td><td>${l.vid?`<span class="ltv" style="--h:${hue(l.vid)}" title="Same code = same browser">${esc(l.vid.slice(0,6))}</span>`:"–"}</td>`+
+        `<td>${l.from?fd(l.from)+" – "+fd(l.to):"–"}</td><td>${l.vid?vTag(l.vid,l.who):"–"}</td>`+
         `<td class="lta"><button class="primary" data-lo="${l.id}" data-nm="${esc(l.name)}">Open</button><button data-ld="${l.id}" title="Remove" aria-label="Remove ${esc(l.name)}">✕</button></td></tr>`).join("")+`</tbody></table></div>`
       :`<p class="muted">No logs yet: they show here once visitors load a log file in the Loot Tracker.</p>`)+`</section>`;
 }
@@ -110,6 +133,7 @@ async function drawStats(){
   stS={days};
   $("stAt").textContent="Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
   const T=s.totals,td=days[29],yd=days[28],pt=s.pages.reduce((a,p)=>a+p.views,0),pmax=Math.max(1,...s.pages.map(p=>p.views));
+  const vis=s.visitors||[],ago=d=>d===td.day?"<b>Today</b>":d===yd.day?"Yesterday":stDay(d);
   const pr=p=>`<div class="stpr"><span>${esc(PNAME[p.page]||p.page)}</span>${stBar(p.views,pmax)}<b>${f(p.views)}</b><small>${p.views/pt<.01?"<1":Math.round(p.views/pt*100)}%</small></div>`;
   const ups=[["loot","Loot Tracker","file","loot lines"],["dloot","Loot Tracker (Detailed)","file","loot lines"],["screen","Screen Tracker","picture","items read"]].map(x=>[...x,s.uploads[x[0]]||{files:0,lines:0}]),umax=Math.max(1,...ups.map(x=>x[4].files));
   b.innerHTML=
@@ -122,7 +146,10 @@ async function drawStats(){
       (s.pages.length?`<div class="stls">`+s.pages.slice(0,8).map(pr).join("")+`</div>`+(s.pages.length>8?`<details class="stdt"><summary>${stN(s.pages.length-8,"more page")}</summary><div class="stls">${s.pages.slice(8).map(pr).join("")}</div></details>`:""):`<p class="muted">No page views yet.</p>`)+
     `</section><section class="panel"><h2>Uploaded tracker files</h2><div class="stls">`+
       ups.map(([,l,u,w,x])=>`<div class="stu"><span>${l}</span><b>${f(x.files)}</b>${stBar(x.files,umax)}<small>${f(x.lines)} ${w}${x.files?` · about ${f(x.lines/x.files)} per ${u}`:""}</small></div>`).join("")+
-    `</div></section></div>`;
+    `</div></section></div>`+
+    `<section class="panel stv"><h2>Visitors</h2><p class="muted">Each code is one browser. Click a code to give it a name; only the Control Panel shows it.</p>`+
+      (vis.length?`<div class="ltw"><table class="ltt"><thead><tr><th>Visitor</th><th>Last visit</th><th>First visit</th><th>Days visited</th></tr></thead><tbody>`+
+      vis.map(v=>`<tr><td>${vTag(v.id,v.name)}</td><td>${ago(v.last)}</td><td>${ago(v.first)}</td><td>${f(v.days)}</td></tr>`).join("")+`</tbody></table></div>`:`<p class="muted">No visitors yet.</p>`)+`</section>`;
   $("stG").onclick=e=>{const t=e.target.closest("[data-m]");if(t){stM=t.dataset.m;stDraw()}};
   $("stRg").onclick=e=>{const t=e.target.closest("[data-r]");if(t){stR=+t.dataset.r;stDraw()}};
   /* hover / focus tooltip for a day */

@@ -92,6 +92,9 @@ CREATE TABLE IF NOT EXISTS visitors (
   PRIMARY KEY (id, day)
 );
 
+-- Names the admin gave to visitor ids in the Control Panel (api/stats.js makes it on first use)
+CREATE TABLE IF NOT EXISTS visitor_names (id TEXT PRIMARY KEY, name TEXT NOT NULL);
+
 -- Loot Tracker logs visitors loaded (api/logs.js makes it on first use): only their loot lines, gzip + base64; the newest 200 are kept
 CREATE TABLE IF NOT EXISTS loot_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT NOT NULL DEFAULT (datetime('now')),
   name TEXT NOT NULL DEFAULT '', n INTEGER NOT NULL DEFAULT 0, t0 INTEGER NOT NULL DEFAULT 0, t1 INTEGER NOT NULL DEFAULT 0,
