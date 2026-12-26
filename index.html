@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T06:26:17Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T06:27:04Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2315,7 +2315,7 @@ const WRT={
     val:"Your most valuable drops",valP:v=>`All priced drops together: <b>${v}</b>, with your unit prices.`,content:"Content you cleared",
     long:"Your longest session",longP:(d,t)=>`It started on ${d} at ${t}.`,day:(d,v)=>`Your best day was <b>${d}</b>: ${v} in Yang and priced drops.`,
     months:"Your year, month by month",busy:r=>`Your busiest hour was <b>${r}</b>.`,type:"Your farmer type",
-    p:{h:"Hours farmed",g:"Greater / Elite Portals",l:"Longest session",top:"Most looted",val:"Most valuable drops",type:"Farmer type",best:"Best single drop"},
+    p:{h:"Hours farmed",c:"Most played content",d:"Days farmed",l:"Longest session",top:"Most looted",val:"Most valuable drops",type:"Farmer type",best:"Best single drop"},
     ty:{owl:["Night Owl",()=>"Most people sleep between midnight and 6. You farm."],bird:["Early Bird",()=>"The first portals of the day are yours."],
       mara:["Marathoner",o=>`One more run, for ${wrFh(o.long[0])} in a row.`],portal:["Portal Hunter",o=>`${wrF((o.g+o.e)/o.act*60)} portals an hour. They fear you.`],
       week:["Weekend Warrior",()=>"Saturday and Sunday are for Nihor."],daily:["Daily Grinder",o=>`You farmed on ${wrF(o.days.size)} of ${wrF(o.to-o.from+1)} days.`],
@@ -2332,7 +2332,7 @@ const WRT={
     val:"En değerli drop'ların",valP:v=>`Fiyatı girilmiş tüm drop'lar: <b>${v}</b> (senin birim fiyatlarınla).`,content:"Bitirdiğin içerikler",
     long:"En uzun oturumun",longP:(d,t)=>`Başlangıç: ${d}, saat ${t}.`,day:(d,v)=>`En iyi günün <b>${d}</b>: Yang ve fiyatlı drop'larla ${v}.`,
     months:"Ay ay yılın",busy:r=>`En yoğun saatin: <b>${r}</b>.`,type:"Farmcı tipin",
-    p:{h:"Farm süresi (saat)",g:"Greater / Elite Portal",l:"En uzun oturum",top:"En çok düşenler",val:"En değerli drop'lar",type:"Farmcı tipi",best:"En iyi tekil drop"},
+    p:{h:"Farm süresi (saat)",c:"En çok yaptığın içerik",d:"Farmladığın gün",l:"En uzun oturum",top:"En çok düşenler",val:"En değerli drop'lar",type:"Farmcı tipi",best:"En iyi tekil drop"},
     ty:{owl:["Gece Kuşu",()=>"Gece yarısından sabah 6'ya kadar herkes uyur, sen farmlarsın."],bird:["Erkenci Kuş",()=>"Günün ilk portalları senin."],
       mara:["Maratoncu",o=>`"Son bir tur" diye diye aralıksız ${wrFh(o.long[0])}.`],portal:["Portal Avcısı",o=>`Saatte ${wrF((o.g+o.e)/o.act*60)} portal. Senden korkuyorlar.`],
       week:["Hafta Sonu Savaşçısı",()=>"Cumartesi ve pazar Nihor'a ayrılmış."],daily:["Her Gün Farmda",o=>`${wrF(o.to-o.from+1)} günün ${wrF(o.days.size)} gününde farmladın.`],
@@ -2462,8 +2462,8 @@ async function wrPng(o){
   g.fillStyle="#08060f";g.fillRect(0,0,W,H);
   for(const [x,y,r,col] of [[150,120,820,A],[960,1240,860,B]]){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,"transparent");g.globalAlpha=.75;g.fillStyle=q;g.fillRect(0,0,W,H);g.globalAlpha=1}
   tx("Nihor Wrapped "+o.y,P,135,68);tx(wrDay(o.from)+" – "+wrDay(o.to),P,185,28,600,"left",.85);
-  const cw=(W-2*P-24)/2,cell=(i,l,v)=>{const x=P+(i%2)*(cw+24),y=225+Math.floor(i/2)*168;box(x,y,cw,144);tx(l,x+28,y+48,26,600,"left",.8,cw-56);tx(v,x+28,y+112,54,800,"left",1,cw-56)};
-  [[T.h,wrF(o.act/60)],["Yang",wrK(o.yang)],[T.g,wrF(o.g)+" / "+wrF(o.e)],[T.l,wrFh(o.long[0])]].forEach(([l,v],i)=>cell(i,l,v));
+  const cw=(W-2*P-24)/2,cell=(i,l,v,sub)=>{const x=P+(i%2)*(cw+24),y=225+Math.floor(i/2)*168;box(x,y,cw,144);tx(l,x+28,y+48,26,600,"left",.8,cw-56);if(sub){tx(v,x+28,y+90,38,800,"left",1,cw-56);tx(sub,x+28,y+124,26,700,"left",.8,cw-56)}else tx(v,x+28,y+112,54,800,"left",1,cw-56)};
+  [[T.h,wrF(o.act/60)],["Yang",wrK(o.yang)],o.ct.length?[T.c,o.ct[0][0],"× "+wrF(o.ct[0][1])]:[T.d,wrF(o.days.size)],[T.l,wrFh(o.long[0])]].forEach((x,i)=>cell(i,...x));
   tx(o.val.length?T.val:T.top,P,625,34);
   rows.forEach(([n,v0,q],i)=>{const x=P+(i>4?cw+24:0),y=650+i%5*88,im=pics[i];box(x,y,cw,76);
     if(im){const k=Math.min(44/im.width,44/im.height);g.drawImage(im,x+16+(44-im.width*k)/2,y+16+(44-im.height*k)/2,im.width*k,im.height*k)}
