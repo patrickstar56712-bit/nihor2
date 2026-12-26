@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-25T18:12:01Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T06:26:17Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2477,7 +2477,7 @@ async function wrPng(o){
 }
 /* music: SoundCloud's own player, not shown (the song is credited on the start page). It loads when log files are picked,
    goes to the start point without sound and waits there, so the song is heard as soon as the cards open */
-const WRSONG={id:1226600209,start:16.7,vol:50};   // start in seconds
+const WRSONG={id:1226600209,start:16.7,vol:25};   // start in seconds
 let wrW=null,wrSet=false,wrWant=false;   // the player, waiting at the start point, cards open
 const wrApi=()=>window.SC&&window.SC.Widget?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement("script");x.src="https://w.soundcloud.com/player/api.js";x.onload=ok;x.onerror=()=>{x.remove();no()};document.head.append(x)});
 async function wrMusLoad(){
