@@ -25,10 +25,6 @@
       "destination": "/projects/index.html"
     },
     {
-      "source": "/discord",
-      "destination": "/api/discord"
-    },
-    {
       "source": "/123lobby/png/:f",
       "destination": "/api/lobby?f=:f"
     },
