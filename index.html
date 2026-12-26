@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T07:38:55Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-26T07:40:08Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2408,12 +2408,17 @@ async function fkCheck(txt){
       const o=m.get(t);if(o){o[0]++;o[1]=o[1]+h|0}else m.set(t,[1,h|0]);
     }
     let a=Infinity,b=-Infinity;for(const t of m.keys()){if(t<a)a=t;if(t>b)b=t}
+    /* the log is written with this computer's clock: a drop in the future is made up, also on a first load (2 h spare for clock changes) */
+    const d=new Date(),now=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes())/MIN;
+    if(b>now+120){fkShow();return}
     const all=await lvDb("readonly",st=>st.get("seen"))||[];let hit=-1,bad=0;
     for(let i=0;i<all.length&&hit<0;i++){
       const s=all[i],lo=Math.max(a,s.a),hi=Math.min(b,s.b);let same=0,n=0,ch=0;   // the first and last minute may be cut
       for(const [t,o] of m)if(t>lo&&t<hi){n++;const q=s.m.get(t);if(q&&q[0]===o[0]&&q[1]===o[1])same++;else if(!q||o[0]>=q[0])ch++}
       /* the first / last minute both have: more lines are normal there, the same number with other contents is an edit */
       for(const t of new Set([lo,hi])){const o=m.get(t),q=s.m.get(t);if(o&&q&&o[0]===q[0]&&o[1]!==q[1])ch++}
+      /* a newer copy that starts earlier by only a few lines: put in front by hand (a really longer copy has thousands) */
+      if(b>=s.b){let e=0;for(const [t,o] of m)if(t<s.a)e+=o[0];if(e&&e<=200)ch+=e}
       if(same>=10&&same>=n*.8){hit=i;bad=ch}   // the same log, not another character's
     }
     if(bad){fkShow();return}   // the clean one stays remembered
