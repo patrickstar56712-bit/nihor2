@@ -87,46 +87,70 @@ $("ltBody").addEventListener("click",e=>{
 });
 
 const PNAME={home:"Main Page",tools:"Tools",loot:"Loot Tracker",dloot:"Loot Tracker (Detailed)",screen:"Screen Tracker",wrapped:"Nihor Wrapped",upgrade:"Upgrade Cost",weapons:"Weapons",
-  jewellery:"Jewellery",armour:"Armour",helmets:"Helmets",shields:"Shields",shoes:"Shoes",rings:"Rings",sigils:"Sigils",talismans:"Talismans",dews:"Dew Upgrade",petart:"Pet Artifact",progress:"Progress",skills:"Skill Booster",divine:"Divine Simulator"};
+  jewellery:"Jewellery",armour:"Armour",helmets:"Helmets",shields:"Shields",shoes:"Shoes",rings:"Rings",sigils:"Sigils",talismans:"Talismans",dews:"Dew Upgrade",petart:"Pet Artifact",progress:"Progress List",skills:"Skill Booster",divine:"Divine Simulator"};
 const stDay=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+/* the four counters: the boxes on top, and what the chart shows (a click on a box) */
+const STM=[["visits","Visits","visit"],["unique","Unique visitors","unique visitor"],["views","Page views","page view"],["uploads","Files uploaded","file"]];
+let stS=null,stM="visits",stR=30;   // the loaded numbers, the picked counter, the days shown
+const stN=(n,w)=>`${f(n)} ${w}${n===1?"":"s"}`;
+const stBar=(v,max)=>`<i><em style="width:${v/max*100}%"></em></i>`;
+/* top of the axis: a round number whose half is whole too */
+const stTop=m=>{for(let p=1;;p*=10)for(const k of [2,4,6,8,10,12,16])if(k*p>=m)return k*p};
 async function drawStats(){
-  const b=$("stBody");
-  if(!STATS){b.innerHTML=`<p class="muted">Statistics are collected on the website only.</p>`;return}
-  if(!ADK){b.innerHTML=`<p class="muted">Log in with the admin password on the <a href="${href("admin")}">Control Panel</a> page to see the statistics.</p>`;return}
-  b.innerHTML=`<p class="muted">Loading…</p>`;
+  const b=$("stBody"),say=t=>{stS=null;$("stAt").textContent="";b.innerHTML=t};
+  if(!STATS)return say(`<p class="muted">Statistics are collected on the website only.</p>`);
+  if(!ADK)return say(`<p class="muted">Log in with the admin password on the <a href="${href("admin")}">Control Panel</a> page to see the statistics.</p>`);
+  if(stS)$("stAt").textContent="Loading…";else b.innerHTML=`<p class="muted">Loading…</p>`;   // a refresh keeps the old numbers until the new ones are here
   let s;
   try{const r=await fetch(STATS,{cache:"no-store"});if(!r.ok)throw await why(r);s=await r.json()}
-  catch(e){b.innerHTML=`<p class="err">Could not load the statistics (${esc(typeof e==="string"?e:"no answer")}).</p>`;return}
+  catch(e){return say(`<p class="err">Could not load the statistics (${esc(typeof e==="string"?e:"no answer")}).</p>`)}
   /* the last 30 days, days without visits included */
   const by=Object.fromEntries(s.days.map(d=>[d.day,d])),days=[];
   for(let i=29;i>=0;i--){const t=new Date(s.today+"T12:00:00Z");t.setUTCDate(t.getUTCDate()-i);const k=t.toISOString().slice(0,10);days.push(by[k]||{day:k,visits:0,unique:0,views:0,uploads:0})}
-  const td=days[29],max=Math.max(1,...days.map(d=>d.visits)),pmax=Math.max(1,...s.pages.map(p=>p.views)),T=s.totals;
-  const tile=(l,v,sub)=>`<div class="stt"><small>${l}</small><b>${f(v)}</b>${sub?`<span>${sub}</span>`:""}</div>`;
-  const up=k=>s.uploads[k]||{files:0,lines:0};
+  stS={days};
+  $("stAt").textContent="Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  const T=s.totals,td=days[29],yd=days[28],pt=s.pages.reduce((a,p)=>a+p.views,0),pmax=Math.max(1,...s.pages.map(p=>p.views));
+  const pr=p=>`<div class="stpr"><span>${esc(PNAME[p.page]||p.page)}</span>${stBar(p.views,pmax)}<b>${f(p.views)}</b><small>${p.views/pt<.01?"<1":Math.round(p.views/pt*100)}%</small></div>`;
+  const ups=[["loot","Loot Tracker","file","loot lines"],["dloot","Loot Tracker (Detailed)","file","loot lines"],["screen","Screen Tracker","picture","items read"]].map(x=>[...x,s.uploads[x[0]]||{files:0,lines:0}]),umax=Math.max(1,...ups.map(x=>x[4].files));
   b.innerHTML=
-    `<div class="stg">`+tile("Visits today",td.visits,`${f(td.unique)} unique visitor${td.unique===1?"":"s"}`)+tile("Total visits",T.visits)+
-      tile("Unique visitors",T.unique,"all time")+tile("Page views",T.views,`${f(td.views)} today`)+tile("Files uploaded",T.uploads,`${f(td.uploads)} today`)+`</div>`+
-    `<section class="panel stc"><h2>Visits · last 30 days</h2><div class="stch" id="stCh" style="--max:${max}">`+
-      `<div class="sty"><span>${f(max)}</span><span>${f(Math.round(max/2))}</span><span>0</span></div><div class="stbars">`+
-      days.map((d,i)=>`<div class="stb${i===29?" now":""}" data-i="${i}" tabindex="0" aria-label="${stDay(d.day)}: ${d.visits} visits, ${d.unique} unique visitors"><i style="height:${d.visits/max*100}%"></i></div>`).join("")+
-      `</div><div class="stx"><span>${stDay(days[0].day)}</span><span>${stDay(days[15].day)}</span><span>Today</span></div><div class="sttip" id="stTip" hidden></div></div>`+
-      `<details class="stdt"><summary>Show as table</summary><table><thead><tr><th>Day</th><th>Visits</th><th>Unique</th><th>Page views</th><th>Files</th></tr></thead><tbody>`+
-      days.slice().reverse().map(d=>`<tr><td>${stDay(d.day)}</td><td>${f(d.visits)}</td><td>${f(d.unique)}</td><td>${f(d.views)}</td><td>${f(d.uploads)}</td></tr>`).join("")+`</tbody></table></details></section>`+
+    `<div class="stg" id="stG" role="group" aria-label="Counter shown in the chart">`+STM.map(([k,l])=>
+      `<button class="stt" data-m="${k}"><small>${l}</small><b>${f(T[k])}</b><span><em>${f(td[k])}</em> today</span><span><em>${f(yd[k])}</em> yesterday</span></button>`).join("")+`</div>`+
+    `<section class="panel stc"><div class="sth"><h2 id="stT"></h2><div class="bseg" id="stRg" role="group" aria-label="Days shown">${[7,14,30].map(n=>`<button data-r="${n}">${n} days</button>`).join("")}</div></div>`+
+      `<div class="stk" id="stK"></div><div class="stch" id="stCh"><div class="sty" id="stY"></div><div class="stbars" id="stB"></div><div class="sttip" id="stTip" hidden></div></div>`+
+      `<details class="stdt"><summary>Show as table</summary><table><thead><tr><th>Day</th>${STM.map(m=>`<th>${m[1]}</th>`).join("")}</tr></thead><tbody id="stTb"></tbody></table></details></section>`+
     `<div class="st2"><section class="panel"><h2>Most opened pages</h2>`+
-      (s.pages.length?`<div class="stls">`+s.pages.map(p=>`<div class="stpr"><span>${esc(PNAME[p.page]||p.page)}</span><i><em style="width:${p.views/pmax*100}%"></em></i><b>${f(p.views)}</b></div>`).join("")+`</div>`:`<p class="muted">No page views yet.</p>`)+
+      (s.pages.length?`<div class="stls">`+s.pages.slice(0,8).map(pr).join("")+`</div>`+(s.pages.length>8?`<details class="stdt"><summary>${stN(s.pages.length-8,"more page")}</summary><div class="stls">${s.pages.slice(8).map(pr).join("")}</div></details>`:""):`<p class="muted">No page views yet.</p>`)+
     `</section><section class="panel"><h2>Uploaded tracker files</h2><div class="stls">`+
-      [["loot","Loot Tracker","file","loot lines"],["dloot","Loot Tracker (Detailed)","file","loot lines"],["screen","Screen Tracker","picture","items read"]].map(([k,l,u,w])=>`<div class="stu"><span>${l}</span><b>${f(up(k).files)}</b><small>${u}${up(k).files===1?"":"s"} · ${f(up(k).lines)} ${w}</small></div>`).join("")+
+      ups.map(([,l,u,w,x])=>`<div class="stu"><span>${l}</span><b>${f(x.files)}</b>${stBar(x.files,umax)}<small>${f(x.lines)} ${w}${x.files?` · about ${f(x.lines/x.files)} per ${u}`:""}</small></div>`).join("")+
     `</div></section></div>`;
+  $("stG").onclick=e=>{const t=e.target.closest("[data-m]");if(t){stM=t.dataset.m;stDraw()}};
+  $("stRg").onclick=e=>{const t=e.target.closest("[data-r]");if(t){stR=+t.dataset.r;stDraw()}};
   /* hover / focus tooltip for a day */
   const tip=$("stTip"),ch=$("stCh");
-  const show=el=>{const d=days[+el.dataset.i];
-    tip.innerHTML=`<b>${stDay(d.day)}${+el.dataset.i===29?" · today":""}</b><span>Visits <em>${f(d.visits)}</em></span><span>Unique visitors <em>${f(d.unique)}</em></span><span>Page views <em>${f(d.views)}</em></span><span>Files uploaded <em>${f(d.uploads)}</em></span>`;
-    tip.hidden=false;const r=el.getBoundingClientRect(),c=ch.getBoundingClientRect();
-    tip.style.left=Math.min(Math.max(r.left-c.left+r.width/2-tip.offsetWidth/2,0),c.width-tip.offsetWidth)+"px";};
-  ch.addEventListener("pointerover",e=>{const el=e.target.closest(".stb");if(el)show(el)});
-  ch.addEventListener("focusin",e=>{const el=e.target.closest(".stb");if(el)show(el)});
+  const show=e=>{const el=e.target.closest(".stb");if(!el)return;const i=+el.dataset.i,d=stS.days[i];
+    tip.innerHTML=`<b>${stDay(d.day)}${i===29?" · today":""}</b>`+STM.map(([k,l])=>`<span${k===stM?' class="on"':""}>${l} <em>${f(d[k])}</em></span>`).join("");
+    tip.hidden=false;const r=el.getBoundingClientRect(),c=ch.getBoundingClientRect(),x=r.left-c.left,w=tip.offsetWidth;
+    tip.style.left=Math.max(0,x+r.width+8+w<=c.width?x+r.width+8:x-w-8)+"px"};   // beside the bar, not over it
+  ch.addEventListener("pointerover",show);ch.addEventListener("focusin",show);
   ch.addEventListener("pointerleave",()=>{tip.hidden=true});
   ch.addEventListener("focusout",()=>{tip.hidden=true});
+  stDraw();
+}
+/* the chart, its key numbers and the table for the picked counter and days */
+function stDraw(){
+  const [k,l,w]=STM.find(m=>m[0]===stM),at=30-stR,d=stS.days.slice(at),sum=a=>a.reduce((t,x)=>t+x[k],0),tot=sum(d);
+  const best=d.reduce((a,x)=>x[k]>=a[k]?x:a),top=stTop(best[k]),avg=t=>{const v=t/stR;return v<10?String(Math.round(v*10)/10):f(v)};
+  $("stG").querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===k)));
+  $("stRg").querySelectorAll("[data-r]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.r===stR)));
+  $("stT").textContent=l+" per day";$("stTip").hidden=true;
+  /* a visitor who comes on two days is in both days, so unique visitors have no sum here */
+  $("stK").innerHTML=(k==="unique"?"":`<span><b>${f(tot)}</b> in ${stR} days</span>`)+`<span><b>${avg(tot)}</b> a day on average</span>`+
+    (best[k]?`<span><b>${f(best[k])}</b> on the busiest day, ${stDay(best.day)}</span>`:"")+
+    (stR<30&&k!=="unique"?`<span><b>${f(sum(stS.days.slice(at-stR,at)))}</b> in the ${stR} days before</span>`:"");
+  $("stY").innerHTML=[top,top/2,0].map(v=>`<span>${f(v)}</span>`).join("");
+  const step={7:innerWidth<560?2:1,14:3,30:7}[stR];
+  $("stB").innerHTML=d.map((x,i)=>`<div class="stb${i===stR-1?" now":""}" data-i="${at+i}" tabindex="0" role="img" aria-label="${stDay(x.day)}: ${stN(x[k],w)}"><i style="height:${x[k]/top*100}%">${x===best&&x[k]?`<b>${f(x[k])}</b>`:""}</i>${(stR-1-i)%step?"":`<small>${i===stR-1?"Today":stDay(x.day)}</small>`}</div>`).join("");
+  $("stTb").innerHTML=d.slice().reverse().map(x=>`<tr><td>${stDay(x.day)}</td>${STM.map(m=>`<td>${f(x[m[0]])}</td>`).join("")}</tr>`).join("");
 }
 $("stRe").onclick=drawStats;
 
