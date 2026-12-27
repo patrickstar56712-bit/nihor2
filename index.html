@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T07:06:14Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T07:58:41Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2487,7 +2487,6 @@ const keepDrop=(n,q,ok)=>n!=="Yang"||(ok&&q<=YMAX);   // trades / lone Yang are 
 $("pick").onchange=()=>loadFile($("pick").files);
 /* ---------- Nihor Wrapped: one year of log files as full-screen cards and a picture ----------
    Read here in the browser only: unlike the Loot Tracker nothing of these files is sent anywhere. */
-const WRGAP=30;   // a break over 30 min ends a session; shorter ones belong to it but do not count as time
 let wrDat=null,wrSg="",wrHid=new Set(ld("wrHidden",[])||[]);   // the lines read, the prices and hidden items the cards were made with, items kept off the cards
 let wrY={},wrO=null,wrI=0,wrL=[],wrBl=null,wrU="",wrRun=0;
 /* the two languages of the cards and the picture; picked after the files are read (item names stay as in the log) */
@@ -2504,9 +2503,9 @@ const WRT={
     t2:"You picked up",t2p:v=>`About ${v} for every hour of farming.`,top:"Your most looted items",
     best:"Your best single drop",bests:"Your best single drops",bestsP:"Price of one piece, and how many you farmed.",pcs:"pcs",bestV:v=>`Worth ${v} each.`,bestN:(n,d)=>n==="1"?`It dropped once: ${d}.`:`It dropped ${n} times, first on ${d}.`,
     val:"Your most valuable drops",valP:v=>`All priced drops together: <b>${v}</b>, with your unit prices.`,content:"Content you cleared",
-    long:"Your longest session",longP:(d,t)=>`It started on ${d} at ${t}. Breaks are not counted.`,day:(d,v)=>`Your best day was <b>${d}</b>: ${v} in Yang and priced drops.`,
+    long:"Your longest day",longP:d=>`That was <b>${d}</b>. Active time only, breaks are not counted.`,day:(d,v)=>`Your best day was <b>${d}</b>: ${v} in Yang and priced drops.`,
     months:"Your year, month by month",busy:r=>`Your busiest hour was <b>${r}</b>.`,type:"Your farmer type",
-    p:{y:"Yang drop",m:"Material Yang",t:"Total Yang",h:"Hours farmed",c:"Most played content",d:"Days farmed",l:"Longest session",top:"Most looted",val:"Most valuable drops",type:"Farmer type",best:"Best single drop"},
+    p:{y:"Yang drop",m:"Material Yang",t:"Total Yang",h:"Hours farmed",c:"Most played content",d:"Days farmed",l:"Longest day",top:"Most looted",val:"Most valuable drops",type:"Farmer type",best:"Best single drop"},
     ty:{owl:["Night Owl",()=>"Most people sleep between midnight and 6. You farm."],bird:["Early Bird",()=>"The first portals of the day are yours."],
       mara:["Marathoner",o=>`One more run, until it was ${wrFh(o.long[0])}.`],portal:["Portal Hunter",o=>`${wrF((o.g+o.e)/o.act*60)} portals an hour. They fear you.`],
       week:["Weekend Warrior",()=>"Saturday and Sunday are for Nihor."],daily:["Daily Grinder",o=>`You farmed on ${wrF(o.days.size)} of ${wrF(o.to-o.from+1)} days.`],
@@ -2522,9 +2521,9 @@ const WRT={
     t2:"Topladığın Yang",t2p:v=>`Farmladığın her saat için yaklaşık ${v}.`,top:"En çok düşürdüğün eşyalar",
     best:"En iyi tekil drop'un",bests:"En iyi tekil drop'ların",bestsP:"Tanesinin değeri ve toplam kaç adet farmladığın.",pcs:"adet",bestV:v=>`Tanesi ${v} değerinde.`,bestN:(n,d)=>n==="1"?`Bir kez düştü: ${d}.`:`${n} kez düştü, ilki: ${d}.`,
     val:"En değerli drop'ların",valP:v=>`Fiyatı girilmiş tüm drop'lar: <b>${v}</b> (senin birim fiyatlarınla).`,content:"Bitirdiğin içerikler",
-    long:"En uzun oturumun",longP:(d,t)=>`Başlangıç: ${d}, saat ${t}. Molalar sayılmadı.`,day:(d,v)=>`En iyi günün <b>${d}</b>: Yang ve fiyatlı drop'larla ${v}.`,
+    long:"En uzun farm günün",longP:d=>`Tarih: <b>${d}</b>. Sadece aktif süre, molalar sayılmadı.`,day:(d,v)=>`En iyi günün <b>${d}</b>: Yang ve fiyatlı drop'larla ${v}.`,
     months:"Ay ay yılın",busy:r=>`En yoğun saatin: <b>${r}</b>.`,type:"Farmcı tipin",
-    p:{y:"Düşen Yang",m:"Materyal Yang",t:"Toplam Yang",h:"Farm süresi (saat)",c:"En çok yaptığın içerik",d:"Farmladığın gün",l:"En uzun oturum",top:"En çok düşenler",val:"En değerli drop'lar",type:"Farmcı tipi",best:"En iyi tekil drop"},
+    p:{y:"Düşen Yang",m:"Materyal Yang",t:"Toplam Yang",h:"Farm süresi (saat)",c:"En çok yaptığın içerik",d:"Farmladığın gün",l:"En uzun gün",top:"En çok düşenler",val:"En değerli drop'lar",type:"Farmcı tipi",best:"En iyi tekil drop"},
     ty:{owl:["Gece Kuşu",()=>"Gece yarısından sabah 6'ya kadar herkes uyur, sen farmlarsın."],bird:["Erkenci Kuş",()=>"Günün ilk portalları senin."],
       mara:["Maratoncu",o=>`"Son bir tur" diye diye ${wrFh(o.long[0])}.`],portal:["Portal Avcısı",o=>`Saatte ${wrF((o.g+o.e)/o.act*60)} portal. Senden korkuyorlar.`],
       week:["Hafta Sonu Savaşçısı",()=>"Cumartesi ve pazar Nihor'a ayrılmış."],daily:["Her Gün Farmda",o=>`${wrF(o.to-o.from+1)} günün ${wrF(o.days.size)} gününde farmladın.`],
@@ -2580,11 +2579,11 @@ function wrCalc({names,all}){
   flush();
   for(const o of Object.values(ys)){
     const ms=[...o.mins].sort((a,b)=>a-b);
-    o.act=0;o.hr=Array(24).fill(0);o.mo=Array(12).fill(0);o.days=new Set();o.we=0;o.long=[0,0];let st=ms[0],sa=0;
+    o.act=0;o.hr=Array(24).fill(0);o.mo=Array(12).fill(0);o.days=new Set();o.we=0;o.long=[0,0];let sa=0;   // long: the day with the most Active Time, worked out as the Loot Tracker does for one day
     ms.forEach((t,i)=>{
       const g=i?t-ms[i-1]:0,a=i&&g<=AGAP?g:1,d=new Date(t*MIN),w=d.getUTCDay();
-      if(i&&g>WRGAP){st=t;sa=0}
-      sa+=a;if(sa>o.long[0])o.long=[sa,st];
+      const dy=Math.floor(t/1440);if(!i||dy!==Math.floor(ms[i-1]/1440))sa=1;else sa+=a;
+      if(sa>o.long[0])o.long=[sa,dy];
       o.act+=a;o.hr[d.getUTCHours()]+=a;o.mo[d.getUTCMonth()]+=a;if(w===0||w===6)o.we+=a;o.days.add(Math.floor(t/1440));
     });
     o.from=Math.floor(ms[0]/1440);o.to=Math.floor(ms[ms.length-1]/1440);
@@ -2627,7 +2626,7 @@ function wrCards(o){
     o.ones.length>1?`<small>${T.bests}</small>${wrLi(o.ones.map(x=>[x[0],x[1],x[4]]))}<p>${T.bestsP}</p>`:"",
     o.val.length?`<small>${T.val}</small>${wrLi(o.val)}<p>${T.valP(wrK(o.mat))}</p>`:"",
     ...Array.from({length:Math.ceil(o.ct.length/10)},(_,k)=>`<small>${T.content}</small><ol class="wrl">${o.ct.slice(k*10,k*10+10).map(([l,c,ic],i)=>`<li><em>${k*10+i+1}</em>${img(ic)}<span>${esc(l)}</span><b>${wrF(c)}</b></li>`).join("")}</ol>`),
-    `<small>${T.long}</small><b class="big t">${wrFh(o.long[0])}</b><p>${T.longP(wrDay(Math.floor(o.long[1]/1440)),fd(o.long[1]).slice(11))}</p>${o.best[1]?`<p>${T.day(wrDay(o.best[0]),wrK(o.best[1]))}</p>`:""}`,
+    `<small>${T.long}</small><b class="big t">${wrFh(o.long[0])}</b><p>${T.longP(wrDay(o.long[1]))}</p>${o.best[1]?`<p>${T.day(wrDay(o.best[0]),wrK(o.best[1]))}</p>`:""}`,
     `<small>${T.months}</small><div class="wrg">${o.mo.map((v,i)=>`<div${i===mi?' class="mx"':""}><span>${v?wrF(v/60)+T.h:""}</span><u style="height:${(v/mx*78).toFixed(1)}%"></u><span>${T.mon[i]}</span></div>`).join("")}</div><p>${T.busy(wrHr(o.ph)+" – "+wrHr((o.ph+1)%24))}</p>`,
     `<small>${T.type}</small><b class="big t">${ty[0]}</b><p>${ty[1](o)}</p>`,
     `<img class="wrpic" id="wrImg" alt="Nihor Wrapped ${o.y}"><div class="wrb"><button id="wrCp">${T.copy}</button><button id="wrDn">${T.dl}</button></div>`
