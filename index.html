@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T08:21:08Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T08:21:50Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -174,7 +174,7 @@ main.enter>*{animation:pgIn .2s ease-out}
 .pio{margin-left:auto;display:flex;gap:8px;align-items:center}
 .bar .pio>*{padding:3px 10px;font-size:13px;font-weight:600;color:var(--ink)}
 #up .bar{flex-wrap:nowrap}
-#up .lt,.pio{white-space:nowrap}
+#up .fbtn,#up #clr,.pio{white-space:nowrap}#up .lt{line-height:1.25;white-space:pre-line}
 @media (max-width:820px){#up .lt small{display:none}}
 @media (max-width:600px){#up .bar{flex-wrap:wrap}}
 .seg{display:inline-flex}
@@ -1848,7 +1848,7 @@ const TRX={
 "Pick an item type.":"Bir eşya türü seç.","+0 to +9 upgrade cost, materials and stats.":"+0'dan +9'a yükseltme maliyeti, materyaller ve statlar.","Progress":"İlerleme","The items and skills you added, and everything they need together.":"Eklediğin eşyalar ve skill'ler, hepsine toplam ne gerektiği.",
 "+0 to +50 upgrade cost and craft cost.":"+0'dan +50'ye yükseltme ve craft maliyeti.","Ring craft cost.":"Ring craft maliyeti.","Sigil craft cost.":"Sigil craft maliyeti.","+0 to +9 and craft cost of every dew kind.":"Her dew türünün +0'dan +9'a ve craft maliyeti.","Pet Artifact upgrade cost.":"Pet Artifact yükseltme maliyeti.",
 /* Loot Tracker */
-"Add new log file":"Yeni log dosyası ekle","Select File":"Dosya Seç","No file was selected":"Dosya seçilmedi","Clear":"Temizle","Today":"Bugün","All":"Tümü","Custom":"Özel","Day":"Gün","Start":"Başlangıç","End":"Bitiş","1H":"1 Saat","24H":"24 Saat","7D":"7 Gün",
+"Add new log file":"Yeni log dosyası ekle\n(çoklu ekleyebilirsin)","Select File":"Dosya Seç","No file was selected":"Dosya seçilmedi","Clear":"Temizle","Today":"Bugün","All":"Tümü","Custom":"Özel","Day":"Gün","Start":"Başlangıç","End":"Bitiş","1H":"1 Saat","24H":"24 Saat","7D":"7 Gün",
 "Export Prices":"Fiyatları Dışa Aktar","Import Prices":"Fiyatları İçe Aktar","Save your unit prices to a file you can send to others":"Birim fiyatlarını başkalarına gönderebileceğin bir dosyaya kaydet","Load unit prices from an exported file":"Dışa aktarılmış bir dosyadan birim fiyatları yükle",
 "Advanced Settings":"Gelişmiş Ayarlar","Show hidden drops":"Gizli drop'ları göster","Show every hidden drop again":"Gizlenen bütün drop'ları tekrar göster","Hidden drops still count in every total. Untick one to show it again.":"Gizli drop'lar toplamlara yine sayılır. Tekrar göstermek için işaretini kaldır.",
 "No hidden drops. Use the eye button next to an item to hide it.":"Gizli drop yok. Gizlemek için eşyanın yanındaki göz butonunu kullan.","Untick to show":"Göstermek için işareti kaldır","Content":"İçerik","Total Value":"Toplam Değer","Yang Drop":"Düşen Yang","Material Values":"Materyal Değeri",
