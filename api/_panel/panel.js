@@ -139,7 +139,7 @@ const PNAME={home:"Main Page",tools:"Tools",loot:"Loot Tracker",dloot:"Loot Trac
 const stDay=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
 /* the four counters: the boxes on top, and what the chart shows (a click on a box) */
 const STM=[["visits","Visits","visit"],["unique","Unique visitors","unique visitor"],["views","Page views","page view"],["uploads","Files uploaded","file"]];
-let stS=null,stM="visits",stR=30;   // the loaded numbers, the picked counter, the days shown
+let stS=null,stM="visits",stR=30,stSel=null;   // the loaded numbers, the picked counter, the days shown, the day picked for its page breakdown
 const stN=(n,w)=>`${f(n)} ${w}${n===1?"":"s"}`;
 const stBar=(v,max)=>`<i><em style="width:${v/max*100}%"></em></i>`;
 /* top of the axis: a round number whose half is whole too */
@@ -155,7 +155,8 @@ async function drawStats(){
   /* the last 30 days, days without visits included */
   const by=Object.fromEntries(s.days.map(d=>[d.day,d])),days=[];
   for(let i=29;i>=0;i--){const t=new Date(s.today+"T12:00:00Z");t.setUTCDate(t.getUTCDate()-i);const k=t.toISOString().slice(0,10);days.push(by[k]||{day:k,visits:0,unique:0,views:0,uploads:0})}
-  stS={days};
+  stS={days,pageDays:s.pageDays||{}};
+  if(!stSel||!days.some(d=>d.day===stSel))stSel=days[29].day;   // keep the picked day if still shown, else today
   $("stAt").textContent="Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
   const T=s.totals,td=days[29],yd=days[28],pt=s.pages.reduce((a,p)=>a+p.views,0),pmax=Math.max(1,...s.pages.map(p=>p.views));
   const vis=s.visitors||[],ago=d=>d===td.day?"<b>Today</b>":d===yd.day?"Yesterday":stDay(d);
@@ -167,6 +168,7 @@ async function drawStats(){
     `<section class="panel stc"><div class="sth"><h2 id="stT"></h2><div class="bseg" id="stRg" role="group" aria-label="Days shown">${[7,14,30].map(n=>`<button data-r="${n}">${n} days</button>`).join("")}</div></div>`+
       `<div class="stk" id="stK"></div><div class="stch" id="stCh"><div class="sty" id="stY"></div><div class="stbars" id="stB"></div><div class="sttip" id="stTip" hidden></div></div>`+
       `<details class="stdt"><summary>Show as table</summary><table><thead><tr><th>Day</th>${STM.map(m=>`<th>${m[1]}</th>`).join("")}</tr></thead><tbody id="stTb"></tbody></table></details></section>`+
+    `<section class="panel"><div class="sth"><h2 id="stDayT"></h2><small class="muted">click a day in the chart above</small></div><div class="stls" id="stDayL"></div></section>`+
     `<div class="st2"><section class="panel"><h2>Most opened pages</h2>`+
       (s.pages.length?`<div class="stls">`+s.pages.slice(0,8).map(pr).join("")+`</div>`+(s.pages.length>8?`<details class="stdt"><summary>${stN(s.pages.length-8,"more page")}</summary><div class="stls">${s.pages.slice(8).map(pr).join("")}</div></details>`:""):`<p class="muted">No page views yet.</p>`)+
     `</section><section class="panel"><h2>Uploaded tracker files</h2><div class="stls">`+
@@ -187,7 +189,19 @@ async function drawStats(){
   ch.addEventListener("pointerover",show);ch.addEventListener("focusin",show);
   ch.addEventListener("pointerleave",()=>{tip.hidden=true});
   ch.addEventListener("focusout",()=>{tip.hidden=true});
+  /* click (or Enter) on a day's bar: show that day's page breakdown below */
+  const pick=e=>{const el=e.target.closest(".stb");if(!el)return;if(e.type==="keydown"){if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault()}stSel=stS.days[+el.dataset.i].day;stDraw()};
+  ch.addEventListener("click",pick);ch.addEventListener("keydown",pick);
   stDraw();
+}
+/* the picked day's page views, busiest first */
+function stDayView(){
+  if(!stS)return;
+  const list=(stS.pageDays[stSel]||[]).slice().sort((a,b)=>b.views-a.views),tot=list.reduce((s,p)=>s+p.views,0),max=Math.max(1,...list.map(p=>p.views)),td=stS.days[29].day;
+  $("stDayT").textContent="Pages on "+(stSel===td?"today":stDay(stSel))+(tot?" · "+stN(tot,"view"):"");
+  $("stDayL").innerHTML=list.length
+    ?list.map(p=>`<div class="stpr"><span>${esc(PNAME[p.page]||p.page)}</span>${stBar(p.views,max)}<b>${f(p.views)}</b><small>${p.views/tot<.01?"<1":Math.round(p.views/tot*100)}%</small></div>`).join("")
+    :`<p class="muted">No page views that day.</p>`;
 }
 /* the chart, its key numbers and the table for the picked counter and days */
 function stDraw(){
@@ -202,8 +216,9 @@ function stDraw(){
     (stR<30&&k!=="unique"?`<span><b>${f(sum(stS.days.slice(at-stR,at)))}</b> in the ${stR} days before</span>`:"");
   $("stY").innerHTML=[top,top/2,0].map(v=>`<span>${f(v)}</span>`).join("");
   const step={7:innerWidth<560?2:1,14:3,30:7}[stR];
-  $("stB").innerHTML=d.map((x,i)=>`<div class="stb${i===stR-1?" now":""}" data-i="${at+i}" tabindex="0" role="img" aria-label="${stDay(x.day)}: ${stN(x[k],w)}"><i style="height:${x[k]/top*100}%">${x===best&&x[k]?`<b>${f(x[k])}</b>`:""}</i>${(stR-1-i)%step?"":`<small>${i===stR-1?"Today":stDay(x.day)}</small>`}</div>`).join("");
+  $("stB").innerHTML=d.map((x,i)=>`<div class="stb${i===stR-1?" now":""}${x.day===stSel?" sel":""}" data-i="${at+i}" tabindex="0" role="img" aria-label="${stDay(x.day)}: ${stN(x[k],w)}"><i style="height:${x[k]/top*100}%">${x===best&&x[k]?`<b>${f(x[k])}</b>`:""}</i>${(stR-1-i)%step?"":`<small>${i===stR-1?"Today":stDay(x.day)}</small>`}</div>`).join("");
   $("stTb").innerHTML=d.slice().reverse().map(x=>`<tr><td>${stDay(x.day)}</td>${STM.map(m=>`<td>${f(x[m[0]])}</td>`).join("")}</tr>`).join("");
+  stDayView();
 }
 $("stRe").onclick=drawStats;
 

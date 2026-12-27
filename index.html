@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T13:35:20Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T18:26:25Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -703,7 +703,9 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .sty{display:flex;flex-direction:column;justify-content:space-between;margin:-8px 0;font-size:12px;line-height:16px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
 .stbars{display:flex;align-items:flex-end;gap:2px;min-width:0;border-bottom:1px solid var(--line);
   background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
-.stb{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;border-radius:6px 6px 0 0;cursor:default;transition:background-color .15s}
+.stb{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;border-radius:6px 6px 0 0;cursor:pointer;transition:background-color .15s}
+.stb.sel i{background:var(--jade)}
+.stb.sel{background:color-mix(in srgb,var(--jade) 16%,transparent)}
 .stb i{position:relative;display:block;width:100%;max-width:40px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--gold) 62%,var(--panel));transition:background-color .15s}
 .stb.now i,.stb:hover i,.stb:focus-visible i{background:var(--gold)}
 .stb:hover,.stb:focus-visible{background:color-mix(in srgb,var(--ink) 7%,transparent)}

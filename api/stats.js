@@ -46,7 +46,7 @@ async function record(b, req, res) {
 async function report(res) {
   const since = `date('now', '+3 hours', '-29 days')`;
   await setupNames();
-  const [daily, uniq, totals, allUniq, pages, tools, today, who] = await client().batch([
+  const [daily, uniq, totals, allUniq, pages, tools, today, who, pageDaysQ] = await client().batch([
     `SELECT day, kind, sum(count) AS n FROM stats_daily WHERE day >= ${since} GROUP BY day, kind`,
     `SELECT day, count(*) AS n FROM visitors WHERE day >= ${since} GROUP BY day`,
     "SELECT kind, sum(count) AS n FROM stats_daily GROUP BY kind",
@@ -54,7 +54,8 @@ async function report(res) {
     "SELECT key, sum(count) AS n FROM stats_daily WHERE kind = 'view' GROUP BY key ORDER BY n DESC",
     "SELECT key, kind, sum(count) AS n FROM stats_daily WHERE kind IN ('upload', 'lines') GROUP BY key, kind",
     `SELECT ${DAY} AS d`,
-    "SELECT v.id, n.name, min(v.day) AS a, max(v.day) AS z, count(*) AS c FROM visitors v LEFT JOIN visitor_names n ON n.id = v.id GROUP BY v.id ORDER BY z DESC, n.name IS NULL, c DESC LIMIT 500"
+    "SELECT v.id, n.name, min(v.day) AS a, max(v.day) AS z, count(*) AS c FROM visitors v LEFT JOIN visitor_names n ON n.id = v.id GROUP BY v.id ORDER BY z DESC, n.name IS NULL, c DESC LIMIT 500",
+    `SELECT day, key, count FROM stats_daily WHERE kind = 'view' AND day >= ${since} ORDER BY day DESC, count DESC`   // page views per day, for the "pages on one day" view
   ], "read");
   const days = {};
   const day = d => days[d] ??= { day: d, visits: 0, unique: 0, views: 0, uploads: 0 };
@@ -69,11 +70,14 @@ async function report(res) {
   tot.unique = Number(allUniq.rows[0]?.n || 0);
   const up = {};
   for (const r of tools.rows) (up[r.key] ??= { files: 0, lines: 0 })[r.kind === "upload" ? "files" : "lines"] = Number(r.n);
+  const pageDays = {};   // day -> [{page, views}, ...], busiest page first (already ordered by the query)
+  for (const r of pageDaysQ.rows) (pageDays[r.day] ??= []).push({ page: r.key, views: Number(r.count) });
   return res.status(200).json({
     today: today.rows[0].d,
     days: Object.values(days).sort((a, b) => a.day < b.day ? -1 : 1),
     totals: tot,
     pages: pages.rows.map(r => ({ page: r.key, views: Number(r.n) })),
+    pageDays,
     uploads: up,
     visitors: who.rows.map(r => ({ id: r.id, name: r.name || "", first: r.a, last: r.z, days: Number(r.c) }))
   });
