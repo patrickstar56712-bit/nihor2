@@ -30,6 +30,8 @@ for (const f of HTML) {
   const p = path.join(OUT, f);
   if (!fs.existsSync(p)) continue;
   const src = fs.readFileSync(p, "utf8");
+  /* a script with a syntax error would be passed on as it is and break the page: stop the build instead (the live site keeps its last version) */
+  for (const m of src.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
   const out = await minHtml(src, htmlOpt);
   fs.writeFileSync(p, out);
   before += src.length; after += out.length;
