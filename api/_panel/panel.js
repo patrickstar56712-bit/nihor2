@@ -168,7 +168,7 @@ async function drawStats(){
     `<section class="panel stc"><div class="sth"><h2 id="stT"></h2><div class="bseg" id="stRg" role="group" aria-label="Days shown">${[7,14,30].map(n=>`<button data-r="${n}">${n} days</button>`).join("")}</div></div>`+
       `<div class="stk" id="stK"></div><div class="stch" id="stCh"><div class="sty" id="stY"></div><div class="stbars" id="stB"></div><div class="sttip" id="stTip" hidden></div></div>`+
       `<details class="stdt"><summary>Show as table</summary><table><thead><tr><th>Day</th>${STM.map(m=>`<th>${m[1]}</th>`).join("")}</tr></thead><tbody id="stTb"></tbody></table></details></section>`+
-    `<section class="panel"><div class="sth"><h2 id="stDayT"></h2><small class="muted">click a day in the chart above</small></div><div class="stls" id="stDayL"></div></section>`+
+    `<section class="panel"><div class="sth"><h2 id="stDayT"></h2><small class="muted">click a day in the chart or the table</small></div><div class="stls" id="stDayL"></div></section>`+
     `<div class="st2"><section class="panel"><h2>Most opened pages</h2>`+
       (s.pages.length?`<div class="stls">`+s.pages.slice(0,8).map(pr).join("")+`</div>`+(s.pages.length>8?`<details class="stdt"><summary>${stN(s.pages.length-8,"more page")}</summary><div class="stls">${s.pages.slice(8).map(pr).join("")}</div></details>`:""):`<p class="muted">No page views yet.</p>`)+
     `</section><section class="panel"><h2>Uploaded tracker files</h2><div class="stls">`+
@@ -192,6 +192,9 @@ async function drawStats(){
   /* click (or Enter) on a day's bar: show that day's page breakdown below */
   const pick=e=>{const el=e.target.closest(".stb");if(!el)return;if(e.type==="keydown"){if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault()}stSel=stS.days[+el.dataset.i].day;stDraw()};
   ch.addEventListener("click",pick);ch.addEventListener("keydown",pick);
+  /* the "Show as table" rows pick a day too (that is where days feel clickable) */
+  const pickRow=e=>{const tr=e.target.closest("tr[data-day]");if(!tr)return;if(e.type==="keydown"){if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault()}stSel=tr.dataset.day;stDraw()};
+  $("stTb").addEventListener("click",pickRow);$("stTb").addEventListener("keydown",pickRow);
   stDraw();
 }
 /* the picked day's page views, busiest first */
@@ -217,7 +220,7 @@ function stDraw(){
   $("stY").innerHTML=[top,top/2,0].map(v=>`<span>${f(v)}</span>`).join("");
   const step={7:innerWidth<560?2:1,14:3,30:7}[stR];
   $("stB").innerHTML=d.map((x,i)=>`<div class="stb${i===stR-1?" now":""}${x.day===stSel?" sel":""}" data-i="${at+i}" tabindex="0" role="img" aria-label="${stDay(x.day)}: ${stN(x[k],w)}"><i style="height:${x[k]/top*100}%">${x===best&&x[k]?`<b>${f(x[k])}</b>`:""}</i>${(stR-1-i)%step?"":`<small>${i===stR-1?"Today":stDay(x.day)}</small>`}</div>`).join("");
-  $("stTb").innerHTML=d.slice().reverse().map(x=>`<tr><td>${stDay(x.day)}</td>${STM.map(m=>`<td>${f(x[m[0]])}</td>`).join("")}</tr>`).join("");
+  $("stTb").innerHTML=d.slice().reverse().map(x=>`<tr data-day="${x.day}" tabindex="0"${x.day===stSel?' class="sel"':""}><td>${stDay(x.day)}</td>${STM.map(m=>`<td>${f(x[m[0]])}</td>`).join("")}</tr>`).join("");
   stDayView();
 }
 $("stRe").onclick=drawStats;

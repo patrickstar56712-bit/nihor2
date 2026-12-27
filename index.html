@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T18:26:25Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T18:33:46Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -723,6 +723,9 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .stdt table{width:100%;margin-top:8px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .stdt th,.stdt td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
 .stdt th:first-child,.stdt td:first-child{text-align:left}
+.stdt tbody tr[data-day]{cursor:pointer}
+.stdt tbody tr[data-day]:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.stdt tbody tr.sel{background:color-mix(in srgb,var(--jade) 16%,transparent)}
 .st2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
 .stls{display:grid;gap:12px}
 .stdt .stls{margin-top:12px}
