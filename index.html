@@ -6,8 +6,8 @@
 <link rel="icon" type="image/png" href="logo.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>123 Lobby Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-26T17:53:02Z"><!-- the time of the last site change; bump it in every commit -->
+<title>Nihor2 Tracker</title>
+<meta name="site-updated" content="2026-12-27T06:38:04Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4312,7 +4312,7 @@ function cur(){
 }
 if(HIST){
   /* old addresses without /nihor (/upgrade/weapons) move to the new one */
-  if(!onCp()&&!/^\/nihor(\/|$)/.test(location.pathname))history.replaceState(null,"",href(location.pathname.replace(/^\/+|\/+$/g,"")));
+  if(!onCp()&&!/^\/nihor(\/|$)/.test(location.pathname)){const k=location.pathname.replace(/^\/+|\/+$/g,"");history.replaceState(null,"",isCp(k)||Object.hasOwn(V,k)?href(k):"/nihor")}   // an unknown one: the main page
   /* old #/ links (bookmarks, shared links) move to the real path; a Control Panel one only on /31/admin */
   const fromHash=()=>{if(/^#\//.test(location.hash)){const k=location.hash.slice(2).replace(/\/$/,"");history.replaceState(null,"",isCp(k)&&!onCp()?"/nihor":href(k))}};
   fromHash();addEventListener("hashchange",()=>{fromHash();route()});
@@ -4321,7 +4321,7 @@ if(HIST){
   document.addEventListener("click",e=>{
     const a=e.target.closest&&e.target.closest("a[href]");
     if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.origin!==location.origin)return;
-    if(!/^\/(nihor|31\/admin)(\/|$)/.test(a.pathname)||/\.\w+$/.test(a.pathname))return;   // files, the API and the other projects (/aram) load normally
+    if(!/^\/(nihor|31\/admin)(\/|$)/.test(a.pathname)||/\.\w+$/.test(a.pathname))return;   // files and the API load normally
     e.preventDefault();
     if(a.pathname!==location.pathname)history.pushState(null,"",a.pathname);
     route();

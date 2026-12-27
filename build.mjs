@@ -9,7 +9,8 @@ import { minify as minJs } from "terser";
 const OUT = "dist";
 /* not part of the website: functions (Vercel builds api/ itself), tools, data exports, secrets */
 const SKIP = new Set(["api", "node_modules", ".git", ".vercel", OUT, "bot", "bot.zip", "pathofjinteia", "schema.sql", "package.json", "package-lock.json",
-  "nihor-items.json", "nihor-bonuses.json", "nihor-icons (2).json", ".gitignore", ".env", "vercel.json"]);
+  "nihor-items.json", "nihor-bonuses.json", "nihor-icons (2).json", ".gitignore", ".vercelignore", ".env", "vercel.json",
+  "projects", "aram", "pixelhunt"]);   // the last three: closed for now, see .vercelignore
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT);
@@ -34,7 +35,7 @@ for (const f of HTML) {
   before += src.length; after += out.length;
 }
 /* ARAM's ES modules */
-const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(x => x.isDirectory() ? walk(path.join(d, x.name)) : [path.join(d, x.name)]);
+const walk = d => !fs.existsSync(d) ? [] : fs.readdirSync(d, { withFileTypes: true }).flatMap(x => x.isDirectory() ? walk(path.join(d, x.name)) : [path.join(d, x.name)]);
 for (const p of walk(path.join(OUT, "aram")).filter(p => p.endsWith(".js"))) {
   const src = fs.readFileSync(p, "utf8");
   const r = await minJs(src, { module: true, compress: true, mangle: true });

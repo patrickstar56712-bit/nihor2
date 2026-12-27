@@ -1,3 +1,15 @@
 bot/
 
 pathofjinteia/
+
+# closed for now (2026-12-27): Projects page, 123 Lobby, ARAM Arena, PixelHunt. To bring one back: its lines here, SKIP in build.mjs,
+# and its routes in vercel.json (all in the commit that closed them)
+/projects/
+/aram/
+/pixelhunt/
+/api/lobby.js
+/api/_lobby/
+/api/_obroom.js
+/api/_sproom.js
+/api/aram.js
+/api/_aram/
