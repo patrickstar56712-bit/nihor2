@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T06:38:04Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T06:49:36Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -823,6 +823,13 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .mrow.off{opacity:.5}
 .mrow.off .crt::after{content:"off";position:absolute;right:-8px;bottom:-7px;background:var(--mute);color:#fff;font-size:10px;padding:1px 5px;border-radius:6px}
 .ycol+.fst{margin-left:0}
+.ubo{flex:none;margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ubo+.ycol{margin-left:0}
+.ubo small{font-size:11px;color:var(--mute)}
+.ubo>div{display:flex;gap:4px}
+.ubo span{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--soft)}
+.ubo .ic{width:24px;height:24px;max-width:none;margin:0;object-fit:contain}
+@media (max-width:480px){#dets .mrow{column-gap:8px}#dets .ubo>div{gap:3px}#dets .ubo span{width:27px}#dets .ubo+.ycol{min-width:76px}#dets .ubo~.fst button{width:22px}#dets .ubo~.fst input{width:32px}}   /* phones: chance, Yang and Fail times share one line */
 .dim b{white-space:nowrap}
 #dets .mrow{gap:10px 12px;padding:7px 10px}
 .dim{position:relative;flex:none;width:46px;height:46px;margin:2px 6px 6px 0}
@@ -1690,7 +1697,7 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 <main id="v-upgrade" hidden>
   <p class="crumb"><a href="#/">← Main Page</a></p>
   <h1>Upgrade Cost</h1><p class="sub">Pick an item type.</p>
-  <div class="cards"><a class="card" href="#/upgrade/weapons" style="--i:0"><b>Weapons<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/jewellery" style="--i:1"><b>Jewellery<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/armour" style="--i:2"><b>Armour<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/helmets" style="--i:3"><b>Helmets<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/shields" style="--i:4"><b>Shields<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/progress" style="--i:6"><b>Progress</b><span>The items and skills you added, and everything they need together.</span></a><a class="card" href="#/upgrade/shoes" style="--i:5"><b>Shoes<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/talismans" style="--i:5"><b>Talismans<em class="beta">Soon</em></b><span>+0 to +50 upgrade cost and craft cost.</span></a><a class="card" href="#/upgrade/rings" style="--i:5"><b>Rings<em class="beta">Soon</em></b><span>Ring craft cost.</span></a><a class="card" href="#/upgrade/sigils" style="--i:5"><b>Sigils<em class="beta">Soon</em></b><span>Sigil craft cost.</span></a><a class="card" href="#/upgrade/dews" style="--i:5"><b>Dew Upgrade<em class="beta">Soon</em></b><span>+0 to +9 and craft cost of every dew kind.</span></a><a class="card" href="#/upgrade/pet-artifact" style="--i:6"><b>Pet Artifact<em class="beta">Soon</em></b><span>Pet Artifact upgrade cost.</span></a></div>
+  <div class="cards"><a class="card" href="#/upgrade/weapons" style="--i:0"><b>Weapons<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/jewellery" style="--i:1"><b>Jewellery<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/armour" style="--i:2"><b>Armor<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/helmets" style="--i:3"><b>Helmets<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/shields" style="--i:4"><b>Shields<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/progress" style="--i:6"><b>Progress</b><span>The items and skills you added, and everything they need together.</span></a><a class="card" href="#/upgrade/shoes" style="--i:5"><b>Shoes<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/talismans" style="--i:5"><b>Talismans<em class="beta">Soon</em></b><span>+0 to +50 upgrade cost and craft cost.</span></a><a class="card" href="#/upgrade/rings" style="--i:5"><b>Rings<em class="beta">Soon</em></b><span>Ring craft cost.</span></a><a class="card" href="#/upgrade/sigils" style="--i:5"><b>Sigils<em class="beta">Soon</em></b><span>Sigil craft cost.</span></a><a class="card" href="#/upgrade/dews" style="--i:5"><b>Dew Upgrade<em class="beta">Soon</em></b><span>+0 to +9 and craft cost of every dew kind.</span></a><a class="card" href="#/upgrade/pet-artifact" style="--i:6"><b>Pet Artifact<em class="beta">Soon</em></b><span>Pet Artifact upgrade cost.</span></a></div>
 </main>
 
 
@@ -2965,7 +2972,7 @@ const fixW=w=>{
   w.im=typeof w.im==="string"&&w.im.startsWith("data:image/")?w.im:"";   // uploaded item picture
   return w;
 };
-const CATS={weapons:["Weapons","Weapon"],jewellery:["Jewellery","Jewellery"],armour:["Armour","Armour"],helmets:["Helmets","Helmet"],shields:["Shields","Shield"],shoes:["Shoes","Shoes"],rings:["Rings","Ring"],sigils:["Sigils","Sigil"],talismans:["Talismans","Talisman"],"pet-artifact":["Pet Artifact","Pet Artifact"],dews:["Dew Upgrade","Dew"]};
+const CATS={weapons:["Weapons","Weapon"],jewellery:["Jewellery","Jewellery"],armour:["Armor","Armor"],helmets:["Helmets","Helmet"],shields:["Shields","Shield"],shoes:["Shoes","Shoes"],rings:["Rings","Ring"],sigils:["Sigils","Sigil"],talismans:["Talismans","Talisman"],"pet-artifact":["Pet Artifact","Pet Artifact"],dews:["Dew Upgrade","Dew"]};
 let W,WS,LC,LD,CAT="weapons";
 const K=b=>CAT==="weapons"?b:b+"_"+CAT;   // weapons keep the old storage keys
 /* one price list for the whole site: the Loot Tracker, Upgrade Cost and Skill Booster read and write P ("lootPrices").
@@ -3172,10 +3179,12 @@ function detChips(i){
 }
 const yChip=y=>y>0?`<small>Yang</small><span class="chip y"><b>${fk(y)}</b><span>Yang</span></span>`:"";
 const detYang=i=>yChip(cw().y[i]*(1+cw().f[i]));
+/* the items that raise the upgrade chance: shown only, not in the cost */
+const UBO=`<div class="ubo"><small>Upgrade chance</small><div>${["Dragon God's Breath","Dragon God's Favour","Dragon God's Blessing"].map(n=>`<span title="${n}">${img(n).replace('alt=""',`alt="${n}"`)}</span>`).join("")}</div></div>`;
 function drawDet(){
   const w=cw(),el=$("dets"),rows=[];
   const pic=w.im?`<img src="${w.im}" alt="">`:img(w.n);   // shown only: pictures are not uploaded here
-  for(let i=LC;i<(coreOnly()?LC:LD);i++)rows.push(`<div class="mrow" style="--i:${i-LC}"><div class="dim${w.im?" has":""}"><span>${pic}</span><b>+${i+1}</b></div><div class="dchips" id="dc${i}">${detChips(i)}</div><div class="ycol" id="dy${i}">${detYang(i)}</div>`+
+  for(let i=LC;i<(coreOnly()?LC:LD);i++)rows.push(`<div class="mrow" style="--i:${i-LC}"><div class="dim${w.im?" has":""}"><span>${pic}</span><b>+${i+1}</b></div><div class="dchips" id="dc${i}">${detChips(i)}</div>${UBO}<div class="ycol" id="dy${i}">${detYang(i)}</div>`+
     `<div class="fst"><small>Fail times</small><div><button data-fs="${i}" data-s="-1" aria-label="One less fail at +${i}"${w.f[i]?"":" disabled"}>−</button><input data-f="${i}" value="${w.f[i]||""}" placeholder="0" inputmode="numeric" aria-label="Fail times at +${i}"><button data-fs="${i}" data-s="1" aria-label="One more fail at +${i}">+</button></div></div></div>`);
   if(rows.length||coreOnly()){
     const cm=w.cr.m.filter(m=>m.n.trim()&&m.c>0).map(m=>mchip(m.n.trim(),m.c)).join("");
@@ -4288,7 +4297,7 @@ document.addEventListener("pointermove",e=>{
 
 /* ---------- sidebar & routing ---------- */
 const V={"":"home",tools:"tools","tools/loot":"loot","tools/live":"loot",upgrade:"upgrade","upgrade/weapons":"weapons","upgrade/jewellery":"weapons","upgrade/armour":"weapons","upgrade/helmets":"weapons","upgrade/shields":"weapons","upgrade/shoes":"weapons","upgrade/rings":"weapons","upgrade/sigils":"weapons","upgrade/talismans":"weapons","upgrade/dews":"weapons","upgrade/pet-artifact":"weapons","upgrade/progress":"progress",progress:"progress",skills:"skills",divine:"divine","tools/dloot":"dloot","tools/screen":"screen","tools/wrapped":"wrapped","upgrade/skills":"skills"};
-const GROUPS=[["tools","Tools",[["tools/loot","Loot Tracker"],["tools/live","Live Loot Tracker"],["tools/dloot","Loot Tracker (Detailed)"],["tools/screen","Screen Tracker"],["tools/wrapped","Nihor Wrapped"]]],["upgrade","Upgrade Cost",[["upgrade/weapons","Weapons"],["upgrade/jewellery","Jewellery"],["upgrade/armour","Armour"],["upgrade/helmets","Helmets"],["upgrade/shields","Shields"],["upgrade/shoes","Shoes"],["upgrade/rings","Rings"],["upgrade/sigils","Sigils"],["upgrade/talismans","Talismans"],["upgrade/dews","Dew Upgrade"],["upgrade/pet-artifact","Pet Artifact"]]]];   // the Control Panel adds its own group
+const GROUPS=[["tools","Tools",[["tools/loot","Loot Tracker"],["tools/live","Live Loot Tracker"],["tools/dloot","Loot Tracker (Detailed)"],["tools/screen","Screen Tracker"],["tools/wrapped","Nihor Wrapped"]]],["upgrade","Upgrade Cost",[["upgrade/weapons","Weapons"],["upgrade/jewellery","Jewellery"],["upgrade/armour","Armor"],["upgrade/helmets","Helmets"],["upgrade/shields","Shields"],["upgrade/shoes","Shoes"],["upgrade/rings","Rings"],["upgrade/sigils","Sigils"],["upgrade/talismans","Talismans"],["upgrade/dews","Dew Upgrade"],["upgrade/pet-artifact","Pet Artifact"]]]];   // the Control Panel adds its own group
 /* addresses: on the website every page has a real path (/upgrade/weapons; vercel.json serves index.html
    for all of them), opened as a file the #/ addresses are used.
    The Control Panel is hidden: its pages live under /31/admin and open nowhere else; once opened,
