@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T06:53:27Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T07:01:43Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3052,7 +3052,7 @@ const rangeMats=()=>{
   const r=cw().m.map(m=>{let c=0;for(let i=LC;i<LD;i++)c+=m.c[i]*(1+cw().f[i]);return[m.n.trim(),c]}).filter(([n,c])=>n&&c>0);
   if(crX())for(const m of cw().cr.m){const n=m.n.trim();if(!n||m.c<=0)continue;const x=r.find(a=>a[0]===n);if(x)x[1]+=m.c;else r.push([n,m.c])}
   /* a marked upgrade chance item: one for each try at its level */
-  UBN.forEach((n,k)=>{let c=0;for(let i=LC;i<LD;i++)if(ubSel[ubKey(i)]>>k&1)c+=1+cw().f[i];if(!c)return;const x=r.find(a=>a[0]===n);if(x)x[1]+=c;else r.push([n,c])});
+  if(ubOn())UBN.forEach((n,k)=>{let c=0;for(let i=LC;i<LD;i++)if(ubSel[ubKey(i)]>>k&1)c+=1+cw().f[i];if(!c)return;const x=r.find(a=>a[0]===n);if(x)x[1]+=c;else r.push([n,c])});
   return r;
 };
 
@@ -3188,8 +3188,9 @@ const detYang=i=>yChip(cw().y[i]*(1+cw().f[i]));
 /* the items that raise the upgrade chance: a click marks the ones used at that level (kept in this browser only); rangeMats counts them */
 const UBN=["Dragon God's Breath","Dragon God's Favour","Dragon God's Blessing"];
 let ubSel=ld("upChance",{});   // "weapons|P450 Weapon|3" (step +3 -> +4) -> bits of UBN
+const ubOn=()=>CAT!=="talismans";   // talismans do not use them
 const ubKey=i=>CAT+"|"+cw().n+"|"+i;
-const uboH=i=>`<div class="ubo"><small>Upgrade chance</small><div>${UBN.map((n,k)=>`<button data-ub="${i}" data-k="${k}" title="${n}" aria-label="${n} at +${i+1}" aria-pressed="${!!(ubSel[ubKey(i)]>>k&1)}">${img(n)}</button>`).join("")}</div></div>`;
+const uboH=i=>!ubOn()?"":`<div class="ubo"><small>Upgrade chance</small><div>${UBN.map((n,k)=>`<button data-ub="${i}" data-k="${k}" title="${n}" aria-label="${n} at +${i+1}" aria-pressed="${!!(ubSel[ubKey(i)]>>k&1)}">${img(n)}</button>`).join("")}</div></div>`;
 $("dets").addEventListener("click",e=>{
   const b=e.target.closest("[data-ub]");if(!b)return;
   const k=ubKey(b.dataset.ub),v=(ubSel[k]||0)^1<<b.dataset.k;
