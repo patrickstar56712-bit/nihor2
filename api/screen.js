@@ -6,7 +6,7 @@
                                      | {type: {k, t}} or {types: [{k, t}]} (an item's kind shown in Items; t "" goes back to the default)
                                      | {pair: {id, key, chest}} (a dungeon key and its chest; no id = a new pair) | {delPair: id}
    GET also gives {types: {item key: kind}, pairs: [{id, key, chest}]} */
-import { client, isAdmin, missing } from "./_db.js";
+import { client, isAdmin, missing, rateLimit, ipOf } from "./_db.js";
 
 const BOT = /bot|crawl|spider|slurp|preview|headless|monitor|lighthouse|curl|wget|python|node-fetch/i;
 const PNG = /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/;
@@ -96,7 +96,11 @@ export default async function handler(req, res) {
     if (req.method === "GET") return await read(req, res);
     if (req.method !== "POST") return res.status(405).json({ error: "GET or POST" });
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-    if (b.miss) return BOT.test(req.headers["user-agent"] || "") ? res.status(204).end() : await report(b, res);
+    if (b.miss) {
+      if (BOT.test(req.headers["user-agent"] || "")) return res.status(204).end();
+      if (!rateLimit(ipOf(req), "screen", 20, 60000)) return res.status(429).json({ error: "Too many · wait a minute" });
+      return await report(b, res);
+    }
     if (!process.env.ADMIN_PASSWORD) return res.status(500).json({ error: "Missing in Vercel Environment Variables: ADMIN_PASSWORD" });
     if (!await isAdmin(req)) return res.status(401).json({ error: "Not logged in" });
     return await admin(b, res);

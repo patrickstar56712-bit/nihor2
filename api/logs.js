@@ -3,7 +3,7 @@
    GET  /api/logs          -> admin cookie: {logs: [{id, created, name, n, from, to, vid, who}]} (who = the name given to that visitor), newest first
    GET  /api/logs?id=N     -> admin cookie: {data} of one upload
    POST /api/logs + admin cookie: {del: [ids]} | {clear: true} */
-import { client, isAdmin, missing, setupNames } from "./_db.js";
+import { client, isAdmin, missing, setupNames, rateLimit, ipOf } from "./_db.js";
 
 const BOT = /bot|crawl|spider|slurp|preview|headless|monitor|lighthouse|curl|wget|python|node-fetch/i;
 const B64 = /^[A-Za-z0-9+/]+=*$/;
@@ -36,7 +36,11 @@ export default async function handler(req, res) {
   try {
     await setup();
     const b = req.method === "POST" ? (typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {}) : {};
-    if (req.method === "POST" && b.data) return BOT.test(req.headers["user-agent"] || "") ? res.status(204).end() : await keep(b, res);
+    if (req.method === "POST" && b.data) {
+      if (BOT.test(req.headers["user-agent"] || "")) return res.status(204).end();
+      if (!rateLimit(ipOf(req), "logs", 10, 60000)) return res.status(429).json({ error: "Too many uploads · wait a minute" });
+      return await keep(b, res);
+    }
     if (req.method !== "GET" && req.method !== "POST") return res.status(405).json({ error: "GET or POST" });
     const [admin] = await Promise.all([isAdmin(req), setupNames()]);
     if (!admin) return res.status(401).json({ error: "Not logged in" });

@@ -3,7 +3,7 @@
                     -> anyone; adds to today's counters (Turkey time)
    GET  /api/stats  -> admin cookie: last 30 days, totals, pages and uploads the visitors (random browser id, first / last day, days) for the Control Panel
    POST /api/stats  {id: visitor id, name} + admin cookie -> names a visitor; an empty name removes it */
-import { client, isAdmin, missing, setupNames } from "./_db.js";
+import { client, isAdmin, missing, setupNames, rateLimit, ipOf } from "./_db.js";
 
 const PAGES = new Set(["home", "tools", "loot", "dloot", "screen", "wrapped", "upgrade", "weapons", "jewellery", "armour", "helmets", "shields", "shoes", "rings", "sigils", "talismans", "dews", "petart", "progress", "skills", "divine"]);
 const TOOLS = new Set(["loot", "dloot", "screen"]);
@@ -28,6 +28,7 @@ async function rename(b, req, res) {
 
 async function record(b, req, res) {
   if (BOT.test(req.headers["user-agent"] || "")) return res.status(204).end();
+  if (!rateLimit(ipOf(req), "stats", 60, 60000)) return res.status(204).end();   // a flood of counter bumps from one address: dropped, quietly
   const st = [];
   if (b.visit) {
     st.push(bump("visit", ""));

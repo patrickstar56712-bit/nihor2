@@ -7,7 +7,7 @@
    GET  /api/admin?drops=1            -> (admin) every drop counted in the uploaded logs: {at, h: active hours, players, a: [[name, drops, players]]} */
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
-import { client, isAdmin, missing, samePw, setupAuth, token, hash } from "./_db.js";
+import { client, isAdmin, missing, samePw, setupAuth, token, hash, rateLimit } from "./_db.js";
 
 const TRIES = 5, LOCK = 15 * 60, AGE = 365 * 86400;
 const cookie = (v, age) => `nh_adm=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
@@ -21,6 +21,7 @@ const ipOf = req => String(req.headers["x-forwarded-for"] || "").split(",")[0].t
 async function login(req, res, pw) {
   if (!process.env.ADMIN_PASSWORD) return res.status(500).json({ error: "Missing in Vercel Environment Variables: ADMIN_PASSWORD" });
   const ip = ipOf(req).slice(0, 64), now = Math.floor(Date.now() / 1000);
+  if (!rateLimit(ip, "login", 20, 60000)) return res.status(429).json({ error: "Too many tries · wait a minute" });   // drops a flood before it writes to admin_fails
   const f = (await client().execute({ sql: "SELECT n, until FROM admin_fails WHERE ip = ?", args: [ip] })).rows[0];
   if (f && Number(f.until) > now) return res.status(429).json({ error: `Too many wrong passwords · try again in ${Math.ceil((Number(f.until) - now) / 60)} min` });
   if (!samePw(pw)) {
