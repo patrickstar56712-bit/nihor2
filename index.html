@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T18:35:51Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T18:44:20Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2135,7 +2135,7 @@ function statView(c){
   statHit({v:vid(),visit:first,view:p});
 }
 /* ---------- state ---------- */
-let P=ld("lootPrices",{});                       // unit prices
+let P=Object.assign(Object.create(null),ld("lootPrices",{}));                       // unit prices
 let pins=new Set(ld("lootPins",[]));              // pinned items, the latest last
 let hid=new Set(ld("lootHidden",[])),shH=false;   // drops hidden from the Loot Tracker list (still counted); shH: show them anyway
 const pinCmp=(a,b)=>{const l=[...pins];return pins.has(b)-pins.has(a)||l.indexOf(b)-l.indexOf(a)};   // pinned first, the latest pin on top
@@ -2293,7 +2293,7 @@ const SPL_G=/^greater splinter$/i, SPL_E=/^elite splinter$/i;
 const JOR=/^jewel of retribution$/i, JOR_MIN=1, JOR_MAX=8;   // a Jewel of Retribution drop counts in Content only for 1-8 pieces
 
 function draw(){
-  const w=win(),m={},mins=new Set();
+  const w=win(),m=Object.create(null),mins=new Set();   // no prototype: a name such as "constructor" is an item like any other
   EV.forEach(([t,n,q,e])=>{
     if(t>=w.a&&t<w.b){
       const x=m[n]||(m[n]=[0,0]);x[0]+=q;x[1]+=e;mins.add(t);
@@ -2524,17 +2524,17 @@ const RX=/^\[(\d\d)\/(\d\d)\/(\d\d)\] \[(\d\d):(\d\d):(\d\d)\]: You receive (\d+
 let LF=[],lfN=null;   // [{f, a: first loot line}], what the last upload did: {rep, upd, bad: file names}
 async function addFiles(fs){
   fs=[...fs||[]];if(!fs.length)return;
-  const rep=[],upd=[],bad=[];let on=false;$("pick").value="";$("dPick").value="";
+  const rep=[],upd=[],bad=[],nw=[];$("pick").value="";$("dPick").value="";
   for(const f of fs){
     let t;try{t=(await f.text()).trimEnd()}catch(e){bad.push(f.name);continue}
     const a=(t.split("\n").find(l=>RX.test(l.trim()))||"").trim();if(!a){bad.push(f.name);continue}
     const c={f:new File([t],f.name,{lastModified:f.lastModified}),a},k=LF.findIndex(x=>x.a===a);
-    if(k<0){LF.push(c);on=true;continue}
+    if(k<0){LF.push(c);nw.push(c.f);continue}
     if((await LF[k].f.text()).startsWith(t)){rep.push(f.name);continue}   // the same, or an older copy
-    LF[k]=c;upd.push(f.name);on=true;
+    LF[k]=c;upd.push(f.name);nw.push(c.f);
   }
   lfN={rep,upd,bad};
-  if(on)await loadFile(LF.map(x=>x.f),false,false,true);else lfShow();
+  if(nw.length)await loadFile(LF.map(x=>x.f),false,false,nw);else lfShow();
 }
 function lfShow(){
   const li=a=>a.slice(0,3).map(esc).join(", ")+(a.length>3?` +${a.length-3}`:""),row=(c,t,a)=>a.length?`<p class="${c}"><span>${t}</span> <span class="cpn-n">${li(a)}</span></p>`:"";
@@ -2542,9 +2542,8 @@ function lfShow(){
     (lfN?row("lfr","Already added, not counted twice:",lfN.rep)+row("","Newer copy, took the old one's place:",lfN.upd)+row("lfr","No loot lines found in:",lfN.bad):"");
   document.querySelectorAll(".lfi").forEach(e=>{e.innerHTML=h;e.hidden=!h});
 }
-async function loadFile(fs,quiet,adm,sum){   // adm: opened from the Control Panel; sum: the added files (anything else, like the live log, starts anew)
-  if(!sum){LF=[];lfN=null}
-  fs=fs?fs.length===undefined?[fs]:[...fs]:[];if(!fs.length)return;   // one file or a list of them
+/* the loot lines of some files as [time, line], in time order */
+async function lfLines(fs){
   /* several files: their loot lines are merged in time order, so a drop split over two files stays one */
   const key=l=>{const m=RX.exec(l.trim());return m?Date.UTC(2000+ +m[3],+m[2]-1,+m[1],+m[4],+m[5],+m[6]):null},ln=[];
   /* the game's archive files overlap: a line that stands in several files counts as often as in the file that has it most often */
@@ -2556,9 +2555,14 @@ async function loadFile(fs,quiet,adm,sum){   // adm: opened from the Control Pan
       const c=(one.get(l)||0)+1;one.set(l,c);if(c>(had.get(l)||0)){had.set(l,c);ln.push([k,l])}
     }
   }
-  ln.sort((a,b)=>a[0]-b[0]);
-  const fl={name:fs.length>1?fs.length+" files":fs[0].name};
-  const items=[],idx={},mp={},sup=[],jor=[];let from=1e12,to=0,c=0,cur=[],cmax=0;
+  return ln.sort((a,b)=>a[0]-b[0]);
+}
+const lfName=fs=>fs.length>1?fs.length+" files":fs[0].name;
+async function loadFile(fs,quiet,adm,sum){   // adm: opened from the Control Panel; sum: which of the files are new (without it, like for the live log, it starts anew)
+  if(!sum){LF=[];lfN=null}
+  fs=fs?fs.length===undefined?[fs]:[...fs]:[];if(!fs.length)return;   // one file or a list of them
+  const ln=await lfLines(fs),fl={name:lfName(fs)};
+  const items=[],idx=Object.create(null),mp={},sup=[],jor=[];let from=1e12,to=0,c=0,cur=[],cmax=0;
   const add=(t,n,q)=>{
     let i=idx[n];if(i===undefined){i=idx[n]=items.length;items.push(n)}
     const k=t+"|"+i,r=mp[k]||(mp[k]=[t,i,0,0]);r[2]+=q;r[3]++;
@@ -2583,7 +2587,13 @@ async function loadFile(fs,quiet,adm,sum){   // adm: opened from the Control Pan
   $("pick").value="";$("dPick").value="";
   if(!c){if(!quiet)$("msg").textContent=$("dMsg").textContent=fl.name+": no readable loot lines found.";return}
   X={name:fl.name,from,to,items,rows:Object.values(mp),sup,jor};
-  if(!quiet){statHit({up:lastV==="dloot"?"dloot":"loot",n:c});logKeep(txt,fl.name,c,from,to);if(!adm)fkCheck(fs)}   // a live re-read is not a new upload
+  if(!quiet){   // a live re-read is not a new upload
+    /* only the new files count as an upload and are kept, not the ones added before them once more */
+    const all=!sum||sum.length===fs.length,nl=all?ln:await lfLines(sum);
+    statHit({up:lastV==="dloot"?"dloot":"loot",n:nl.length});
+    logKeep(all?txt:nl.map(x=>x[1]).join("\n"),lfName(all?fs:sum),nl.length,Math.floor(nl[0][0]/6e4),Math.floor(nl[nl.length-1][0]/6e4));
+    if(!adm)fkCheck(fs);
+  }
   $("msg").textContent=$("dMsg").textContent="";
   dlParse(txt,fl.name);
   rebuild();draw();drawDl();
@@ -3038,7 +3048,7 @@ $("pExp").onclick=()=>{
 $("pImp").onchange=async()=>{
   const fl=$("pImp").files[0];$("pImp").value="";if(!fl)return;
   let o;try{o=JSON.parse(await fl.text());if(o&&o.prices)o=o.prices}catch(e){o=null}
-  const l=o&&typeof o==="object"?Object.entries(o).filter(([k,v])=>String(k).trim()&&+v>0):[];
+  const l=o&&typeof o==="object"?Object.entries(o).filter(([k,v])=>String(k).trim()&&+v>0&&+v<1e15):[];
   if(!l.length){$("msg").textContent=fl.name+": no prices found. Pick a file made with Export Prices.";return}
   for(const[k,v]of l)P[String(k).trim().slice(0,80)]=+v;
   sv("lootPrices",P);calm=true;draw();drawDl();
@@ -3218,7 +3228,7 @@ const crX=()=>crOn||coreOnly();
 /* items listed in natural name order (P50, P200, P450 ...); W keeps its saved order and indexes */
 const wOrd=()=>W.map((w,i)=>[w,i]).sort((a,b)=>a[0].n.localeCompare(b[0].n,"en",{numeric:true,sensitivity:"base"}));
 const saveW=()=>{sv(K("upgW"),W);dbQueue(CAT)};
-const ico=(w,l)=>`<span class="wico"><i>${esc((w.n.trim()[0]||"?").toUpperCase())}</i>${w.im?`<img src="${w.im}" alt="">`:img(w.n)}${l==null?"":`<b>+${l}</b>`}</span>`;
+const ico=(w,l)=>`<span class="wico"><i>${esc((w.n.trim()[0]||"?").toUpperCase())}</i>${w.im?`<img src="${esc(w.im)}" alt="">`:img(w.n)}${l==null?"":`<b>+${l}</b>`}</span>`;
 /* shrink an uploaded picture to fit 128px so it stays small in localStorage */
 function shrinkImg(file,cb){
   const u=URL.createObjectURL(file),im=new Image();
@@ -3325,7 +3335,7 @@ function importText(src){
   const w=cw(),HEAD=/^\+?(\d+)\s*(?:->|→|=>|-)\s*\+?(\d+)\b(.*?):?\s*$/,LINE=/^(.+?)\s*[:=]\s*([\d.,\s]+)\s*([^\d]*)$/,
     YANG=/^(toplam\s*maliyet|toplam|total(\s*cost)?|yang(\s*cost)?|maliyet)$/i;
   const toN=s=>+s.replace(/[\s.,]/g,"")||0;
-  const got={},yang={},skip=[],cg={},co=[];let step=-1,order=[],cy=null;
+  const got=Object.create(null),yang={},skip=[],cg=Object.create(null),co=[];let step=-1,order=[],cy=null;
   for(const raw of src.split(/\r?\n/)){
     const l=raw.replace(/^[\s*•·\u2022-]+(?=\S)/,"").trim();if(!l)continue;
     if(/^craft\b/i.test(l)&&!LINE.test(l.replace(/\(.*?\)/g,"").replace(/:\s*$/,""))){step=-2;cy??=0;continue}

@@ -114,12 +114,16 @@ async function ltPost(o,ok){
   dbNote(ok);drawLt();
 }
 /* a kept log opens in the Loot Tracker like a file loaded there (it is not kept again: this browser is an admin's) */
+const LTMAX=15e7;
 async function ltOpen(id,name){
   dbNote("Opening…");
   try{
     const r=await fetch(LOGAPI+"?id="+id,{cache:"no-store"});if(!r.ok)throw await why(r);
     const bin=Uint8Array.from(atob((await r.json()).data),c=>c.charCodeAt(0));
-    const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    /* anyone can send a log: one that unpacks to an absurd size is stopped before it fills the memory */
+    const rd=new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip")).getReader(),pt=[];let sz=0;
+    for(;;){const{done,value}=await rd.read();if(done)break;if((sz+=value.length)>LTMAX){rd.cancel().catch(()=>{});throw "too big to be a real log"}pt.push(value)}
+    const txt=await new Blob(pt).text();
     history.pushState(null,"",href("tools/loot"));route();
     await loadFile(new File([txt],name||"log.txt"),false,true);
     dbNote(`Opened ${name||"the log"} in the Loot Tracker.`);

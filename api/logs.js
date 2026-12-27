@@ -7,7 +7,7 @@ import { client, isAdmin, missing, setupNames, rateLimit, ipOf } from "./_db.js"
 
 const BOT = /bot|crawl|spider|slurp|preview|headless|monitor|lighthouse|curl|wget|python|node-fetch/i;
 const B64 = /^[A-Za-z0-9+/]+=*$/;
-const MAX = 200, SIZE = 4e6;
+const MAX = 200, SIZE = 4e6, HOUR = 60;   // HOUR: new logs kept in one hour, from everybody together: a flood cannot push the real ones out quickly
 const id = v => Math.max(0, Math.round(+v || 0));
 const int = v => Math.max(0, Math.min(1e9, Math.round(+v || 0)));
 
@@ -22,7 +22,8 @@ async function keep(b, res) {
   const data = String(b.data || "");
   if (!data || data.length > SIZE || !B64.test(data)) return res.status(400).json({ error: "No log" });
   await client().batch([
-    { sql: "INSERT INTO loot_logs (name, n, t0, t1, vid, data) VALUES (?, ?, ?, ?, ?, ?)",
+    { sql: `INSERT INTO loot_logs (name, n, t0, t1, vid, data) SELECT ?, ?, ?, ?, ?, ?
+            WHERE (SELECT count(*) FROM loot_logs WHERE created > datetime('now', '-1 hour')) < ${HOUR}`,
       args: [String(b.name || "").slice(0, 120), int(b.n), int(b.from), int(b.to), String(b.vid || "").replace(/[^0-9a-f-]/gi, "").slice(0, 36), data] },
     `DELETE FROM loot_logs WHERE id NOT IN (SELECT id FROM loot_logs ORDER BY id DESC LIMIT ${MAX})`
   ], "write");
