@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T08:24:58Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T08:26:00Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1548,7 +1548,7 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 
   <section class="add" id="dUp">
     <div class="bar">
-      <span class="lt">Add new log file&#10;(multiple files allowed)</span>
+      <span class="lt">Add new log file&#10;(you can upload multiple files)</span>
       <label class="fbtn" for="dPick" id="dSel" tabindex="0">Select File</label>
       <span id="dFname">No file was selected</span>
       <button id="dClr" hidden>Clear</button>
@@ -1641,7 +1641,7 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 
   <section class="add" id="up">
     <div class="bar">
-      <span class="lt" id="ltT">Add new log file&#10;(multiple files allowed)</span>
+      <span class="lt" id="ltT">Add new log file&#10;(you can upload multiple files)</span>
       <label class="fbtn" for="pick" id="selBtn" tabindex="0">Select File</label>
       <span class="lvb" id="lvBar" hidden><button id="lvGo">Connect log file</button><button id="lvStop" hidden>Stop</button><span id="lvSt" role="status"></span></span>
       <button id="clr" hidden>Clear</button>
@@ -1848,7 +1848,7 @@ const TRX={
 "Pick an item type.":"Bir eşya türü seç.","+0 to +9 upgrade cost, materials and stats.":"+0'dan +9'a yükseltme maliyeti, materyaller ve statlar.","Progress":"İlerleme","The items and skills you added, and everything they need together.":"Eklediğin eşyalar ve skill'ler, hepsine toplam ne gerektiği.",
 "+0 to +50 upgrade cost and craft cost.":"+0'dan +50'ye yükseltme ve craft maliyeti.","Ring craft cost.":"Ring craft maliyeti.","Sigil craft cost.":"Sigil craft maliyeti.","+0 to +9 and craft cost of every dew kind.":"Her dew türünün +0'dan +9'a ve craft maliyeti.","Pet Artifact upgrade cost.":"Pet Artifact yükseltme maliyeti.",
 /* Loot Tracker */
-"Add new log file (multiple files allowed)":"Yeni log dosyası ekle\n(çoklu ekleyebilirsin)","Select File":"Dosya Seç","No file was selected":"Dosya seçilmedi","Clear":"Temizle","Today":"Bugün","All":"Tümü","Custom":"Özel","Day":"Gün","Start":"Başlangıç","End":"Bitiş","1H":"1 Saat","24H":"24 Saat","7D":"7 Gün",
+"Add new log file (you can upload multiple files)":"Yeni log dosyası ekle\n(çoklu ekleyebilirsin)","Select File":"Dosya Seç","No file was selected":"Dosya seçilmedi","Clear":"Temizle","Today":"Bugün","All":"Tümü","Custom":"Özel","Day":"Gün","Start":"Başlangıç","End":"Bitiş","1H":"1 Saat","24H":"24 Saat","7D":"7 Gün",
 "Export Prices":"Fiyatları Dışa Aktar","Import Prices":"Fiyatları İçe Aktar","Save your unit prices to a file you can send to others":"Birim fiyatlarını başkalarına gönderebileceğin bir dosyaya kaydet","Load unit prices from an exported file":"Dışa aktarılmış bir dosyadan birim fiyatları yükle",
 "Advanced Settings":"Gelişmiş Ayarlar","Show hidden drops":"Gizli drop'ları göster","Show every hidden drop again":"Gizlenen bütün drop'ları tekrar göster","Hidden drops still count in every total. Untick one to show it again.":"Gizli drop'lar toplamlara yine sayılır. Tekrar göstermek için işaretini kaldır.",
 "No hidden drops. Use the eye button next to an item to hide it.":"Gizli drop yok. Gizlemek için eşyanın yanındaki göz butonunu kullan.","Untick to show":"Göstermek için işareti kaldır","Content":"İçerik","Total Value":"Toplam Değer","Yang Drop":"Düşen Yang","Material Values":"Materyal Değeri",
@@ -2986,7 +2986,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&lvTm)lvTi
 let lvInit=false;
 function liveUI(on){
   $("ltH").innerHTML=on?`Live Loot Tracker<em class="beta">Beta</em>`:"Loot Tracker";
-  $("ltT").textContent=on?"Live log file":"Add new log file\n(multiple files allowed)";
+  $("ltT").textContent=on?"Live log file":"Add new log file\n(you can upload multiple files)";
   $("lvBar").hidden=!on;$("selBtn").hidden=on;
   if(on&&!lvInit){lvInit=true;$("lvGo").disabled=!LVOK;if(LVOK)lvLoad().then(h=>{if(h&&!lvH){lvH=h;lvShow()}})}
   lvShow();if(on&&lvTm)lvTick();
