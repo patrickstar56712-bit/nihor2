@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T11:18:47Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T13:35:20Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2424,7 +2424,7 @@ $("rows").closest("table").tHead.addEventListener("keydown",e=>{const h=e.target
     tm=setTimeout(()=>{
       tm=0;for(const k in P)delete P[k];pins=new Set();sv("lootPrices",P);   // in place: MP is the same list
       sv("lootPins",[]);
-      X=null;DL=null;$("msg").textContent=$("dMsg").textContent="";rebuild();draw();drawDl();
+      X=null;DL=null;LF.clear();$("msg").textContent=$("dMsg").textContent="";rebuild();draw();drawDl();
       b.classList.remove("hold");b.classList.add("done");setTimeout(()=>b.classList.remove("done"),600);
     },2000);
   };
@@ -2510,6 +2510,13 @@ $("flexB").onclick=async()=>{
 };
 /* ---------- log files (one or more at a time, read together; their loot lines are kept for the admins) ---------- */
 const RX=/^\[(\d\d)\/(\d\d)\/(\d\d)\] \[(\d\d):(\d\d):(\d\d)\]: You receive (\d+) (.+?)\.\s*$/;
+/* the uploads add up: files stay loaded across separate uploads, keyed by name so re-loading the same log
+   (e.g. info_chat_loot.log as it grows) replaces its old copy instead of counting it twice. Clear empties the set. */
+const LF=new Map();
+function addFiles(fs){
+  let n=0;for(const f of (fs?[...fs]:[]))if(f&&f.name){LF.set(f.name,f);n++}
+  if(n)loadFile([...LF.values()]);
+}
 async function loadFile(fs,quiet,adm){   // adm: opened from the Control Panel
   fs=fs?fs.length===undefined?[fs]:[...fs]:[];if(!fs.length)return;   // one file or a list of them
   /* several files: their loot lines are merged in time order, so a drop split over two files stays one */
@@ -2635,7 +2642,7 @@ function dropInfo(list){
   return{ok:list.some(x=>isTrig(x[0])),se:cat.size>=SENEED};
 }
 const keepDrop=(n,q,ok)=>n!=="Yang"||(ok&&q<=YMAX);   // trades / lone Yang are not farming
-$("pick").onchange=()=>loadFile($("pick").files);
+$("pick").onchange=()=>addFiles($("pick").files);
 /* ---------- Nihor Wrapped: one year of log files as full-screen cards and a picture ----------
    Read here in the browser only: unlike the Loot Tracker nothing of these files is sent anywhere. */
 let wrDat=null,wrSg="",wrHid=new Set(ld("wrHidden",[])||[]);   // the lines read, the prices and hidden items the cards were made with, items kept off the cards
@@ -2991,7 +2998,7 @@ function liveUI(on){
   if(on&&!lvInit){lvInit=true;$("lvGo").disabled=!LVOK;if(LVOK)lvLoad().then(h=>{if(h&&!lvH){lvH=h;lvShow()}})}
   lvShow();if(on&&lvTm)lvTick();
 }
-$("clr").onclick=()=>{X=null;DL=null;$("msg").textContent=$("dMsg").textContent="";rebuild();draw();drawDl()};
+$("clr").onclick=()=>{X=null;DL=null;LF.clear();$("msg").textContent=$("dMsg").textContent="";rebuild();draw();drawDl()};
 $("selBtn").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("pick").click()}};
 /* unit prices to and from a file, to share them with others; an imported price replaces the same item's own */
 $("pExp").onclick=()=>{
@@ -3018,7 +3025,7 @@ $("pImpL").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("
   z.addEventListener("dragenter",e=>{e.preventDefault();n++;z.classList.add("drag")});
   z.addEventListener("dragover",e=>e.preventDefault());
   z.addEventListener("dragleave",()=>{if(--n<=0){n=0;z.classList.remove("drag")}});
-  z.addEventListener("drop",e=>{e.preventDefault();n=0;z.classList.remove("drag");loadFile(e.dataTransfer.files)});
+  z.addEventListener("drop",e=>{e.preventDefault();n=0;z.classList.remove("drag");addFiles(e.dataTransfer.files)});
 })();
 
 /* ---------- upgrade cost: weapons ----------
@@ -3989,7 +3996,7 @@ function drawDl(){
     ||empty(DL?"No finished dungeon in this range.":none);
 }
 ["dCd","dCs","dCe"].forEach(id=>$(id).addEventListener("change",drawDl));
-$("dPick").onchange=()=>loadFile($("dPick").files);
+$("dPick").onchange=()=>addFiles($("dPick").files);
 $("dClr").onclick=()=>$("clr").click();
 $("dSel").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("dPick").click()}};
 (()=>{
@@ -3997,7 +4004,7 @@ $("dSel").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("d
   z.addEventListener("dragenter",e=>{e.preventDefault();n++;z.classList.add("drag")});
   z.addEventListener("dragover",e=>e.preventDefault());
   z.addEventListener("dragleave",()=>{if(--n<=0){n=0;z.classList.remove("drag")}});
-  z.addEventListener("drop",e=>{e.preventDefault();n=0;z.classList.remove("drag");loadFile(e.dataTransfer.files)});
+  z.addEventListener("drop",e=>{e.preventDefault();n=0;z.classList.remove("drag");addFiles(e.dataTransfer.files)});
 })();
 $("dSeg").onclick=e=>{const b=e.target.closest("[data-m]");if(b){dlMode=b.dataset.m;sv("dlMode",dlMode);drawDl()}};
 $("dlv").onclick=e=>{
