@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T06:51:56Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T06:53:27Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3051,6 +3051,8 @@ const yangCost=()=>{let s=0;for(let i=LC;i<LD;i++)s+=cw().y[i]*(1+cw().f[i]);if(
 const rangeMats=()=>{
   const r=cw().m.map(m=>{let c=0;for(let i=LC;i<LD;i++)c+=m.c[i]*(1+cw().f[i]);return[m.n.trim(),c]}).filter(([n,c])=>n&&c>0);
   if(crX())for(const m of cw().cr.m){const n=m.n.trim();if(!n||m.c<=0)continue;const x=r.find(a=>a[0]===n);if(x)x[1]+=m.c;else r.push([n,m.c])}
+  /* a marked upgrade chance item: one for each try at its level */
+  UBN.forEach((n,k)=>{let c=0;for(let i=LC;i<LD;i++)if(ubSel[ubKey(i)]>>k&1)c+=1+cw().f[i];if(!c)return;const x=r.find(a=>a[0]===n);if(x)x[1]+=c;else r.push([n,c])});
   return r;
 };
 
@@ -3183,7 +3185,7 @@ function detChips(i){
 }
 const yChip=y=>y>0?`<small>Yang</small><span class="chip y"><b>${fk(y)}</b><span>Yang</span></span>`:"";
 const detYang=i=>yChip(cw().y[i]*(1+cw().f[i]));
-/* the items that raise the upgrade chance: a click marks the ones used at that level (kept in this browser only, not in the cost) */
+/* the items that raise the upgrade chance: a click marks the ones used at that level (kept in this browser only); rangeMats counts them */
 const UBN=["Dragon God's Breath","Dragon God's Favour","Dragon God's Blessing"];
 let ubSel=ld("upChance",{});   // "weapons|P450 Weapon|3" (step +3 -> +4) -> bits of UBN
 const ubKey=i=>CAT+"|"+cw().n+"|"+i;
@@ -3193,6 +3195,7 @@ $("dets").addEventListener("click",e=>{
   const k=ubKey(b.dataset.ub),v=(ubSel[k]||0)^1<<b.dataset.k;
   if(v)ubSel[k]=v;else delete ubSel[k];
   sv("upChance",ubSel);b.setAttribute("aria-pressed",String(!!(v>>b.dataset.k&1)));
+  drawMats(true);drawCost();
 });
 function drawDet(){
   const w=cw(),el=$("dets"),rows=[];
