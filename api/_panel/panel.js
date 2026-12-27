@@ -1,8 +1,8 @@
 /* Control Panel: sent by /api/admin to a logged-in browser only, then run on top of index.html (it uses the page's functions and data).
    Its pages are in panel.html, its styles stay in index.html. */
 "use strict";
-Object.assign(V,{admin:"admin","admin/items":"items","admin/upgrade":"cpup","admin/skills":"cpsk","admin/stats":"cpst","admin/screen":"cpsc","admin/keys":"cpdk","admin/loot":"cplt","admin/divine":"cpdv"});
-GROUPS.push(["admin","Control Panel",[["admin/items","Items"],["admin/upgrade","Upgrade Cost"],["admin/skills","Skill Booster"],["admin/stats","Statistics"],["admin/screen","Screen Tracker"],["admin/keys","Dungeon Keys"],["admin/loot","Loot Tracker"],["admin/divine","Divine Simulator"]]]);
+Object.assign(V,{admin:"admin","admin/items":"items","admin/upgrade":"cpup","admin/skills":"cpsk","admin/stats":"cpst","admin/screen":"cpsc","admin/keys":"cpdk","admin/loot":"cplt","admin/drops":"cpdr","admin/divine":"cpdv"});
+GROUPS.push(["admin","Control Panel",[["admin/items","Items"],["admin/upgrade","Upgrade Cost"],["admin/skills","Skill Booster"],["admin/stats","Statistics"],["admin/screen","Screen Tracker"],["admin/keys","Dungeon Keys"],["admin/loot","Loot Tracker"],["admin/drops","Drops"],["admin/divine","Divine Simulator"]]]);
 /* called by route() for every page */
 function cpRoute(c,quiet){
   if(c.v==="admin")drawDb();
@@ -13,6 +13,7 @@ function cpRoute(c,quiet){
   if(c.v==="cpsc"&&!quiet)drawScA();
   if(c.v==="cpdk"&&!quiet)drawDk();
   if(c.v==="cplt"&&!quiet)drawLt();
+  if(c.v==="cpdr"&&!quiet)drawDrops();
   if(c.v==="cpdv")dvLoad().then(drawCpDv,()=>{$("cdvBody").innerHTML=`<tr><td colspan="4" class="err">The bonus list could not be loaded.</td></tr>`});
 }
 
@@ -66,6 +67,30 @@ document.addEventListener("click",e=>{
   i.onkeydown=e=>{if(e.key==="Enter")end(true);else if(e.key==="Escape")end(false)};
   i.onblur=()=>end(true);
 });
+
+/* ---------- Drops: every item of the uploaded logs by how often it drops (api/_panel/drops.json, a count made once, not live) ---------- */
+/* key, name, from this many drops per active hour, what that means. An item only one player ever got has no rarity: a trade or chance */
+const DRR=[["c","Common",10,"10 or more an hour"],["u","Uncommon",1,"1 to 10 an hour"],["r","Rare",.1,"one in 1 to 10 hours"],["e","Epic",.01,"one in 10 to 100 hours"],["l","Legendary",0,"rarer than one in 100 hours"]],DR1=["x","One player only",0,"not rated: a trade or chance"];
+let drD=null,drK="";
+const drOf=(n,c,p)=>p<2||n.includes("\ufffd")?DR1:DRR.find(r=>c/drD.h>=r[2]);
+const drEv=c=>{const h=drD.h/c;return h<1?`${f(Math.round(1/h*10)/10)} an hour`:`every ${f(h<10?Math.round(h*10)/10:Math.round(h))} h`};
+async function drawDrops(){
+  const b=$("drBody");
+  if(!drD){
+    b.innerHTML=`<p class="muted">Loading…</p>`;
+    try{const r=await fetch(CPAPI+"?drops=1",{cache:"no-store"});if(!r.ok)throw await why(r);drD=await r.json()}
+    catch(e){b.innerHTML=`<p class="err">Could not load the drops (${esc(typeof e==="string"?e:"no answer")}).</p>`;return}
+    $("drSub").textContent=`${f(drD.a.length)} items from ${drD.players} players' logs, ${f(drD.h)} hours of active farming. Counted on ${new Date(drD.at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}; new uploads are not added by themselves.`;
+  }
+  const q=$("drQ").value.trim().toLowerCase(),g={};
+  for(const x of drD.a)if(!q||x[0].toLowerCase().includes(q))(g[drOf(...x)[0]]??=[]).push(x);
+  const R=[...DRR,DR1],n=k=>(g[k]||[]).length;
+  $("drF").innerHTML=[["","All"],...R].map(([k,l])=>`<button data-k="${k}" class="rr rr-${k}" aria-pressed="${k===drK}">${l} <small>${f(k?n(k):R.reduce((s,r)=>s+n(r[0]),0))}</small></button>`).join("");
+  b.innerHTML=R.filter(([k])=>n(k)&&(!drK||k===drK)).map(([k,l,,w])=>`<section class="dlc drs"><h2><span class="rr rr-${k}">${l}</span> <small>${f(n(k))} · ${w}</small></h2><div class="ltw"><table class="ltt"><thead><tr><th>Item</th><th>Drops about</th><th>Drops</th><th>Players</th></tr></thead><tbody>`+
+    g[k].map(([m,c,p])=>`<tr><td class="drn"><div><span>${img(m)}</span>${cpN(esc(m))}</div></td><td>${drEv(c)}</td><td>${f(c)}</td><td>${p} of ${drD.players}</td></tr>`).join("")+`</tbody></table></div></section>`).join("")||`<p class="muted">No item with that name.</p>`;
+}
+$("drQ").oninput=drawDrops;
+$("drF").onclick=e=>{const b=e.target.closest("[data-k]");if(b){drK=b.dataset.k;drawDrops()}};
 
 /* ---------- Loot Tracker: the logs visitors loaded (api/logs.js) ---------- */
 async function drawLt(){

@@ -13,7 +13,7 @@
     <div id="dbAd" class="dbf"><button id="dbUp" class="primary">Upload this browser's data</button><button id="dbRe">Reload from database</button><button id="dbOut">Log out</button><button id="dbOutAll" title="Every browser that is logged in has to log in with the password again">Log out everywhere</button></div>
     <output id="dbMsg" aria-live="polite"></output>
   </section>
-  <div class="cards"><a class="card" href="#/admin/items" style="--i:0"><b>Items</b><span>Every item on the site and whether it has a picture.</span></a><a class="card" href="#/admin/upgrade" style="--i:1"><b>Upgrade Cost</b><span>Add, rename and delete items, fill their materials from text.</span></a><a class="card" href="#/admin/skills" style="--i:2"><b>Skill Booster</b><span>Character skill groups and the skill level cost list.</span></a><a class="card" href="#/admin/stats" style="--i:3"><b>Statistics</b><span>Visits, unique visitors, most opened pages and uploaded tracker files.</span></a><a class="card" href="#/admin/screen" style="--i:4"><b>Screen Tracker</b><span>Items the Screen Tracker could not recognize: add their pictures.</span></a><a class="card" href="#/admin/keys" style="--i:5"><b>Dungeon Keys</b><span>Match each dungeon key with its chest and upload their pictures.</span></a><a class="card" href="#/admin/loot" style="--i:6"><b>Loot Tracker</b><span>The last log files visitors loaded: open them in the Loot Tracker.</span></a><a class="card" href="#/admin/divine" style="--i:7"><b>Divine Simulator</b><span>The bonus pools of the Divine Simulator: switch attributes off.</span></a></div>
+  <div class="cards"><a class="card" href="#/admin/items" style="--i:0"><b>Items</b><span>Every item on the site and whether it has a picture.</span></a><a class="card" href="#/admin/upgrade" style="--i:1"><b>Upgrade Cost</b><span>Add, rename and delete items, fill their materials from text.</span></a><a class="card" href="#/admin/skills" style="--i:2"><b>Skill Booster</b><span>Character skill groups and the skill level cost list.</span></a><a class="card" href="#/admin/stats" style="--i:3"><b>Statistics</b><span>Visits, unique visitors, most opened pages and uploaded tracker files.</span></a><a class="card" href="#/admin/screen" style="--i:4"><b>Screen Tracker</b><span>Items the Screen Tracker could not recognize: add their pictures.</span></a><a class="card" href="#/admin/keys" style="--i:5"><b>Dungeon Keys</b><span>Match each dungeon key with its chest and upload their pictures.</span></a><a class="card" href="#/admin/loot" style="--i:6"><b>Loot Tracker</b><span>The last log files visitors loaded: open them in the Loot Tracker.</span></a><a class="card" href="#/admin/drops" style="--i:7"><b>Drops</b><span>Every item from the uploaded logs, sorted by how rare it is.</span></a><a class="card" href="#/admin/divine" style="--i:8"><b>Divine Simulator</b><span>The bonus pools of the Divine Simulator: switch attributes off.</span></a></div>
 </main>
 
 <main id="v-cpdv" hidden>
@@ -31,6 +31,15 @@
   <div class="lth"><h1>Loot Tracker</h1><button class="flb" id="ltRe">Refresh</button></div>
   <p class="sub">The last log files visitors loaded in the Loot Tracker (only their loot lines; the newest 200 are kept). Open one to see it in the Loot Tracker. Logs loaded in a logged-in browser are not kept.</p>
   <div id="ltBody"></div>
+</main>
+
+<main id="v-cpdr" hidden>
+  <p class="crumb"><a href="#/admin">← Control Panel</a></p>
+  <h1>Drops</h1>
+  <p class="sub" id="drSub">Every item visitors' logs contain, by how often it drops.</p>
+  <input id="drQ" type="search" placeholder="Search items" aria-label="Search items">
+  <div class="drf" id="drF" role="group" aria-label="Rarity shown"></div>
+  <div id="drBody"></div>
 </main>
 
 <main id="v-cpdk" hidden>

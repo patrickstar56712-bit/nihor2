@@ -3,14 +3,15 @@
                                         5 wrong passwords from one address lock it for 15 minutes.
    POST /api/admin {logout: true}     -> this browser's cookie ends
    POST /api/admin {logoutAll: true}  -> (admin) every browser's cookie ends
-   GET  /api/admin                    -> {html, js}: the Control Panel (api/_panel/), only with a valid admin cookie */
+   GET  /api/admin                    -> {html, js}: the Control Panel (api/_panel/), only with a valid admin cookie
+   GET  /api/admin?drops=1            -> (admin) every drop counted in the uploaded logs: {at, h: active hours, players, a: [[name, drops, players]]} */
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { client, isAdmin, missing, samePw, setupAuth, token, hash } from "./_db.js";
 
 const TRIES = 5, LOCK = 15 * 60, AGE = 365 * 86400;
 const cookie = (v, age) => `nh_adm=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
-let panel;
+let panel, drops;
 const pages = () => panel ??= {
   html: readFileSync(new URL("./_panel/panel.html", import.meta.url), "utf8"),
   js: readFileSync(new URL("./_panel/panel.js", import.meta.url), "utf8")
@@ -45,6 +46,7 @@ export default async function handler(req, res) {
     await setupAuth();
     if (req.method === "GET") {
       if (!await isAdmin(req)) return res.status(401).json({ error: "Not logged in" });
+      if (req.query?.drops) return res.status(200).json(drops ??= JSON.parse(readFileSync(new URL("./_panel/drops.json", import.meta.url), "utf8")));
       return res.status(200).json(pages());
     }
     if (req.method !== "POST") return res.status(405).json({ error: "GET or POST" });

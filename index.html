@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T07:58:41Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T08:04:10Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1110,6 +1110,17 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .stv h2{margin:0;font-size:18px}
 .stv>p{margin:6px 0 12px;font-size:14px}
 .stv .ltw{max-height:440px;overflow:auto}
+/* Control Panel, Drops: the rarity colours */
+.rr{--r:var(--mute)}.rr-c{--r:#b4bac4}.rr-u{--r:#4ade80}.rr-r{--r:#60a5fa}.rr-e{--r:#c084fc}.rr-l{--r:#fbbf24}
+.drf{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.drf button{color:var(--r);border-color:color-mix(in srgb,var(--r) 45%,var(--line));padding:6px 12px;font-size:13px;font-weight:700}
+.drf button[aria-pressed=true]{background:color-mix(in srgb,var(--r) 22%,var(--panel));border-color:var(--r)}
+.drf small{color:var(--mute);font-weight:500}
+#drQ{width:100%;max-width:340px}
+.drs h2 .rr{color:var(--r)}
+.drs .ltt{font-size:14px;table-layout:fixed}.drs .ltt th:first-child{width:52%}.drs .ltt :is(th,td):not(:first-child){text-align:right}
+.drn>div{display:flex;align-items:center;gap:8px}.drn span{flex:none;display:grid;place-items:center;width:28px;height:28px}.drn .ic{width:26px;height:26px;max-width:none;margin:0;object-fit:contain}
+@media (max-width:480px){.drs .ltt{font-size:12.5px}.drs .ltt th,.drs .ltt td{padding-left:4px;padding-right:4px}.drs .ltt th:first-child{width:44%}}
 .stv .ltt{font-size:14px}
 .stv .ltt td{text-align:left}
 .ltt .lta{white-space:nowrap;text-align:right}
