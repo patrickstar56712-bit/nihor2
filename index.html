@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor2 Tracker</title>
-<meta name="site-updated" content="2026-12-27T08:04:10Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-27T08:18:29Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1397,6 +1397,8 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
       <button class="sb-btn" id="setB" aria-expanded="false" aria-controls="setP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span><i aria-hidden="true">›</i></button>
       <div id="setP" hidden><div class="tmb" role="group" aria-label="Settings">
         <div id="setCp" hidden></div>
+        <h3>Language</h3>
+        <div class="bseg" id="lgSeg" role="group" aria-label="Language"><button data-lg="tr">Türkçe</button><button data-lg="en">English</button></div>
         <h3>Theme</h3>
         <label class="cpk">Primary color <input type="color" id="c1"></label>
         <label class="cpk">Secondary color <input type="color" id="c2"></label>
@@ -1817,6 +1819,144 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 </div>
 </div>
 
+<script>
+/* ---------- the site in Turkish ----------
+   The pages are written in English. With Turkish on, every text and label that has a line here is swapped as it appears on the page;
+   what has no line stays as it is: item, skill, orb, bonus and tool names keep their in-game English names.
+   A new English text on a page needs its line here (TRX: whole texts, TRR: texts with numbers or names in them). The Control Panel stays English. */
+let LG="en";
+try{LG=JSON.parse(localStorage.getItem("siteLang"))||(/^tr/i.test(navigator.language||"")?"tr":"en")}catch(e){LG=/^tr/i.test(navigator.language||"")?"tr":"en"}
+const TRX={
+/* menu, settings, main page */
+"Menu":"Menü","Tools":"Araçlar","Soon":"Yakında","Settings":"Ayarlar","Language":"Dil","Theme":"Tema","Primary color":"Ana renk","Secondary color":"İkinci renk","Reset to default":"Varsayılana dön",
+"Bar Type":"Menü tipi","Bar type":"Menü tipi","Topbar":"Üstte","Sidebar":"Yanda","Scaling":"Ölçek","(for nerds)":"(meraklısına)","Page scaling":"Sayfa ölçeği","Close":"Kapat","Nice try":"İyi denemeydi","Nice try 😄":"İyi denemeydi 😄","🔊 Click for sound":"🔊 Ses için tıkla",
+"◀ Show sidebar":"◀ Menüyü göster","Hide sidebar":"Menüyü gizle","Main Page":"Ana Sayfa","← Main Page":"← Ana Sayfa","← Tools":"← Araçlar","← Back":"← Geri","Next →":"İleri →",
+"Show or hide Tools pages":"Araç sayfalarını göster veya gizle","Show or hide Upgrade Cost pages":"Upgrade Cost sayfalarını göster veya gizle",
+"Any suggestion or bug? Contact me on Discord":"Önerin mi var, hata mı buldun? Discord'dan yaz","Contact me on Discord":"Discord'dan yaz","Wiki: getting started":"Wiki: başlangıç rehberi",
+"Last updated ·":"Son güncelleme ·","Add your log file and see every drop with its quantity, value and income per hour.":"Log dosyanı ekle; her drop'u adedi, değeri ve saatlik kazancıyla gör.",
+"Any time range":"İstediğin zaman aralığı","Your own unit prices":"Kendi birim fiyatların","Portal and boss counts":"Portal ve boss sayıları","Drop picture to share":"Paylaşılacak drop resmi",
+"Your whole farming year as cards with music, in English or Turkish, and a picture for Discord.":"Bütün farm yılın müzikli kartlarda, Türkçe veya İngilizce, bir de Discord için resim.",
+"Pick the log file once. The numbers follow while you play.":"Log dosyasını bir kez seç, sayılar sen oynadıkça güncellensin.","Chrome and Edge":"Chrome ve Edge",
+"Every dungeon run on its own, with goals and forecasts.":"Her zindan tek tek, hedefler ve tahminlerle.","Dungeon list":"Zindan listesi","Top drops":"En iyi drop'lar","Goals":"Hedefler",
+"Reads the items and counts from an inventory screenshot.":"Envanter ekran görüntüsünden eşyaları ve adetlerini okur.","Item values":"Eşya değerleri","Dungeon costs":"Zindan masrafları",
+"Upgrades and crafting":"Yükseltme ve üretim","Yang and materials from +0 to +9. Pick what you want to upgrade:":"+0'dan +9'a Yang ve materyaller. Neyi yükselteceğini seç:",
+"Collect your planned upgrades and see the total they need.":"Planladığın yükseltmeleri topla, toplam ne gerektiğini gör.","Materials":"Materyaller","What a skill costs from M1 to P10, with all its materials.":"Bir skill'in M1'den P10'a maliyeti, bütün materyalleriyle.",
+"Try orbs on an item without spending any.":"Orb'ları hiç harcamadan bir eşyada dene.","Orbs":"Orb'lar","Attributes":"Efsunlar","Tiers":"Tier'lar",
+"Drop list, values and hourly income from your log file.":"Log dosyandan drop listesi, değerler ve saatlik kazanç.","Pick your log file once, the Loot Tracker follows it while you play.":"Log dosyanı bir kez seç, Loot Tracker sen oynarken takip etsin.",
+"Dungeon runs, Super Elites, goals and forecasts from your log file.":"Log dosyandan zindanlar, Super Elite'ler, hedefler ve tahminler.","Upload an inventory screenshot, see the items, their counts and value.":"Envanter ekran görüntüsü yükle; eşyaları, adetlerini ve değerini gör.",
+"Your farming year from your log files, as cards to click through and share.":"Log dosyalarından farm yılın; tıklayıp gezeceğin ve paylaşacağın kartlarla.",
+"Pick an item type.":"Bir eşya türü seç.","+0 to +9 upgrade cost, materials and stats.":"+0'dan +9'a yükseltme maliyeti, materyaller ve statlar.","Progress":"İlerleme","The items and skills you added, and everything they need together.":"Eklediğin eşyalar ve skill'ler, hepsine toplam ne gerektiği.",
+"+0 to +50 upgrade cost and craft cost.":"+0'dan +50'ye yükseltme ve craft maliyeti.","Ring craft cost.":"Ring craft maliyeti.","Sigil craft cost.":"Sigil craft maliyeti.","+0 to +9 and craft cost of every dew kind.":"Her dew türünün +0'dan +9'a ve craft maliyeti.","Pet Artifact upgrade cost.":"Pet Artifact yükseltme maliyeti.",
+/* Loot Tracker */
+"Add new log file":"Yeni log dosyası ekle","Select File":"Dosya Seç","No file was selected":"Dosya seçilmedi","Clear":"Temizle","Today":"Bugün","All":"Tümü","Custom":"Özel","Day":"Gün","Start":"Başlangıç","End":"Bitiş","1H":"1 Saat","24H":"24 Saat","7D":"7 Gün",
+"Export Prices":"Fiyatları Dışa Aktar","Import Prices":"Fiyatları İçe Aktar","Save your unit prices to a file you can send to others":"Birim fiyatlarını başkalarına gönderebileceğin bir dosyaya kaydet","Load unit prices from an exported file":"Dışa aktarılmış bir dosyadan birim fiyatları yükle",
+"Advanced Settings":"Gelişmiş Ayarlar","Show hidden drops":"Gizli drop'ları göster","Show every hidden drop again":"Gizlenen bütün drop'ları tekrar göster","Hidden drops still count in every total. Untick one to show it again.":"Gizli drop'lar toplamlara yine sayılır. Tekrar göstermek için işaretini kaldır.",
+"No hidden drops. Use the eye button next to an item to hide it.":"Gizli drop yok. Gizlemek için eşyanın yanındaki göz butonunu kullan.","Untick to show":"Göstermek için işareti kaldır","Content":"İçerik","Total Value":"Toplam Değer","Yang Drop":"Düşen Yang","Material Values":"Materyal Değeri",
+"Active Time":"Aktif Süre","Active Time:":"Aktif Süre:","Time actually spent getting drops":"Gerçekten drop aldığın süre","Time Range":"Zaman Aralığı","Search items":"Eşya ara","kk format: On":"kk: Açık","kk format: Off":"kk: Kapalı","Sort":"Sırala",
+"By value":"Değer","By quantity":"Adet","By per hour":"Saatlik","By unit price":"Birim fiyat","By name":"Ad","Skill books":"Skill kitapları","Priced only":"Fiyatlılar","Press and hold 2 seconds":"2 saniye basılı tut",
+"Item":"Eşya","Qty":"Adet","Per hour":"Saatlik","Quantity per hour of Active Time":"Aktif süreye göre saatlik adet","Unit price":"Birim fiyat","Total value":"Toplam değer","Add a log file above to get started.":"Başlamak için yukarıdan bir log dosyası ekle.",
+"Copy a picture of your priced drops in the picked range":"Seçili aralıktaki fiyatlı drop'larının resmini kopyala","Full List":"Tam Liste","Click to copy":"Kopyalamak için tıkla","Hide this drop (it still counts)":"Bu drop'u gizle (yine sayılır)","Show this drop again":"Bu drop'u tekrar göster",
+"No data in this range":"Bu aralıkta veri yok","Invalid range":"Geçersiz aralık","No items in this range.":"Bu aralıkta eşya yok.","Nothing in this range.":"Bu aralıkta bir şey yok.","Add a log file first":"Önce log dosyası ekle","No priced drops here":"Burada fiyatlı drop yok","Copied · Ctrl+V":"Kopyalandı · Ctrl+V","Downloaded":"İndirildi","Could not copy the name.":"Ad kopyalanamadı.",
+"No unit prices to export yet: write some in the table first.":"Dışa aktarılacak birim fiyat yok: önce tabloya birkaç fiyat yaz.",
+"Live log file":"Canlı log dosyası","Connect log file":"Log dosyasını bağla","Change file":"Dosyayı değiştir","Stop":"Durdur","Live needs Chrome or Edge on a computer.":"Canlı takip için bilgisayarda Chrome veya Edge gerekir.","The file could not be read any more. Connect it again.":"Dosya artık okunamıyor. Tekrar bağla.",
+/* Loot Tracker (Detailed) */
+"Show sections":"Bölümleri göster","Dungeon List":"Zindan Listesi","Summary":"Özet","Top Drops":"En İyi Drop'lar","Dungeons":"Zindanlar","Dungeon":"Zindan","Forecast length":"Tahmin süresi","How many dungeons to list":"Kaç zindan listelensin","Item or dungeon":"Eşya veya zindan","Goal item or dungeon":"Hedef eşya veya zindan","Show list":"Listeyi göster",
+"Target":"Hedef","Goal amount":"Hedef miktarı","+ Add goal":"+ Hedef ekle","click a dungeon to see its drops":"drop'larını görmek için bir zindana tıkla","Completed":"Bitirilen","Ø Yang/Run":"Ø Yang/Tur","Total Yang":"Toplam Yang","Yang total":"Yang toplam","Yang Ø/h":"Yang Ø/sa","Yang forecast":"Yang tahmini",
+"Item value total":"Eşya değeri toplam","Item value Ø/h":"Eşya değeri Ø/sa","Item value forecast":"Eşya değeri tahmini","Active farm time":"Aktif farm süresi","Price":"Fiyat","Value":"Değer","Last Dungeons":"Son Zindanlar","Items":"Eşyalar","Time":"Süre",
+"No goals yet. Pick an item and a target amount below.":"Henüz hedef yok. Aşağıdan bir eşya ve hedef miktarı seç.","No finished dungeon in this range.":"Bu aralıkta bitirilmiş zindan yok.","No Super Elite yet":"Henüz Super Elite yok","Click again to remove it from Top Drops":"En İyi Drop'lar'dan çıkarmak için tekrar tıkla","No match":"Eşleşme yok",
+/* Screen Tracker */
+"Upload a screenshot of your inventory: the items and their counts are read from the picture. A picture cropped to the item slots reads best.":"Envanterinin ekran görüntüsünü yükle: eşyalar ve adetleri resimden okunur. En iyi sonuç için resmi eşya kutularına göre kırp.",
+"Add a screenshot":"Ekran görüntüsü ekle","drop it here or paste it with Ctrl+V":"buraya bırak veya Ctrl+V ile yapıştır","Select Picture":"Resim Seç","No picture was selected":"Resim seçilmedi","Dungeon Keys":"Zindan Anahtarları","Add Dungeons":"Zindan Ekle","Dungeon name":"Zindan adı","e.g. 2m30s or 2:30":"örn. 2m30s veya 2:30","Avg. dungeon time":"Ort. zindan süresi","Average dungeon time, e.g. 2m30s or 2:30":"Ortalama zindan süresi, örn. 2m30s veya 2:30","Add":"Ekle","Material Prices":"Materyal Fiyatları","Go Back":"Geri Dön",
+"Pick a picture file (PNG or JPG).":"Bir resim dosyası seç (PNG veya JPG).","Reading…":"Okunuyor…","The item pictures could not be loaded. The Screen Tracker works on the website.":"Eşya görselleri yüklenemedi. Screen Tracker sadece sitede çalışır.","No items found in the picture. Crop it to the inventory slots and try again.":"Resimde eşya bulunamadı. Envanter kutularına göre kırpıp tekrar dene.","The picture could not be opened.":"Resim açılamadı.",
+"Price / run":"Fiyat / tur","Time / run":"Süre / tur","run":"tur","runs":"tur","Drop chance: pieces per dungeon run":"Düşme oranı: zindan turu başına adet","Item name":"Eşya adı","+ Add loot":"+ Loot ekle","Items not recognized were sent to the admins; once their picture is added they are read like the others.":"Tanınmayan eşyalar yöneticilere gönderildi; görselleri eklenince diğerleri gibi okunacak.",
+/* Upgrade Cost */
+"Upgrade Level":"Yükseltme Seviyesi","Lower current level":"Mevcut seviyeyi düşür","Raise current level":"Mevcut seviyeyi yükselt","Current Level":"Mevcut Seviye","Current level":"Mevcut seviye","Lower destination level":"Hedef seviyeyi düşür","Raise destination level":"Hedef seviyeyi yükselt","Destination Level":"Hedef Seviye","Destination level":"Hedef seviye","Dew kind":"Dew türü",
+"Upgrade Details":"Yükseltme Detayları","Open edit material count mode":"Materyal adetlerini düzenle","Close edit material count mode":"Düzenlemeyi kapat","Save this item to the Progress List":"Bu eşyayı Progress List'e kaydet","+ Add progress":"+ İlerlemeye ekle","Yang Cost :":"Yang Maliyeti :","Material Cost :":"Materyal Maliyeti :","Total Cost :":"Toplam Maliyet :",
+"Fail times":"Fail sayısı","Upgrade chance":"Yükseltme şansı","Write the unit price":"Birim fiyatı yaz","Unit :":"Birim :","Total :":"Toplam :","Craft cost is included":"Craft maliyeti dahil","Tick Craft above to include this cost":"Bu maliyeti eklemek için yukarıdan Craft'ı işaretle","No craft materials entered.":"Craft materyali girilmemiş.","No materials entered for this step.":"Bu adım için materyal girilmemiş.",
+"No materials for this range. Open edit material count mode to add them.":"Bu aralık için materyal yok. Eklemek için düzenleme modunu aç.","Pick a destination level above the current level.":"Mevcut seviyeden yüksek bir hedef seviye seç.","No stats yet. Use Edit stats to enter what this weapon gives at each level.":"Henüz stat yok. Her seviyede ne verdiğini girmek için Statları düzenle'yi kullan.","Edit stats":"Statları düzenle",
+"Stats of":"Statlar:","per level":"(her seviye için)","Stat":"Stat","e.g. Attack Value":"örn. Attack Value","Stat name":"Stat adı","Remove stat":"Statı sil","+ Add stat":"+ Stat ekle","Done":"Tamam","Material":"Materyal","Material name":"Materyal adı","Remove material":"Materyali sil","+ Add material":"+ Materyal ekle","Nothing to add: pick levels or Craft":"Eklenecek bir şey yok: seviye veya Craft seç",
+/* Progress List */
+"Everything you added with + Add progress, and what it all needs together.":"+ İlerlemeye ekle ile eklediğin her şey ve hepsine toplam ne gerektiği.","Clear all":"Hepsini temizle","Click again to clear all":"Hepsini silmek için tekrar tıkla","Nothing added yet. Press":"Henüz bir şey eklenmedi. Bir Upgrade Cost sayfasında veya Skill Booster'da maliyetin altındaki","under the cost on an Upgrade Cost page or in the Skill Booster.":"butonuna bas.","All together":"Hepsi birlikte","Remove from the Progress List":"Progress List'ten çıkar",
+/* Skill Booster */
+"Select Character":"Karakter Seç","Select character":"Karakter seç","and a skill group":"ve bir skill grubu","Select Skills":"Skill Seç","pick one or more":"bir veya daha fazla seç","Skill Level":"Skill Seviyesi","Craft Materials":"Craft Materyalleri","Save these skills to the Progress List":"Bu skill'leri Progress List'e kaydet","Pick a character and a skill group to see its skills.":"Skill'leri görmek için bir karakter ve skill grubu seç.","Select a character and one or more skills above.":"Yukarıdan bir karakter ve bir veya daha fazla skill seç.",
+"Craft cost":"Craft maliyeti","Total":"Toplam","Add the materials to craft this skill book":"Bu skill kitabını craft'lamak için gereken materyalleri ekle","Remove this skill":"Bu skill'i çıkar","Click a level to start a new range.":"Yeni aralık başlatmak için bir seviyeye tıkla.","Click a start level, then an end level.":"Önce başlangıç, sonra bitiş seviyesine tıkla.","Pick the levels above, or press Craft.":"Yukarıdan seviyeleri seç veya Craft'a bas.","No materials for these levels yet.":"Bu seviyeler için henüz materyal yok.",
+/* Divine Simulator */
+"Try orbs on an item without spending a thing. Rules from the wiki's Exalted and Divine Attributes guides, values from the game's bonus list. Not in the guides, so guessed: every tier is equally likely, and an Exalted Orb gives an exalted attribute half the time.":"Hiçbir şey harcamadan orb'ları bir eşyada dene. Kurallar wiki'deki Exalted ve Divine Attributes rehberlerinden, değerler oyunun bonus listesinden. Rehberlerde olmadığı için tahmin edilenler: her tier'ın gelme şansı eşit, Exalted Orb da yarı yarıya exalted efsun veriyor.",
+"Workpiece":"Eşya","Pick an item for the bench":"Tezgâha bir eşya koy","Write the attributes your own item has":"Kendi eşyandaki efsunları yaz","Edit attributes":"Efsunları düzenle","No item on the bench":"Tezgâhta eşya yok","Exalted Potential":"Exalted Potansiyeli","Exalted potential in percent":"Exalted potansiyeli (yüzde)","Exalted values are the pool value x this; it grows with the item level":"Exalted değerler havuz değeri x bu sayıdır; eşya seviyesiyle artar",
+"This session":"Bu oturum","Spent this session":"Bu oturumda harcanan","Recipe":"Tarif","Spending":"Harcama","Misc.":"Diğer","Play animations":"Animasyonları oynat","Fewer":"Azalt","More":"Artır","Clear bench":"Tezgâhı temizle","Pick a tool.":"Bir araç seç.","Pick an orb.":"Bir orb seç.","Pick an orb":"Bir orb seç","– empty –":"– boş –","– prepared –":"– hazırlandı –","– godly slot, not part of these orbs –":"– godly slot, bu orb'lar işlemez –","godly slot, not part of these orbs":"godly slot, bu orb'lar işlemez","no slot 6-7 on this item":"bu eşyada 6-7. slot yok","locked for a weapon":"silahta kilitli",
+"Normal band · slots 1-5":"Normal bölüm · slot 1-5","Rare band · slots 6-7":"Nadir bölüm · slot 6-7","Godly band · slot 8":"Godly bölüm · slot 8","Prepared slots":"Hazırlanan slotlar","Annulled this session":"Bu oturumda silinen","Highest tier":"En yüksek tier","Nothing crafted yet.":"Henüz bir şey yapılmadı.","Fundamentals":"Temel","the orbs you know":"bildiğin orb'lar","What it does":"Ne yapar","You need":"Gereken","Cost":"Maliyet","free":"ücretsiz","As many as you like":"İstediğin kadar",
+"Removes a random attribute from slots 1-7 and prepares its slot for an Exalted Orb.":"1-7. slotlardan rastgele bir efsunu siler ve slotu Exalted Orb'a hazırlar.","A random attribute of slots 1-7":"1-7. slotlardan rastgele bir efsun","Fills an empty slot of 1-5 with a new attribute: a normal or an exalted one. On a weapon only slots 1-3 take one.":"1-5 arasındaki boş bir slota yeni bir efsun koyar: normal veya exalted. Silahta sadece 1-3. slotlara gelir.","First empty slot of 1-5 (1-3 on a weapon)":"1-5 arasındaki ilk boş slot (silahta 1-3)",
+"Fills an empty slot of 6-7 with a new attribute: a normal or an exalted one.":"6-7 arasındaki boş bir slota yeni bir efsun koyar: normal veya exalted.","First empty slot of 6-7":"6-7 arasındaki ilk boş slot","Every attribute of slots 1-5":"1-5. slotlardaki bütün efsunlar","Every attribute of slots 6-7":"6-7. slotlardaki bütün efsunlar",
+"Re-rolls the attribute types of slots 1-5 into exalted attributes. Now and then one comes out normal: that one stays in its slot through the next Chaos Orbs, and each next orb has the same chance to add one more. The Divine status is lost.":"1-5. slotlardaki efsunların türünü exalted olarak yeniden atar. Arada bir tanesi normal gelir: o efsun sonraki Chaos Orb'larda yerinde kalır, her yeni orb da aynı şansla bir tane daha ekleyebilir. Divine durumu kaybolur.",
+"Re-rolls the attribute types of slots 6-7 into exalted attributes. Now and then one comes out normal: that one stays in its slot through the next Chaos Orbs, and each next orb has the same chance to add one more. The Divine status is lost.":"6-7. slotlardaki efsunların türünü exalted olarak yeniden atar. Arada bir tanesi normal gelir: o efsun sonraki Chaos Orb'larda yerinde kalır, her yeni orb da aynı şansla bir tane daha ekleyebilir. Divine durumu kaybolur.",
+"Keeps the types and re-rolls every value of slots 1-5 anywhere from T1 to T10. Good values can go down; above T5 is not guaranteed.":"Türler aynı kalır, 1-5. slotlardaki bütün değerler T1 ile T10 arasında yeniden atılır. İyi değerler düşebilir; T5 üstü garanti değildir.","Keeps the types and re-rolls every value of slots 6-7 anywhere from T1 to T10.":"Türler aynı kalır, 6-7. slotlardaki bütün değerler T1 ile T10 arasında yeniden atılır.",
+"This item takes no exalted attributes":"Bu eşya exalted efsun almaz","No more exalted attributes fit in slots 1-5":"1-5. slotlara daha fazla exalted efsun sığmaz","Exalted attribute":"Exalted efsun","Loading the bonuses…":"Bonuslar yükleniyor…","No attribute that can be removed":"Silinebilecek efsun yok","No empty slot in slots 1-3 (a weapon uses only these)":"1-3. slotlarda boş yer yok (silah sadece bunları kullanır)","Nothing left to roll":"Gelebilecek efsun kalmadı","Write your item's attributes":"Eşyandaki efsunları yaz","· pool value × potential":"· havuz değeri × potansiyel","put on the bench":"tezgâha kondu","Attributes written by hand":"Efsunlar elle yazıldı","The bonus list could not be loaded.":"Bonus listesi yüklenemedi."
+};
+const TRM={Jan:"Oca",Feb:"Şub",Mar:"Mar",Apr:"Nis",May:"May",Jun:"Haz",Jul:"Tem",Aug:"Ağu",Sep:"Eyl",Sept:"Eyl",Oct:"Eki",Nov:"Kas",Dec:"Ara"};
+/* [pattern, Turkish, 1 = labels (title, placeholder, aria-label) only: there a name can stand in front] */
+const TRR=[
+[/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b(.*)$/,(_,d,m,r)=>d+" "+TRM[m]+r],
+[/^(.* · )(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)(, \d\d:\d\d)$/,(_,a,d,m,r)=>a+d+" "+TRM[m]+r],
+[/^(?=\d)(?:(\d+)h)? ?(?:(\d+)m)? ?(?:(\d+)s)?$/,(_,h,m,s)=>[h&&h+"sa",m&&m+"dk",s&&s+"sn"].filter(Boolean).join(" ")],
+[/^([\d.,−-]+k*)\/h$/,"$1/sa"],
+[/^⏱ (\d+) min$/,"⏱ $1 dk"],[/^⏱ (\d+) h(ours?)?$/,"⏱ $1 saat"],[/^Last (\d+)$/,"Son $1"],
+[/^\((\d+) hidden\)$/,"($1 gizli)"],[/^([\d,]+) items?$/,"$1 eşya"],[/^([\d,]+) materials?( ·)?$/,"$1 materyal$2"],
+[/^Select an? (.+)$/,"$1 seç"],[/^\+(\d+) to \+(\d+)$/,"+$1 → +$2"],
+[/^Write the \+0 and \+(\d+) values; empty levels in between fill in evenly\. Press ⇄ to refill a row\.$/,"+0 ve +$1 değerlerini yaz; aradaki boş seviyeler eşit dağılımla dolar. Bir satırı yeniden doldurmak için ⇄ butonuna bas."],
+[/^Fill \+1 to \+(\d+) evenly from \+0 and \+(\d+)$/,"+1 ile +$1 arasını +0 ve +$2 değerlerinden eşit doldur",1],[/^Auto fill (.+)$/,"$1 otomatik doldur",1],
+[/^One less fail at \+(\d+)$/,"+$1 için bir fail azalt",1],[/^One more fail at \+(\d+)$/,"+$1 için bir fail ekle",1],[/^Fail times at \+(\d+)$/,"+$1 fail sayısı",1],
+[/^Yang for \+(\d+) to \+(\d+)$/,"+$1 → +$2 için Yang",1],[/^(.+) count for \+(\d+) to \+(\d+)$/,"$1 adedi, +$2 → +$3",1],[/^(.+) count$/,"$1 adedi",1],[/^(.+) unit price$/,"$1 birim fiyatı",1],[/^(.+) runs$/,"$1 tur sayısı",1],
+[/^Untick to show (.+) again$/,"$1 tekrar gösterilsin istersen işareti kaldır",1],[/^Pin (.+)$/,"$1 sabitle",1],[/^Hide (.+)$/,"$1 gizle",1],[/^Show (.+)$/,"$1 göster",1],[/^Remove goal (.+)$/,"$1 hedefini sil",1],[/^Remove (.+)$/,"$1 çıkar",1],[/^(.+) at \+(\d+)$/,"+$2: $1",1],
+[/^Add the drops of (.+) to Top Drops$/,"$1 drop'larını En İyi Drop'lar'a ekle",1],[/^(.+) \(dungeon runs\)$/,"$1 (zindan turu)",1],[/^Over (.+) of dungeon runs$/,(_,t)=>trS(t)+" zindan süresi üzerinden",1],
+[/^Added (?:(\d+) )?to Progress ✓$/,(_,n)=>(n?n+" tane ":"")+"İlerlemeye eklendi ✓"],[/^Copied: (.+)$/,"Kopyalandı: $1"],
+[/^Exported (\d+) unit prices?\.$/,"$1 birim fiyat dışa aktarıldı."],[/^Imported (\d+) unit prices? from (.+)\.$/,"$2 dosyasından $1 birim fiyat içe aktarıldı."],[/^(.+): no prices found\. Pick a file made with Export Prices\.$/,"$1: fiyat bulunamadı. Fiyatları Dışa Aktar ile yapılmış bir dosya seç."],[/^(.+): no readable loot lines found\.$/,"$1: okunabilir loot satırı bulunamadı."],[/^(\d+) files$/,"$1 dosya"],
+[/^Reconnect (.+)$/,"Tekrar bağlan: $1"],[/^Live · (.+?)(?: · updated (.+))?$/,(_,n,t)=>"Canlı · "+n+(t?" · güncellendi "+t:"")],
+[/^(.+ – .+) · (\d+) dungeons?$/,"$1 · $2 zindan"],[/^Since last Super Elite: (\d+)$/,"Son Super Elite'den beri: $1"],
+[/^Reading(?: picture (\d+\/\d+))? · finding the slots (\d+\/\d+)…$/,(_,p,s)=>"Okunuyor"+(p?" · resim "+p:"")+" · kutular aranıyor "+s+"…"],[/^Reading · item slots (\d+\/\d+)…$/,"Okunuyor · eşya kutuları $1…"],
+[/^(\d+) item slots? read(?:\.| · (\d+) not recognized, sent to the admins so they can add the picture\.)$/,(_,n,u)=>n+" eşya kutusu okundu"+(u?" · "+u+" tanesi tanınmadı, görselini eklemeleri için yöneticilere gönderildi.":".")],
+[/^(\d+) skills?$/,"$1 skill"],[/^Total for (\d+) skills?$/,"$1 skill için toplam"],[/^No skills added for (.+) yet\.$/,"$1 için henüz skill eklenmedi."],[/^(.+) set — click the end level\.$/,"$1 seçildi, şimdi bitiş seviyesine tıkla."],
+[/^slots? ([\d-]+)$/,"slot $1"],[/^Attribute of slot (\d+)$/,"$1. slotun efsunu",1],[/^Tier of slot (\d+)$/,"$1. slotun tier'ı",1],[/^A (.+) takes no exalted attributes$/,"$1 exalted efsun almaz"],[/^No empty slot in slots (.+)$/,"$1. slotlarda boş yer yok"],
+[/^Only normal attributes from Chaos left in slots (.+): they stay$/,"$1. slotlarda sadece Chaos'tan gelen normal efsunlar kaldı, onlar yerinde kalır"],[/^No attribute to re-roll in slots (.+)$/,"$1. slotlarda yeniden atılacak efsun yok"],
+[/^removed (.+) from slot (\d+)$/,"$2. slottan $1 efsununu sildi"],[/^re-rolled slots? ([\d, ]+?)(?: · slot (\d+) came out normal and stays)?$/,(_,a,n)=>a+". slotları yeniden attı"+(n?" · "+n+". slot normal geldi ve yerinde kalıyor":"")],[/^re-rolled (\d+: T.+)$/,"yeniden attı: $1"],
+[/^(.+) is not added yet\. Tell us what its orbs do and it comes next\.$/,"$1 henüz eklenmedi. Orb'larının ne yaptığını söyle, sıradaki o olsun."],[/^– locked for a weapon –$/,"– silahta kilitli –"],[/^(.+) put on the bench$/,"$1 tezgâha kondu"],[/^Colors (\S+) and (\S+)$/,"Renkler: $1 ve $2",1],[/^· unit price$/,"· birim fiyat"]
+];
+const trMem=new Map();
+/* one text in Turkish, or itself */
+function trS(s,lab){
+  const k=(lab?"@":"")+s;let r=trMem.get(k);if(r!==undefined)return r;
+  const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),t=m[2].replace(/\s+/g," ");r=s;
+  if(Object.prototype.hasOwnProperty.call(TRX,t))r=m[1]+TRX[t]+m[3];
+  else for(const [x,y,l] of TRR)if((!l||lab)&&t&&x.test(t)){r=m[1]+t.replace(x,y)+m[3];break}
+  if(trMem.size>20000)trMem.clear();trMem.set(k,r);return r;
+}
+/* for texts drawn into a picture */
+const T_=s=>LG==="tr"?trS(s):s;
+const TRNO=".cpn,.mnn,.dnm,#v-wrapped,#wrD,#wDl,#wDt,#lastDrops,[id^=v-cp],#v-items,#v-admin,script,style,svg",TRA=["title","placeholder","aria-label"],trWas=new WeakMap();   // names, the Control Panel and Wrapped (it has its own two languages)
+/* what the page itself wrote: a text put there by the translation counts as its English one */
+const trEn=n=>{const w=trWas.get(n);return w&&w[1]===n.data?w[0]:n.data};
+function trText(n){
+  const p=n.parentElement;if(!p||!/[A-Za-z]/.test(n.data)||p.closest(TRNO))return;
+  const w=trWas.get(n);if(w&&w[1]===n.data)return;
+  const r=trS(n.data);if(r!==n.data){trWas.set(n,[n.data,r]);n.data=r}
+}
+function trAttr(e,a){
+  const v=e.getAttribute(a);if(!v||e.closest("#v-wrapped,#wrD,[id^=v-cp],#v-items,#v-admin"))return;
+  const w=trWas.get(e)||{};if(w[a]&&w[a][1]===v)return;
+  const r=trS(v,true);if(r!==v){w[a]=[v,r];trWas.set(e,w);e.setAttribute(a,r)}
+}
+function trWalk(root,text,attr){
+  if(root.nodeType===3)return text(root);if(root.nodeType!==1)return;
+  const w=document.createTreeWalker(root,5);for(let n=root;n;n=w.nextNode())if(n.nodeType===3)text(n);else for(const a of TRA)if(n.hasAttribute(a))attr(n,a);
+}
+const trObs=new MutationObserver(l=>{for(const m of l)
+  if(m.type==="characterData")trText(m.target);else if(m.type==="attributes")trAttr(m.target,m.attributeName);else for(const n of m.addedNodes)trWalk(n,trText,trAttr)});
+function setLang(l){
+  LG=l;document.documentElement.lang=l;trObs.disconnect();
+  if(l==="tr"){trWalk(document.body,trText,trAttr);trObs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TRA})}
+  else trWalk(document.body,n=>{const w=trWas.get(n);if(w&&w[1]===n.data)n.data=w[0]},(e,a)=>{const w=trWas.get(e);if(w&&w[a]&&w[a][1]===e.getAttribute(a))e.setAttribute(a,w[a][0])});
+}
+if(LG==="tr")setLang("tr");
+</script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -2240,7 +2380,7 @@ addEventListener("keydown",e=>{
   if(e.key==="F12"||m&&(e.shiftKey||e.altKey)&&/^Key[IJCK]$/.test(c)||m&&c==="KeyU"){e.preventDefault();e.stopPropagation()}
 },true);
 let lgS=null;
-const lgSig=()=>[...document.querySelectorAll("#v-loot .sum b,#v-loot .sum .ph,#ctList .cbox>span,#ctList .cbox>b,#rows td,#rows .cpn")].map(x=>{const i=x.querySelector("input");return i?i.getAttribute("value"):[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join("")}).join("|");
+const lgSig=()=>[...document.querySelectorAll("#v-loot .sum b,#v-loot .sum .ph,#ctList .cbox>span,#ctList .cbox>b,#rows td,#rows .cpn")].map(x=>{const i=x.querySelector("input");return i?i.getAttribute("value"):[...x.childNodes].filter(n=>n.nodeType===3).map(trEn).join("")}).join("|");
 const lgMO=new MutationObserver(()=>{if(lgS===null||lgSig()===lgS)return;$("ctList").dataset.h="";calm=true;draw()});
 [document.querySelector("#v-loot .sum"),$("ctList"),$("rows")].forEach(x=>lgMO.observe(x,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["value"]}));
 function drawHid(){
@@ -2329,17 +2469,17 @@ async function flexPng(rows){
   g.font=ft(800,22);g.fillStyle=C.au;g.textAlign="left";g.fillText("Nihor Loot",P,Y);
   /* the four boxes of the Loot Tracker: Total Value (with per hour), Yang Drop, Material Values, Time Range (with Active Time) */
   Y=P+40;const gap=9,u=(W-2*P-3*gap)/4.5,bw=[u,u,u,1.5*u];let bx=P;
-  const lab=(t,x)=>{g.textAlign="left";g.font=ft(600,11);g.fillStyle=C.mu;g.fillText(t,x,Y+18)};
+  const lab=(t,x)=>{g.textAlign="left";g.font=ft(600,11);g.fillStyle=C.mu;g.fillText(T_(t),x,Y+18)};
   const rg=fd(w.a)+" – "+(fd(w.a).slice(0,10)===fd(w.b).slice(0,10)?fd(w.b).slice(11):fd(w.b));   // same day: the date once
   const val=(t,x,px,mw)=>{g.textAlign="left";g.font=ft(800,px);g.fillStyle=C.au;g.fillText(cut(t,mw),x,Y+42)};
   bw.forEach((bwi,i)=>{
     if(i===0){const gr=g.createLinearGradient(bx,Y,bx+bwi,Y+SH);gr.addColorStop(0,C.au);gr.addColorStop(.55,C.ln);box(bx,Y,bwi,SH,10,C.pn,gr)}else box(bx,Y,bwi,SH,10,C.pn,C.ln);
     const x=bx+11,mw=bwi-22;
-    if(i===0){lab("Total Value",x);val(fv(y+iv),x,20,mw);if(rate>0){g.font=ft(600,11);g.fillStyle=C.mu;g.fillText(cut(fv(rate)+"/h",mw),x,Y+66)}}
+    if(i===0){lab("Total Value",x);val(fv(y+iv),x,20,mw);if(rate>0){g.font=ft(600,11);g.fillStyle=C.mu;g.fillText(cut(T_(fv(rate)+"/h"),mw),x,Y+66)}}
     else if(i===1){lab("Yang Drop",x);val(fv(y),x,17,mw)}
     else if(i===2){lab("Material Values",x);val(fv(iv),x,17,mw)}
-    else{lab("Time Range",x);val(fh(w.h),x,17,mw);g.font=ft(700,10.5);g.fillStyle=C.ink;g.fillText(cut(rg,mw),x,Y+64);
-      g.font=ft(600,11);g.fillStyle=C.mu;const at="Active Time: ";g.fillText(at,x,Y+82);const aw=g.measureText(at).width;g.font=ft(800,11);g.fillStyle=C.au;g.fillText(act?fh(act/60):"–",x+aw,Y+82)}
+    else{lab("Time Range",x);val(T_(fh(w.h)),x,17,mw);g.font=ft(700,10.5);g.fillStyle=C.ink;g.fillText(cut(rg,mw),x,Y+64);
+      g.font=ft(600,11);g.fillStyle=C.mu;const at=T_("Active Time: ");g.fillText(at,x,Y+82);const aw=g.measureText(at).width;g.font=ft(800,11);g.fillStyle=C.au;g.fillText(act?T_(fh(act/60)):"–",x+aw,Y+82)}
     bx+=bwi+gap;
   });
   Y+=SH+14;
@@ -2501,7 +2641,7 @@ $("pick").onchange=()=>loadFile($("pick").files);
 let wrDat=null,wrSg="",wrHid=new Set(ld("wrHidden",[])||[]);   // the lines read, the prices and hidden items the cards were made with, items kept off the cards
 let wrY={},wrO=null,wrI=0,wrL=[],wrBl=null,wrU="",wrRun=0;
 /* the two languages of the cards and the picture; picked after the files are read (item names stay as in the log) */
-let wrLg=ld("wrLang",null)||(/^tr/i.test(navigator.language||"")?"tr":"en");
+let wrLg=ld("wrLang",null)||LG;
 const WRT={
   en:{mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],h:"h",m:"m",
     sub:"Your farming year in a few cards: hours, Yang, drops, portals, and a picture to share.",sel:"Select all log files",
@@ -2813,7 +2953,7 @@ const lvLoad=()=>lvDb("readonly",st=>st.get("log")).catch(()=>null);
 function lvShow(){
   const on=!!lvTm,st=$("lvSt");
   $("lvStop").hidden=!on;
-  $("lvGo").textContent=on?"Change file":lvH?"Reconnect "+lvH.name:"Connect log file";
+  $("lvGo").dataset.on=on?"1":"";$("lvGo").textContent=on?"Change file":lvH?"Reconnect "+lvH.name:"Connect log file";
   st.className=on?"on":"";
   st.textContent=!LVOK?"Live needs Chrome or Edge on a computer.":lvErr&&!on?lvErr:on?"Live · "+lvH.name+(lvAt?" · updated "+new Date(lvAt).toLocaleTimeString("en-GB"):""):"";
 }
@@ -2835,7 +2975,7 @@ async function lvStart(h){
 $("lvGo").onclick=async()=>{
   if(!LVOK)return;
   try{
-    if(lvH&&!lvTm&&$("lvGo").textContent.startsWith("Reconnect")){await lvStart(lvH);return}
+    if(lvH&&!lvTm&&!$("lvGo").dataset.on){await lvStart(lvH);return}
     const [h]=await showOpenFilePicker({types:[{description:"Log file",accept:{"text/plain":[".txt",".log"]}}]});
     if(h)await lvStart(h);
   }catch(e){}   // the picker was closed
@@ -3075,7 +3215,7 @@ function drawSel(){
   const cd=dewOf(cw().n),sel=i=>i===WS||!!cd&&W[i].n===dewName(cd[0],0);
   $("wDl").innerHTML=selOrd().map(([w,i],k)=>`<li role="option" tabindex="-1" data-i="${i}" aria-selected="${sel(i)}" style="--i:${Math.min(k,12)}">${ico(w)}<span>${esc(w.n)}</span></li>`).join("");
 }
-function setOut(el,v){if(el.textContent!==v){el.textContent=v;el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}}
+function setOut(el,v){if(el._v!==v){el._v=el.textContent=v;el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}}
 function drawLv(){
   setOut($("cOut"),"+"+LC);setOut($("dOut"),"+"+LD);
   $("rC").max=$("rD").max=LV;   // the max first, or the value is cut to the old max
@@ -4393,6 +4533,8 @@ function applyZoom(){
 }
 $("zSeg").onclick=e=>{const b=e.target.closest("[data-z]");if(b){ZM=+b.dataset.z;sv("zoom",ZM);applyZoom()}};
 applyZoom();
+const lgBtn=()=>$("lgSeg").querySelectorAll("[data-lg]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lg===LG)));
+lgBtn();$("lgSeg").onclick=e=>{const b=e.target.closest("[data-lg]");if(!b||b.dataset.lg===LG)return;setLang(b.dataset.lg);sv("siteLang",LG);lgBtn();wrLg=LG;sv("wrLang",LG);wrText()};   // Wrapped follows, its own buttons can still differ
 $("barSeg").onclick=e=>{const b=e.target.closest("[data-bar]");if(b&&b.dataset.bar!==BAR){BAR=b.dataset.bar;sv("barType",BAR);applyBar()}};
 function toggleSb(v){
   sbHide=v===undefined?!sbHide:v;
