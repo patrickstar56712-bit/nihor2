@@ -1,8 +1,8 @@
 /* Control Panel: sent by /api/admin to a logged-in browser only, then run on top of index.html (it uses the page's functions and data).
    Its pages are in panel.html, its styles stay in index.html. */
 "use strict";
-Object.assign(V,{admin:"admin","admin/items":"items","admin/upgrade":"cpup","admin/skills":"cpsk","admin/stats":"cpst","admin/screen":"cpsc","admin/keys":"cpdk","admin/loot":"cplt","admin/drops":"cpdr","admin/divine":"cpdv"});
-GROUPS.push(["admin","Control Panel",[["admin/items","Items"],["admin/upgrade","Upgrade Cost"],["admin/skills","Skill Booster"],["admin/stats","Statistics"],["admin/screen","Screen Tracker"],["admin/keys","Dungeon Keys"],["admin/loot","Loot Tracker"],["admin/drops","Drops"],["admin/divine","Divine Simulator"]]]);
+Object.assign(V,{admin:"admin","admin/items":"items","admin/upgrade":"cpup","admin/skills":"cpsk","admin/stats":"cpst","admin/screen":"cpsc","admin/keys":"cpdk","admin/loot":"cplt","admin/drops":"cpdr","admin/prices":"cppr","admin/divine":"cpdv"});
+GROUPS.push(["admin","Control Panel",[["admin/items","Items"],["admin/upgrade","Upgrade Cost"],["admin/skills","Skill Booster"],["admin/stats","Statistics"],["admin/screen","Screen Tracker"],["admin/keys","Dungeon Keys"],["admin/loot","Loot Tracker"],["admin/drops","Drops"],["admin/prices","Prices"],["admin/divine","Divine Simulator"]]]);
 /* called by route() for every page */
 function cpRoute(c,quiet){
   if(c.v==="admin")drawDb();
@@ -14,6 +14,7 @@ function cpRoute(c,quiet){
   if(c.v==="cpdk"&&!quiet)drawDk();
   if(c.v==="cplt"&&!quiet)drawLt();
   if(c.v==="cpdr"&&!quiet)drawDrops();
+  if(c.v==="cppr"&&!quiet)prLoad();
   if(c.v==="cpdv")dvLoad().then(drawCpDv,()=>{$("cdvBody").innerHTML=`<tr><td colspan="4" class="err">The bonus list could not be loaded.</td></tr>`});
 }
 
@@ -60,7 +61,8 @@ document.addEventListener("click",e=>{
     i.disabled=true;
     try{
       const r=await fetch(STATS,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id,name:n})});if(!r.ok)throw await why(r);
-      put(n);document.querySelectorAll("button.ltv").forEach(x=>{if(x.dataset.vid===id)x.outerHTML=vTag(id,n)});   // every place that shows this visitor
+      put(n);if(prL)for(const l of prL)if(l.vid===id)l.who=n;
+      document.querySelectorAll("button.ltv").forEach(x=>{if(x.dataset.vid===id)x.outerHTML=vTag(id,n)});   // every place that shows this visitor
       dbNote(n?`Saved: ${id.slice(0,6)} is ${n}.`:"Name removed.");
     }catch(x){put(old);dbNote("NOT saved ("+(typeof x==="string"?x:"no answer")+").",true)}
   };
@@ -91,6 +93,49 @@ async function drawDrops(){
 }
 $("drQ").oninput=drawDrops;
 $("drF").onclick=e=>{const b=e.target.closest("[data-k]");if(b){drK=b.dataset.k;drawDrops()}};
+
+/* ---------- Prices: the unit prices visitors wrote (api/prices.js), one list per browser ---------- */
+let prL=null,prBy="i",prO=null;   // the lists, by item / by visitor, the open row
+const prDay=t=>new Date(String(t).replace(" ","T")+"Z").toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+async function prLoad(){
+  const b=$("prBody");
+  if(!API){b.innerHTML=`<p class="muted">The prices are collected on the website only.</p>`;return}
+  if(!prL)b.innerHTML=`<p class="muted">Loading…</p>`;
+  try{const r=await fetch("/api/prices",{cache:"no-store"});if(!r.ok)throw await why(r);prL=(await r.json()).lists}
+  catch(e){b.innerHTML=`<p class="err">Could not load the prices (${esc(typeof e==="string"?e:"no answer")}).</p>`;return}
+  prDraw();
+}
+function prDraw(){
+  if(!prL)return;
+  const q=$("prQ").value.trim().toLowerCase(),hit=n=>!q||n.toLowerCase().includes(q),it=n=>`<div class="drn"><div><span>${img(n)}</span>${cpN(esc(n))}</div></div>`;
+  $("prV").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===prBy)));
+  const row=(k,i,tds,inner)=>`<tr data-pr="${esc(k)}" tabindex="0" aria-expanded="${k===prO}"${k===prO?' class="sel"':""} style="--i:${Math.min(i,30)}">${tds}</tr>`+(k===prO?`<tr class="prd"><td colspan="5"><div class="prl">${inner()}</div></td></tr>`:"");
+  const tbl=(t,n,hd,body)=>`<section class="dlc prs"><h2>${t} <small>${f(n)}</small></h2><div class="ltw"><table class="ltt"><thead><tr>${hd.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div></section>`;
+  let h="";
+  if(prBy==="i"){
+    const m=new Map();   // item in lower case -> [name, [[price, list], ...]]
+    for(const l of prL)for(const [n,v] of l.p)if(hit(n)){const k=n.toLowerCase();if(!m.has(k))m.set(k,[n,[]]);m.get(k)[1].push([v,l])}
+    const a=[...m].sort((x,y)=>y[1][1].length-x[1][1].length||x[1][0].localeCompare(y[1][0]));
+    if(a.length)h=tbl("Items",a.length,["Item","Visitors","Lowest","Median","Highest"],a.map(([k,[n,v]],i)=>{
+      v.sort((x,y)=>x[0]-y[0]);const c=v.length,md=c%2?v[c>>1][0]:(v[c/2-1][0]+v[c/2][0])/2;
+      return row(k,i,`<td>${it(n)}</td><td>${c}</td><td>${fv(v[0][0])}</td><td class="y"><b>${fv(md)}</b></td><td>${fv(v[c-1][0])}</td>`,()=>v.map(([p,l])=>`<div>${vTag(l.vid,l.who)}<b>${fv(p)}</b></div>`).join(""))}).join(""));
+  }else{
+    const a=prL.map(l=>[l,l.p.filter(x=>hit(x[0]))]).filter(x=>x[1].length);
+    if(a.length)h=tbl("Visitors",a.length,["Visitor","Prices","Last change"],a.map(([l,p],i)=>
+      row(l.vid,i,`<td>${vTag(l.vid,l.who)}</td><td>${f(p.length)}</td><td>${prDay(l.updated)}</td>`,()=>p.slice().sort((x,y)=>y[1]-x[1]).map(([n,v])=>`<div>${it(n)}<b>${fv(v)}</b></div>`).join(""))).join(""));
+  }
+  $("prBody").innerHTML=h||`<p class="muted">${prL.length?"No price for an item with that name.":"No prices yet: they show here once visitors write some."}</p>`;
+}
+$("prRe").onclick=prLoad;$("prQ").oninput=prDraw;
+$("prV").onclick=e=>{const b=e.target.closest("[data-v]");if(b){prBy=b.dataset.v;prO=null;prDraw()}};
+const prPick=e=>{
+  if(e.target.closest("button,input"))return;   // a visitor's code and an item's name have a click of their own
+  const t=e.target.closest("tr[data-pr]");if(!t)return;
+  if(e.type==="keydown"){if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault()}
+  const k=t.dataset.pr;prO=prO===k?null:k;prDraw();
+  if(e.type==="keydown")[...$("prBody").querySelectorAll("tr[data-pr]")].find(x=>x.dataset.pr===k)?.focus();
+};
+$("prBody").addEventListener("click",prPick);$("prBody").addEventListener("keydown",prPick);
 
 /* ---------- Loot Tracker: the logs visitors loaded (api/logs.js) ---------- */
 async function drawLt(){

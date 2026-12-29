@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-28T18:17:19Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-29T15:48:50Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1122,6 +1122,11 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .drf button{color:var(--r);border-color:color-mix(in srgb,var(--r) 45%,var(--line));padding:6px 12px;font-size:13px;font-weight:700}
 .drf button[aria-pressed=true]{background:color-mix(in srgb,var(--r) 22%,var(--panel));border-color:var(--r)}
 .drf small{color:var(--mute);font-weight:500}
+.prv{display:inline-grid;margin:12px 0}.prs .ltt :is(th,td):not(:first-child){text-align:right}.prs .ltt{font-size:14px}
+.prs tr[data-pr]{cursor:pointer}.prs tr[data-pr]:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}.prs tr.sel{background:var(--hl)}
+.prs .prd td{text-align:left!important;padding:10px 12px}.prl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 18px}
+.prl>div{display:flex;align-items:center;gap:8px;min-width:0}.prl>div>b{margin-left:auto;color:var(--jade)}.prl .drn{min-width:0;overflow-wrap:anywhere}
+@media (max-width:480px){.prs .ltt{font-size:12.5px}.prs .ltt :is(th,td){padding-left:4px;padding-right:4px}}
 #drQ{width:100%;max-width:340px}
 .drs h2 .rr{color:var(--r)}
 .drs .ltt{font-size:14px;table-layout:fixed}.drs .ltt th:first-child{width:52%}.drs .ltt :is(th,td):not(:first-child){text-align:right}
@@ -1717,6 +1722,7 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
       <tbody id="rows"></tbody>
     </table>
   </div>
+  <p class="muted hidp">Unit prices you enter are shared with the site admin.</p>
 </main>
 
 <main id="v-upgrade" hidden>
@@ -1857,7 +1863,7 @@ const TRX={
 "+0 to +50 upgrade cost and craft cost.":"+0'dan +50'ye yükseltme ve craft maliyeti.","Ring craft cost.":"Ring craft maliyeti.","Sigil craft cost.":"Sigil craft maliyeti.","+0 to +9 and craft cost of every dew kind.":"Her dew türünün +0'dan +9'a ve craft maliyeti.","Pet Artifact upgrade cost.":"Pet Artifact yükseltme maliyeti.",
 /* Loot Tracker */
 "Add new log file (you can upload multiple files)":"Yeni log dosyası ekle\n(çoklu ekleyebilirsin)","Select File":"Dosya Seç","No file was selected":"Dosya seçilmedi","Clear":"Temizle","Today":"Bugün","All":"Tümü","Custom":"Özel","Day":"Gün","Start":"Başlangıç","End":"Bitiş","1H":"1 Saat","24H":"24 Saat","7D":"7 Gün",
-"Export Prices":"Fiyatları Dışa Aktar","Import Prices":"Fiyatları İçe Aktar","Save your unit prices to a file you can send to others":"Birim fiyatlarını başkalarına gönderebileceğin bir dosyaya kaydet","Load unit prices from an exported file":"Dışa aktarılmış bir dosyadan birim fiyatları yükle",
+"Unit prices you enter are shared with the site admin.":"Yazdığın birim fiyatlar site yöneticisiyle paylaşılır.","Export Prices":"Fiyatları Dışa Aktar","Import Prices":"Fiyatları İçe Aktar","Save your unit prices to a file you can send to others":"Birim fiyatlarını başkalarına gönderebileceğin bir dosyaya kaydet","Load unit prices from an exported file":"Dışa aktarılmış bir dosyadan birim fiyatları yükle",
 "Advanced Settings":"Gelişmiş Ayarlar","Show hidden drops":"Gizli drop'ları göster","Show every hidden drop again":"Gizlenen bütün drop'ları tekrar göster","Hidden drops still count in every total. Untick one to show it again.":"Gizli drop'lar toplamlara yine sayılır. Tekrar göstermek için işaretini kaldır.",
 "No hidden drops. Use the eye button next to an item to hide it.":"Gizli drop yok. Gizlemek için eşyanın yanındaki göz butonunu kullan.","Untick to show":"Göstermek için işareti kaldır","Content":"İçerik","Total Value":"Toplam Değer","Yang Drop":"Düşen Yang","Material Values":"Materyal Değeri",
 "Active Time":"Aktif Süre","Active Time:":"Aktif Süre:","Time actually spent getting drops":"Gerçekten drop aldığın süre","Time Range":"Zaman Aralığı","Search items":"Eşya ara","kk format: On":"kk: Açık","kk format: Off":"kk: Kapalı","Sort":"Sırala",
@@ -1981,7 +1987,7 @@ const SECAT=[/nataraja|medallion/i,/skill book chest.*\[g-p\]|\[g-p\].*skill boo
 
 /* ---------- storage ---------- */
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
-const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const sv=(k,v)=>{if(k==="lootPrices")prSoon(4e3);try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 
 /* ---------- shared data: Turso through /api/data on Vercel ----------
    Every visitor loads the Control Panel data from the database; after logging in with the
@@ -2127,6 +2133,18 @@ function vid(){   // random id this browser keeps, for counting unique visitors
   if(!/^[0-9a-f-]{36}$/.test(v)){v=crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16));sv("vid",v)}
   return v;
 }
+/* the unit prices written here go to Control Panel -> Prices, for the admins only (the Loot Tracker says so under its table): a few seconds
+   after the last change, once more when the page closes before that, and nothing while they are the same. Not from an admin's browser */
+var prT=0;
+function prSoon(ms){clearTimeout(prT);prT=setTimeout(prSend,ms)}
+function prSend(){
+  clearTimeout(prT);prT=0;
+  if(!API||ADK||ADM||navigator.webdriver)return;
+  const j=JSON.stringify(P);if(j===ld("prSent","{}"))return;
+  try{fetch("/api/prices",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({v:vid(),p:P}),keepalive:j.length<6e4}).then(r=>{if(r.ok)sv("prSent",j)},()=>{})}catch(e){}
+}
+addEventListener("pagehide",()=>{if(prT)prSend()});
+prSoon(4e3);   // prices written on an earlier visit
 function statView(c){
   const p=c.v==="weapons"?c.k.split("/")[1]:c.v;
   if(isCp(c.k)||p===statK)return;

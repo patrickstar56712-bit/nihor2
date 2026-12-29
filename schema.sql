@@ -128,3 +128,7 @@ CREATE TABLE IF NOT EXISTS screen_icons (
   image       TEXT    NOT NULL,              -- 32x32 PNG data URL
   created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Unit prices visitors wrote, one list per browser, for Control Panel -> Prices only (api/prices.js makes it on first use); data = [[item, price], ...]
+CREATE TABLE IF NOT EXISTS price_lists (vid TEXT PRIMARY KEY, created TEXT NOT NULL DEFAULT (datetime('now')),
+  updated TEXT NOT NULL DEFAULT (datetime('now')), data TEXT NOT NULL);
