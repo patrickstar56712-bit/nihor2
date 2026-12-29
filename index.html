@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-29T15:54:48Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-29T20:11:40Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1975,10 +1975,8 @@ if(LG==="tr")setLang("tr");
 const $=id=>document.getElementById(id);
 const MIN=6e4;
 /* Yang drop rule: a Yang entry counts only if it is <= 100kk AND the same drop
-   (log lines within GAP seconds of each other) also contains one of these items. */
+   (log lines within GAP seconds of each other) also holds any other item. Yang on its own is mostly taken out of a shop or a trade. */
 const YMAX=1e8, GAP=2;
-const TRIG=[/^shard$/i,/nataraja/i,/baumsmaragd/i,/stein der dryaden|stone of the dryads/i];
-const isTrig=n=>TRIG.some(r=>r.test(n));
 /* Super Elite: one drop (same GAP clustering) holding at least 3 DIFFERENT items of this list;
    Yang counts as one of them when it is between SEMIN and YMAX. */
 const SEMIN=3e7, SENEED=3;
@@ -2685,14 +2683,14 @@ async function logKeep(txt,name,n,from,to){
     fetch(LOGAPI,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name,n,from,to,vid:vid(),data:btoa(bin)})}).catch(()=>{});
   }catch(e){}
 }
-/* one drop (log lines within GAP seconds) as [name, qty] pairs -> ok: holds a Yang trigger item, se: Super Elite */
+/* one drop (log lines within GAP seconds) as [name, qty] pairs -> ok: holds an item besides Yang, se: Super Elite */
 function dropInfo(list){
   const cat=new Set();
   for(const [n,q] of list){
     if(n==="Yang"){if(q>=SEMIN&&q<=YMAX)cat.add("y")}
     else SECAT.forEach((r,i)=>{if(r.test(n))cat.add(i)});
   }
-  return{ok:list.some(x=>isTrig(x[0])),se:cat.size>=SENEED};
+  return{ok:list.some(x=>x[0]!=="Yang"),se:cat.size>=SENEED};
 }
 const keepDrop=(n,q,ok)=>n!=="Yang"||(ok&&q<=YMAX);   // trades / lone Yang are not farming
 $("pick").onchange=()=>addFiles($("pick").files);
@@ -2765,7 +2763,7 @@ async function wrRead(fs,say){
   }
   return{names,all};
 }
-/* the same rules as the Loot Tracker: a drop = lines within GAP seconds, Yang without a farming drop does not count */
+/* the same rules as the Loot Tracker: a drop = lines within GAP seconds, Yang on its own does not count */
 function wrCalc({names,all}){
   const ys={};
   const of=t=>{const y=new Date(t*MIN).getUTCFullYear();return ys[y]||(ys[y]={y,it:new Map(),mins:new Set(),se:0,jor:0,dv:new Map(),mv:Array(12).fill(0)})};
