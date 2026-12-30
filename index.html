@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-29T20:11:40Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-30T15:33:34Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2539,17 +2539,17 @@ const RX=/^\[(\d\d)\/(\d\d)\/(\d\d)\] \[(\d\d):(\d\d):(\d\d)\]: You receive (\d+
 let LF=[],lfN=null;   // [{f, a: first loot line}], what the last upload did: {rep, upd, bad: file names}
 async function addFiles(fs){
   fs=[...fs||[]];if(!fs.length)return;
-  const rep=[],upd=[],bad=[],nw=[];$("pick").value="";$("dPick").value="";
+  const at=AS,lf=LF,rep=[],upd=[],bad=[],nw=[];$("pick").value="";$("dPick").value="";
   for(const f of fs){
     let t;try{t=(await f.text()).trimEnd()}catch(e){bad.push(f.name);continue}
     const a=(t.split("\n").find(l=>RX.test(l.trim()))||"").trim();if(!a){bad.push(f.name);continue}
-    const c={f:new File([t],f.name,{lastModified:f.lastModified}),a},k=LF.findIndex(x=>x.a===a);
-    if(k<0){LF.push(c);nw.push(c.f);continue}
-    if((await LF[k].f.text()).startsWith(t)){rep.push(f.name);continue}   // the same, or an older copy
-    LF[k]=c;upd.push(f.name);nw.push(c.f);
+    const c={f:new File([t],f.name,{lastModified:f.lastModified}),a},k=lf.findIndex(x=>x.a===a);
+    if(k<0){lf.push(c);nw.push(c.f);continue}
+    if((await lf[k].f.text()).startsWith(t)){rep.push(f.name);continue}   // the same, or an older copy
+    lf[k]=c;upd.push(f.name);nw.push(c.f);
   }
-  lfN={rep,upd,bad};
-  if(nw.length)await loadFile(LF.map(x=>x.f),false,false,nw);else lfShow();
+  if(AS===at)lfN={rep,upd,bad};else SL[at].lfN={rep,upd,bad};
+  if(nw.length)await loadFile(lf.map(x=>x.f),false,false,nw,at);else lfShow();
 }
 function lfShow(){
   const li=a=>a.slice(0,3).map(esc).join(", ")+(a.length>3?` +${a.length-3}`:""),row=(c,t,a)=>a.length?`<p class="${c}"><span>${t}</span> <span class="cpn-n">${li(a)}</span></p>`:"";
@@ -2573,7 +2573,9 @@ async function lfLines(fs){
   return ln.sort((a,b)=>a[0]-b[0]);
 }
 const lfName=fs=>fs.length>1?fs.length+" files":fs[0].name;
-async function loadFile(fs,quiet,adm,sum){   // adm: opened from the Control Panel; sum: which of the files are new (without it, like for the live log, it starts anew)
+/* adm: opened from the Control Panel; sum: which of the files are new (without it, like for the live log, it starts anew);
+   at: whose data this is ("n" uploads, "l" live), also when the other page was opened while the files were being read */
+async function loadFile(fs,quiet,adm,sum,at=AS){
   if(!sum){LF=[];lfN=null}
   fs=fs?fs.length===undefined?[fs]:[...fs]:[];if(!fs.length)return;   // one file or a list of them
   const ln=await lfLines(fs),fl={name:lfName(fs)};
@@ -2601,7 +2603,12 @@ async function loadFile(fs,quiet,adm,sum){   // adm: opened from the Control Pan
   flush();
   $("pick").value="";$("dPick").value="";
   if(!c){if(!quiet)$("msg").textContent=$("dMsg").textContent=fl.name+": no readable loot lines found.";return}
+  const now=AS;slotTo(at);
   X={name:fl.name,from,to,items,rows:Object.values(mp),sup,jor};
+  $("msg").textContent=$("dMsg").textContent="";
+  dlParse(txt,fl.name);
+  rebuild();draw();drawDl();
+  slotTo(now);
   if(!quiet){   // a live re-read is not a new upload
     /* only the new files count as an upload and are kept, not the ones added before them once more */
     const all=!sum||sum.length===fs.length,nl=all?ln:await lfLines(sum);
@@ -2609,9 +2616,6 @@ async function loadFile(fs,quiet,adm,sum){   // adm: opened from the Control Pan
     logKeep(all?txt:nl.map(x=>x[1]).join("\n"),lfName(all?fs:sum),nl.length,Math.floor(nl[0][0]/6e4),Math.floor(nl[nl.length-1][0]/6e4));
     if(!adm)fkCheck(fs);
   }
-  $("msg").textContent=$("dMsg").textContent="";
-  dlParse(txt,fl.name);
-  rebuild();draw();drawDl();
 }
 /* a joke for edited logs: this browser remembers each loaded log as minute -> [lines, checksum] (never sent anywhere). The game only adds
    lines at the end, so when the same log comes back with lines added or changed in its past, a video opens. A log edited before
@@ -3001,8 +3005,8 @@ $("wrS").onclick=async e=>{
    the file handle is kept in IndexedDB, so after a reload one click (the browser asks again) picks it up */
 const LVOK=typeof window.showOpenFilePicker==="function",LVMS=1000;
 /* the live file has its own data: the Loot Tracker and the Detailed page keep the uploaded file (slot "n"), Live shows slot "l" */
-let AS="n";const SL={n:{X:null,DL:null},l:{X:null,DL:null}};
-function slotTo(k){if(k===AS)return;SL[AS]={X,DL};AS=k;({X,DL}=SL[k]);rebuild();draw();drawDl()}
+let AS="n";const SL={n:{X:null,DL:null,LF:[],lfN:null},l:{X:null,DL:null,LF:[],lfN:null}};
+function slotTo(k){if(k===AS)return;SL[AS]={X,DL,LF,lfN};AS=k;({X,DL,LF,lfN}=SL[k]);rebuild();draw();drawDl()}
 let lvH=null,lvTm=0,lvSz=-1,lvMt=0,lvAt=0,lvBusy=false,lvErr="";
 const lvDb=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open("nihorLive",1);q.onupgradeneeded=()=>q.result.createObjectStore("h");
   q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction("h",mode),st=t.objectStore("h"),x=fn(st);t.oncomplete=()=>ok(x&&x.result);t.onerror=()=>no(t.error)}});
