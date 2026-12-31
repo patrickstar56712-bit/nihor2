@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-31T14:42:53Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-31T15:00:34Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1373,6 +1373,45 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 #wrN button:disabled{visibility:hidden}
 #wrD button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.wrc>*{animation:none}#wrD::before{transition:none}}
+/* ---------- the finish on top of the styles above (html:root: it has to win over them) ---------- */
+/* cards: a lit top edge, a faint tint of the accent colour, an arrow one can see */
+html:root .card:not(.hmW){background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--gold) 9%,transparent),transparent 55%),color-mix(in srgb,var(--panel) 88%,transparent);border-color:color-mix(in srgb,var(--ink) 11%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent)}
+html:root .card:not(.hmW):is(:hover,:focus-visible){border-color:color-mix(in srgb,var(--gold) 70%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent),0 14px 30px -12px color-mix(in srgb,var(--gold) 45%,transparent)}
+html:root .card{border-radius:14px}
+html:root .card::after{opacity:.8}
+html:root .card b{letter-spacing:-.01em}
+/* Tools and Upgrade Cost cards: a picture on the left */
+html:root .card.pc{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-content:center;padding:16px 36px 16px 16px;min-height:98px;box-sizing:border-box}
+html:root .card.pc>i.pcI{display:grid;place-items:center;grid-row:1/3;width:44px;height:44px;align-self:center;border-radius:12px;background:color-mix(in srgb,var(--gold) 13%,transparent);border:1px solid color-mix(in srgb,var(--gold) 26%,transparent)}
+html:root .pcI img{max-width:34px;max-height:34px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+html:root .card.pc>b{font-size:17px;align-self:end;margin-bottom:2px}html:root .card.pc>span{align-self:start;line-height:1.35}
+html:root .hmc>img{width:38px;height:38px}
+/* main page: less empty space on top, section titles with a line */
+html:root .hero.hmh{padding:0}
+html:root .hms{margin-top:26px}html:root .hms h2{display:flex;align-items:center;gap:14px}
+html:root .hms h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 45%,transparent),transparent)}
+html:root .hmt i{border-color:color-mix(in srgb,var(--ink) 14%,transparent);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+/* Loot Tracker: one number leads, the rest are quiet; softer content boxes; bigger pictures */
+html:root .pcI{color:color-mix(in srgb,var(--gold) 70%,var(--ink))}
+html:root #v-loot .sum{gap:9px}
+html:root #v-loot .sum>.main .ph{display:block;margin:2px 0 0}
+/* wide: a box is never narrower than its number; the time box takes the rest (fitR makes its date line smaller, then sets .tight) */
+@media (min-width:641px){html:root #v-loot .sum{grid-template-columns:minmax(max-content,1.2fr) minmax(max-content,.9fr) minmax(max-content,.9fr) minmax(0,2.7fr)}html:root #v-loot .sum>div{padding:11px}html:root #v-loot .sum .main b{font-size:23px}
+html:root #v-loot .sum.tight>div{padding:11px 9px}html:root #v-loot .sum.tight .main b{font-size:19px}html:root #v-loot .sum.tight #rngph{white-space:normal;line-height:1.3}}
+html:root #v-loot .sum>.trng{gap:12px;grid-template-columns:auto minmax(0,1fr)}
+html:root #v-loot .sum>div{border-radius:12px;padding:11px 13px;border-color:color-mix(in srgb,var(--ink) 11%,transparent)}
+html:root #v-loot .sum b{color:var(--ink)}
+html:root #v-loot .sum>.main{background:radial-gradient(130% 160% at 0 0,color-mix(in srgb,var(--gold) 26%,var(--panel)),var(--panel) 70%) padding-box,linear-gradient(135deg,var(--gold),color-mix(in srgb,var(--jade) 55%,var(--line))) border-box}
+html:root #v-loot .sum .main b{font-size:25px;line-height:1.15;letter-spacing:-.02em}
+html:root #v-loot .cbox{border-width:1px;border-color:color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 11%,var(--panel));box-shadow:none;padding:6px 11px;border-radius:10px}
+html:root #v-loot .cbox span{font-size:12px}
+html:root #v-loot .seg{border-radius:10px}
+html:root #v-loot .wrap{border-radius:14px;border-color:color-mix(in srgb,var(--ink) 11%,transparent)}
+html:root #v-loot :is(th,td){border-bottom-color:color-mix(in srgb,var(--ink) 7%,transparent)}
+html:root #v-loot tbody tr:last-child td{border-bottom:0}
+html:root #v-loot thead th{padding-top:9px;padding-bottom:9px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+html:root #v-loot tbody .ic{width:26px;height:26px;max-width:none;object-fit:contain}
+html:root #v-loot td input:placeholder-shown,html:root #v-loot td input:not(:focus):not(:hover){border-color:color-mix(in srgb,var(--ink) 10%,transparent)}
 </style>
 </head>
 <body>
@@ -1496,7 +1535,7 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 
 <main id="v-tools" hidden>
   <h1>Tools</h1><p class="sub">Pick a tool.</p>
-  <div class="cards"><a class="card" href="#/tools/loot" style="--i:0"><b>Loot Tracker</b><span>Drop list, values and hourly income from your log file.</span></a><a class="card" href="#/tools/live" style="--i:1"><b>Live Loot Tracker<em class="beta">Beta</em></b><span>Pick your log file once, the Loot Tracker follows it while you play.</span></a><a class="card" href="#/tools/dloot" style="--i:1"><b>Loot Tracker (Detailed)</b><span>Dungeon runs, Super Elites, goals and forecasts from your log file.</span></a><a class="card" href="#/tools/screen" style="--i:2"><b>Screen Tracker<em class="beta">Beta</em></b><span>Upload an inventory screenshot, see the items, their counts and value.</span></a><a class="card" href="#/tools/wrapped" style="--i:3"><b>Nihor Wrapped</b><span>Your farming year from your log files, as cards to click through and share.</span></a></div>
+  <div class="cards"><a class="card pc" href="#/tools/loot" style="--i:0"><i class="pcI" aria-hidden="true"><img src="png/greaterportal.png" alt="" onerror="this.remove()"></i><b>Loot Tracker</b><span>Drop list, values and hourly income from your log file.</span></a><a class="card pc" href="#/tools/live" style="--i:1"><i class="pcI" aria-hidden="true"><img src="png/portalshard.webp" alt="" onerror="this.remove()"></i><b>Live Loot Tracker<em class="beta">Beta</em></b><span>Pick your log file once, the Loot Tracker follows it while you play.</span></a><a class="card pc" href="#/tools/dloot" style="--i:1"><i class="pcI" aria-hidden="true"><img src="png/eliteportal.png" alt="" onerror="this.remove()"></i><b>Loot Tracker (Detailed)</b><span>Dungeon runs, Super Elites, goals and forecasts from your log file.</span></a><a class="card pc" href="#/tools/screen" style="--i:2"><i class="pcI" aria-hidden="true"><img src="png/awakenedemblemchest.webp" alt="" onerror="this.remove()"></i><b>Screen Tracker<em class="beta">Beta</em></b><span>Upload an inventory screenshot, see the items, their counts and value.</span></a><a class="card pc" href="#/tools/wrapped" style="--i:3"><i class="pcI" aria-hidden="true"><img src="png/natarajasmedallion.png" alt="" onerror="this.remove()"></i><b>Nihor Wrapped</b><span>Your farming year from your log files, as cards to click through and share.</span></a></div>
 </main>
 
 <main id="v-wrapped" hidden>
@@ -1725,7 +1764,7 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
 <main id="v-upgrade" hidden>
   <p class="crumb"><a href="#/">← Main Page</a></p>
   <h1>Upgrade Cost</h1><p class="sub">Pick an item type.</p>
-  <div class="cards"><a class="card" href="#/upgrade/weapons" style="--i:0"><b>Weapons<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/jewellery" style="--i:1"><b>Jewellery<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/armour" style="--i:2"><b>Armour<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/helmets" style="--i:3"><b>Helmets<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/shields" style="--i:4"><b>Shields<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/progress" style="--i:6"><b>Progress</b><span>The items and skills you added, and everything they need together.</span></a><a class="card" href="#/upgrade/shoes" style="--i:5"><b>Shoes<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card" href="#/upgrade/talismans" style="--i:5"><b>Talismans<em class="beta">Soon</em></b><span>+0 to +50 upgrade cost and craft cost.</span></a><a class="card" href="#/upgrade/rings" style="--i:5"><b>Rings<em class="beta">Soon</em></b><span>Ring craft cost.</span></a><a class="card" href="#/upgrade/sigils" style="--i:5"><b>Sigils<em class="beta">Soon</em></b><span>Sigil craft cost.</span></a><a class="card" href="#/upgrade/dews" style="--i:5"><b>Dew Upgrade<em class="beta">Soon</em></b><span>+0 to +9 and craft cost of every dew kind.</span></a><a class="card" href="#/upgrade/pet-artifact" style="--i:6"><b>Pet Artifact<em class="beta">Soon</em></b><span>Pet Artifact upgrade cost.</span></a></div>
+  <div class="cards"><a class="card pc" href="#/upgrade/weapons" style="--i:0"><i class="pcI" aria-hidden="true"><img src="png/p450weapon.png" alt="" onerror="this.remove()"></i><b>Weapons<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/jewellery" style="--i:1"><i class="pcI" aria-hidden="true"><img src="png/p50bracelet.png" alt="" onerror="this.remove()"></i><b>Jewellery<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/armour" style="--i:2"><i class="pcI" aria-hidden="true"><img src="png/pieceofbrokenarmor.webp" alt="" onerror="this.remove()"></i><b>Armour<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/helmets" style="--i:3"><i class="pcI" aria-hidden="true"><img src="png/p50helmet.png" alt="" onerror="this.remove()"></i><b>Helmets<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/shields" style="--i:4"><i class="pcI" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l7 2.5v6c0 4.6-3 7.8-7 9.5-4-1.7-7-4.9-7-9.5v-6zM12 7v10M8.5 11h7"/></svg></i><b>Shields<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/progress" style="--i:6"><i class="pcI" aria-hidden="true"><img src="png/paragonscroll.webp" alt="" onerror="this.remove()"></i><b>Progress</b><span>The items and skills you added, and everything they need together.</span></a><a class="card pc" href="#/upgrade/shoes" style="--i:5"><i class="pcI" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h7v8l5 3.2c1.2.8 1.5 1.8 1.5 3.3V20H7zM7 16.5h13M7 7h4"/></svg></i><b>Shoes<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/talismans" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/firetalisman.png" alt="" onerror="this.remove()"></i><b>Talismans<em class="beta">Soon</em></b><span>+0 to +50 upgrade cost and craft cost.</span></a><a class="card pc" href="#/upgrade/rings" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/goldring.png" alt="" onerror="this.remove()"></i><b>Rings<em class="beta">Soon</em></b><span>Ring craft cost.</span></a><a class="card pc" href="#/upgrade/sigils" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/sigilofpower.png" alt="" onerror="this.remove()"></i><b>Sigils<em class="beta">Soon</em></b><span>Sigil craft cost.</span></a><a class="card pc" href="#/upgrade/dews" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/bluedew.png" alt="" onerror="this.remove()"></i><b>Dew Upgrade<em class="beta">Soon</em></b><span>+0 to +9 and craft cost of every dew kind.</span></a><a class="card pc" href="#/upgrade/pet-artifact" style="--i:6"><i class="pcI" aria-hidden="true"><img src="png/petperfume.png" alt="" onerror="this.remove()"></i><b>Pet Artifact<em class="beta">Soon</em></b><span>Pet Artifact upgrade cost.</span></a></div>
 </main>
 
 
@@ -2288,6 +2327,7 @@ function win(){
   }
   return{ok:1,a,b,h};
 }
+if(document.fonts)document.fonts.ready.then(()=>fitR());
 function fitR(){
   const el=$("rngph"),sm=document.querySelector("#v-loot .sum");
   const fit=()=>{let s=11;el.style.fontSize=s+"px";while(el.scrollWidth>el.clientWidth&&s>9){s-=.5;el.style.fontSize=s+"px"}return el.scrollWidth<=el.clientWidth};
@@ -2350,7 +2390,7 @@ function draw(){
   if($("ctList").dataset.h!==ctHtml){$("ctList").dataset.h=ctHtml;$("ctList").innerHTML=ctHtml}
 
   $("rngph").textContent=w.ok?fd(w.a)+" – "+fd(w.b):(EV.length?(w.none?"No data in this range":"Invalid range"):"");
-  fitR();
+  fitR();setTimeout(fitR);   // once more when the Turkish texts, put in right after this, have other widths
 
   const t=$("q").value.trim().toLowerCase();
   $("sort").value=SK;
