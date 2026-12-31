@@ -1,0 +1,2365 @@
+[
+ {
+  "id": "5120",
+  "name": "Bamboo Bell",
+  "plus": "+0 - 9",
+  "type": [
+   "Bell",
+   "Weapon"
+  ],
+  "level": [
+   "75",
+   "75"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "15%",
+    "26%"
+   ],
+   "Attack value": [
+    "103",
+    "357"
+   ],
+   "Magic attack value": [
+    "103",
+    "357"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/5120.webp?v=d3d3fb6eb189a757dd0be60a62ad8d94800745b7c9cf24d5aec5f4dad2b51ce2"
+ },
+ {
+  "id": "2170",
+  "name": "Crow Steel Bow",
+  "plus": "+0 - 9",
+  "type": [
+   "Bow",
+   "Weapon"
+  ],
+  "level": [
+   "75",
+   "75"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "15%",
+    "26%"
+   ],
+   "Attack value": [
+    "103",
+    "357"
+   ],
+   "Magic attack value": [
+    "103",
+    "357"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/2170.webp?v=0fa0297c3c9b0cebf436f62c2edfbf47e16a7e259dc9b094084dc2816079a541"
+ },
+ {
+  "id": "1130",
+  "name": "Devil Wing Chakram",
+  "plus": "+0 - 9",
+  "type": [
+   "Dagger",
+   "Weapon"
+  ],
+  "level": [
+   "75",
+   "75"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "15%",
+    "26%"
+   ],
+   "Attack value": [
+    "103",
+    "357"
+   ],
+   "Magic attack value": [
+    "103",
+    "357"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/1130.webp?v=91c47cbd4f315bbc74166fff193027a96c8dc50833314c6a2551dca39b13b0fe"
+ },
+ {
+  "id": "3160",
+  "name": "Grudge Sword",
+  "plus": "+0 - 9",
+  "type": [
+   "Two-handed",
+   "Weapon"
+  ],
+  "level": [
+   "75",
+   "75"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "25%",
+    "36%"
+   ],
+   "Attack value": [
+    "103",
+    "357"
+   ],
+   "Magic attack value": [
+    "103",
+    "357"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/3160.webp?v=e77d6aa7d3362c2543d2bf129b01d3a5931db44a37b2f78e4074c6ee97011de2"
+ },
+ {
+  "id": "180",
+  "name": "Poison Sword",
+  "plus": "+0 - 9",
+  "type": [
+   "Sword",
+   "Weapon"
+  ],
+  "level": [
+   "75",
+   "75"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "15%",
+    "26%"
+   ],
+   "Attack value": [
+    "103",
+    "357"
+   ],
+   "Magic attack value": [
+    "103",
+    "357"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/180.webp?v=2454494de949d5265672917ba4ba3aed924553970c9563a9b4ea14f171329e71"
+ },
+ {
+  "id": "8500",
+  "name": "Aqua-Breaker",
+  "plus": "+0 - 9",
+  "type": [
+   "Two-handed",
+   "Weapon"
+  ],
+  "level": [
+   "100",
+   "100"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "25%",
+    "25%"
+   ],
+   "Strong against Half Humans": [
+    "0%",
+    "15%"
+   ],
+   "Attack value": [
+    "692",
+    "710"
+   ],
+   "Magic attack value": [
+    "42",
+    "60"
+   ]
+  },
+  "source": [
+   "Solar Blade+9"
+  ],
+  "img": "/assets/catalog/equipment/8500.webp?v=6a27b3f11e272c5b2471e63da2346e9c8c09ad6c4357c038e8ede82024913526"
+ },
+ {
+  "id": "8460",
+  "name": "Aqua-Sword",
+  "plus": "+0 - 9",
+  "type": [
+   "Sword",
+   "Weapon"
+  ],
+  "level": [
+   "100",
+   "100"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "15%",
+    "15%"
+   ],
+   "Strong against Half Humans": [
+    "0%",
+    "15%"
+   ],
+   "Attack value": [
+    "542",
+    "560"
+   ],
+   "Magic attack value": [
+    "42",
+    "60"
+   ]
+  },
+  "source": [
+   "Dark Dragon Sword+9"
+  ],
+  "img": "/assets/catalog/equipment/8460.webp?v=593010082224cd5e0ab0851ee30930401ac711ccfc76999b210eb1661faf61d9"
+ },
+ {
+  "id": "5330",
+  "name": "Dragon Jaw Bell",
+  "plus": "+0 - 9",
+  "type": [
+   "Bell",
+   "Weapon"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "27%",
+    "36%"
+   ],
+   "Strong against Half Humans": [
+    "2%",
+    "20%"
+   ],
+   "Strong against Monsters": [
+    "2%",
+    "20%"
+   ],
+   "Attack value": [
+    "357",
+    "550"
+   ],
+   "Magic attack value": [
+    "357",
+    "550"
+   ]
+  },
+  "source": [
+   "Bamboo Bell+9"
+  ],
+  "img": "/assets/catalog/equipment/5330.webp?v=44f014c0eeb3c04a02ef002f75d69f18fa615ce90a19a10961d8430243f4f533"
+ },
+ {
+  "id": "2160",
+  "name": "Giant Devil Bow",
+  "plus": "+0 - 9",
+  "type": [
+   "Bow",
+   "Weapon"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "27%",
+    "36%"
+   ],
+   "Strong against Half Humans": [
+    "2%",
+    "20%"
+   ],
+   "Strong against Monsters": [
+    "2%",
+    "20%"
+   ],
+   "Attack value": [
+    "357",
+    "550"
+   ],
+   "Magic attack value": [
+    "357",
+    "550"
+   ]
+  },
+  "source": [
+   "Crow Steel Bow+9"
+  ],
+  "img": "/assets/catalog/equipment/2160.webp?v=1d4e8067d788686c0b58212fb9c9428c3918f7077510aa730fedfd66d66086dd"
+ },
+ {
+  "id": "4040",
+  "name": "Soulless Knife",
+  "plus": "+0 - 9",
+  "type": [
+   "Dagger",
+   "Weapon"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "27%",
+    "36%"
+   ],
+   "Strong against Half Humans": [
+    "2%",
+    "20%"
+   ],
+   "Strong against Monsters": [
+    "2%",
+    "20%"
+   ],
+   "Attack value": [
+    "357",
+    "550"
+   ],
+   "Magic attack value": [
+    "357",
+    "550"
+   ]
+  },
+  "source": [
+   "Devil Wing Chakram+9"
+  ],
+  "img": "/assets/catalog/equipment/4040.webp?v=fe9bd50dbafd39ae4900ceaa32b364139c5988025cee45770f77b9ace1bf9cdf"
+ },
+ {
+  "id": "270",
+  "name": "Triton Sword",
+  "plus": "+0 - 9",
+  "type": [
+   "Sword",
+   "Weapon"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "27%",
+    "36%"
+   ],
+   "Strong against Half Humans": [
+    "2%",
+    "20%"
+   ],
+   "Strong against Monsters": [
+    "2%",
+    "20%"
+   ],
+   "Attack value": [
+    "337",
+    "550"
+   ],
+   "Magic attack value": [
+    "337",
+    "550"
+   ]
+  },
+  "source": [
+   "Poison Sword+9"
+  ],
+  "img": "/assets/catalog/equipment/270.webp?v=f3001d6cb0723c04854c6f9a1ac66f2af0691ac8422b3b038e3da8b7b7d0287a"
+ },
+ {
+  "id": "3170",
+  "name": "Yellow Dragon Slayer",
+  "plus": "+0 - 9",
+  "type": [
+   "Two-handed",
+   "Weapon"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "27%",
+    "36%"
+   ],
+   "Strong against Half Humans": [
+    "2%",
+    "20%"
+   ],
+   "Strong against Monsters": [
+    "2%",
+    "20%"
+   ],
+   "Attack value": [
+    "357",
+    "550"
+   ],
+   "Magic attack value": [
+    "357",
+    "550"
+   ]
+  },
+  "source": [
+   "Grudge Sword+9"
+  ],
+  "img": "/assets/catalog/equipment/3170.webp?v=8e1da0582300ffcbef70f4b40b5463d78304c84771e8f9874230536d50244ee1"
+ },
+ {
+  "id": "5340",
+  "name": "Dragon Ghost Bell",
+  "plus": "+0 - 9",
+  "type": [
+   "Bell",
+   "Weapon"
+  ],
+  "level": [
+   "87",
+   "105"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "15%",
+    "15%"
+   ],
+   "Strong against Half Humans": [
+    "2%",
+    "15%"
+   ],
+   "Strong against Monsters": [
+    "1%",
+    "5%"
+   ],
+   "Attack value": [
+    "166",
+    "419"
+   ],
+   "Magic attack value": [
+    "84",
+    "341"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/5340.webp?v=d2c7288e469ec9a4538ad5a4ade92265f1843d3d95d68b60b36440a5a81ecfc7"
+ },
+ {
+  "id": "1340",
+  "name": "Five Element Blade",
+  "plus": "+0 - 9",
+  "type": [
+   "Dagger",
+   "Weapon"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "37%",
+    "42%"
+   ],
+   "Strong against Half Humans": [
+    "22%",
+    "40%"
+   ],
+   "Strong against Monsters": [
+    "22%",
+    "40%"
+   ],
+   "Attack value": [
+    "694",
+    "987"
+   ],
+   "Magic attack value": [
+    "694",
+    "987"
+   ]
+  },
+  "source": [
+   "Soulless Knife+9"
+  ],
+  "img": "/assets/catalog/equipment/1340.webp?v=35d726e145586e72367bc753f83d15db0ffd069f02c866bd6fc838148cd7a749"
+ },
+ {
+  "id": "7370",
+  "name": "Lying Dragon Fan",
+  "plus": "+0 - 9",
+  "type": [
+   "Fan",
+   "Weapon"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "37%",
+    "42%"
+   ],
+   "Strong against Half Humans": [
+    "22%",
+    "40%"
+   ],
+   "Strong against Monsters": [
+    "22%",
+    "40%"
+   ],
+   "Attack value": [
+    "694",
+    "996"
+   ],
+   "Magic attack value": [
+    "694",
+    "987"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/7370.webp?v=2de7c8177caea236cecc65bf37a71a84216189169f72543f61a2483bef151c01"
+ },
+ {
+  "id": "2370",
+  "name": "Phoenix Bow",
+  "plus": "+0 - 9",
+  "type": [
+   "Bow",
+   "Weapon"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "37%",
+    "42%"
+   ],
+   "Strong against Half Humans": [
+    "22%",
+    "40%"
+   ],
+   "Strong against Monsters": [
+    "22%",
+    "40%"
+   ],
+   "Attack value": [
+    "694",
+    "987"
+   ],
+   "Magic attack value": [
+    "694",
+    "987"
+   ]
+  },
+  "source": [
+   "Giant Devil Bow+9"
+  ],
+  "img": "/assets/catalog/equipment/2370.webp?v=d9179b96a0f37f4640b6cbd47944e43e2657267de08908e6f7ae9325eeb7b2e4"
+ },
+ {
+  "id": "460",
+  "name": "Rune Sword",
+  "plus": "+0 - 9",
+  "type": [
+   "Sword",
+   "Weapon"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "37%",
+    "42%"
+   ],
+   "Strong against Half Humans": [
+    "22%",
+    "40%"
+   ],
+   "Strong against Monsters": [
+    "22%",
+    "40%"
+   ],
+   "Attack value": [
+    "694",
+    "987"
+   ],
+   "Magic attack value": [
+    "694",
+    "987"
+   ]
+  },
+  "source": [
+   "Triton Sword+9"
+  ],
+  "img": "/assets/catalog/equipment/460.webp?v=bfeb0061fe125fd653193398dcfd67afad9627cf38fd312df4090a47afcf1e2f"
+ },
+ {
+  "id": "3190",
+  "name": "Solar Blade",
+  "plus": "+0 - 9",
+  "type": [
+   "Two-handed",
+   "Weapon"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "37%",
+    "42%"
+   ],
+   "Strong against Half Humans": [
+    "22%",
+    "40%"
+   ],
+   "Strong against Monsters": [
+    "22%",
+    "40%"
+   ],
+   "Attack value": [
+    "694",
+    "987"
+   ],
+   "Magic attack value": [
+    "694",
+    "987"
+   ]
+  },
+  "source": [
+   "Yellow Dragon Slayer+9"
+  ],
+  "img": "/assets/catalog/equipment/3190.webp?v=42dcaefffa4edc1c92d844100ef0f3008d7fbd1891e5191a5ae358d37b26871c"
+ },
+ {
+  "id": "86100",
+  "name": "Kyanite-Bow",
+  "plus": "+0 - 9",
+  "type": [
+   "Bow",
+   "Weapon"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "43%",
+    "47%"
+   ],
+   "Strong against Half Humans": [
+    "41%",
+    "50%"
+   ],
+   "Strong against Monsters": [
+    "42%",
+    "60%"
+   ],
+   "Attack value": [
+    "1,039",
+    "1,308"
+   ],
+   "Magic attack value": [
+    "1,023",
+    "1,308"
+   ]
+  },
+  "source": [
+   "Phoenix Bow+9"
+  ],
+  "img": "/assets/catalog/equipment/86100.webp?v=7071b4faa41c84097d90988f0f69472ed9b8948187dc1393e6a1bc4d0ecb75ca"
+ },
+ {
+  "id": "5500",
+  "name": "Kyanite Bell",
+  "plus": "+0 - 9",
+  "type": [
+   "Bell",
+   "Weapon"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "43%",
+    "47%"
+   ],
+   "Strong against Half Humans": [
+    "41%",
+    "50%"
+   ],
+   "Strong against Monsters": [
+    "42%",
+    "60%"
+   ],
+   "Attack value": [
+    "923",
+    "1,308"
+   ],
+   "Magic attack value": [
+    "923",
+    "1,308"
+   ]
+  },
+  "source": [
+   "Dragon Ghost Bell+9"
+  ],
+  "img": "/assets/catalog/equipment/5500.webp?v=4b10875d40d730f937b51a61bf2b842f6e876eeaffd9c0b54c7a163f60477030"
+ },
+ {
+  "id": "3500",
+  "name": "Kyanite Blade",
+  "plus": "+0 - 9",
+  "type": [
+   "Two-handed",
+   "Weapon"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "43%",
+    "47%"
+   ],
+   "Strong against Half Humans": [
+    "41%",
+    "50%"
+   ],
+   "Strong against Monsters": [
+    "42%",
+    "60%"
+   ],
+   "Attack value": [
+    "1,023",
+    "1,308"
+   ],
+   "Magic attack value": [
+    "1,023",
+    "1,308"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/3500.webp?v=f48ef250c26187176a3562c3fc52a4d510748b403f3b06faf38e6b4546dc78e9"
+ },
+ {
+  "id": "1500",
+  "name": "Kyanite Dagger",
+  "plus": "+0 - 9",
+  "type": [
+   "Dagger",
+   "Weapon"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "43%",
+    "47%"
+   ],
+   "Strong against Half Humans": [
+    "41%",
+    "50%"
+   ],
+   "Strong against Monsters": [
+    "42%",
+    "60%"
+   ],
+   "Attack value": [
+    "1,023",
+    "1,308"
+   ],
+   "Magic attack value": [
+    "1,023",
+    "1,308"
+   ]
+  },
+  "source": [
+   "Five Element Blade+9"
+  ],
+  "img": "/assets/catalog/equipment/1500.webp?v=33249fd3f8005ec3f7a38a1062387015e7fe5870cfef5ad3d1fc15760e725feb"
+ },
+ {
+  "id": "500",
+  "name": "Kyanite Sword",
+  "plus": "+0 - 9",
+  "type": [
+   "Sword",
+   "Weapon"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "43%",
+    "47%"
+   ],
+   "Strong against Half Humans": [
+    "41%",
+    "50%"
+   ],
+   "Strong against Monsters": [
+    "42%",
+    "60%"
+   ],
+   "Attack value": [
+    "1,023",
+    "1,308"
+   ],
+   "Magic attack value": [
+    "1,023",
+    "1,308"
+   ]
+  },
+  "source": [
+   "Rune Sword+9"
+  ],
+  "img": "/assets/catalog/equipment/500.webp?v=f1aff84814108a2d8fa28cddcbeaffa435b22cd61864e612ae5d80fba7713b08"
+ },
+ {
+  "id": "7500",
+  "name": "Kyanite Fan",
+  "plus": "+0 - 9",
+  "type": [
+   "Fan",
+   "Weapon"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "43%",
+    "47%"
+   ],
+   "Strong against Half Humans": [
+    "41%",
+    "50%"
+   ],
+   "Strong against Monsters": [
+    "42%",
+    "60%"
+   ],
+   "Attack value": [
+    "1,023",
+    "1,308"
+   ],
+   "Magic attack value": [
+    "1,023",
+    "1,308"
+   ]
+  },
+  "source": [
+   "Lying Dragon Fan+9"
+  ],
+  "img": "/assets/catalog/equipment/7500.webp?v=35291855d07d395e167d2b2e6bfc39d00790454e5021ea629e6fd51ce97e9a10"
+ },
+ {
+  "id": "25090",
+  "name": "Dragonfire-Bell",
+  "plus": "+0 - 9",
+  "type": [
+   "Bell",
+   "Weapon"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "48%",
+    "52%"
+   ],
+   "Strong against Half Humans": [
+    "55%",
+    "100%"
+   ],
+   "Strong against Monsters": [
+    "65%",
+    "110%"
+   ],
+   "Attack value": [
+    "1,357",
+    "1,673"
+   ],
+   "Magic attack value": [
+    "1,358",
+    "1,673"
+   ]
+  },
+  "source": [
+   "Kyanite Bell+9"
+  ],
+  "img": "/assets/catalog/equipment/25090.webp?v=6b931b7a4e48cc0f4ab98e802a46afcb8be30ce0eac587009bd97fb48e0a6327"
+ },
+ {
+  "id": "22140",
+  "name": "Dragonfire-Bow",
+  "plus": "+0 - 9",
+  "type": [
+   "Bow",
+   "Weapon"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "48%",
+    "52%"
+   ],
+   "Strong against Half Humans": [
+    "55%",
+    "100%"
+   ],
+   "Strong against Monsters": [
+    "65%",
+    "110%"
+   ],
+   "Attack value": [
+    "1,373",
+    "1,673"
+   ],
+   "Magic attack value": [
+    "1,358",
+    "1,673"
+   ]
+  },
+  "source": [
+   "Kyanite-Bow+9"
+  ],
+  "img": "/assets/catalog/equipment/22140.webp?v=4559f514bae32efef07295b1956e3ab6b8e3cbe6f8c20b6f280ee9138056b7dc"
+ },
+ {
+  "id": "23130",
+  "name": "Dragonfire-Breaker",
+  "plus": "+0 - 9",
+  "type": [
+   "Two-handed",
+   "Weapon"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "48%",
+    "52%"
+   ],
+   "Strong against Half Humans": [
+    "55%",
+    "100%"
+   ],
+   "Strong against Monsters": [
+    "65%",
+    "110%"
+   ],
+   "Attack value": [
+    "1,357",
+    "1,673"
+   ],
+   "Magic attack value": [
+    "1,358",
+    "1,673"
+   ]
+  },
+  "source": [
+   "Kyanite Blade+9"
+  ],
+  "img": "/assets/catalog/equipment/23130.webp?v=883df9783de76269c74ed1ac9fe0b2c9487c1257af953573269581b67eb3e55e"
+ },
+ {
+  "id": "31120",
+  "name": "Dragonfire-Dagger",
+  "plus": "+0 - 9",
+  "type": [
+   "Dagger",
+   "Weapon"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "48%",
+    "52%"
+   ],
+   "Strong against Half Humans": [
+    "55%",
+    "100%"
+   ],
+   "Strong against Monsters": [
+    "65%",
+    "110%"
+   ],
+   "Attack value": [
+    "1,357",
+    "1,673"
+   ],
+   "Magic attack value": [
+    "1,358",
+    "1,673"
+   ]
+  },
+  "source": [
+   "Kyanite Dagger+9"
+  ],
+  "img": "/assets/catalog/equipment/31120.webp?v=3b2471204d26d40885ec1d45354cd06eac1aa5cbc3502bf804ce3e814808049b"
+ },
+ {
+  "id": "20140",
+  "name": "Dragonfire-Sword",
+  "plus": "+0 - 9",
+  "type": [
+   "Sword",
+   "Weapon"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "48%",
+    "52%"
+   ],
+   "Strong against Half Humans": [
+    "55%",
+    "100%"
+   ],
+   "Strong against Monsters": [
+    "65%",
+    "110%"
+   ],
+   "Attack value": [
+    "1,357",
+    "1,673"
+   ],
+   "Magic attack value": [
+    "1,358",
+    "1,673"
+   ]
+  },
+  "source": [
+   "Kyanite Sword+9"
+  ],
+  "img": "/assets/catalog/equipment/20140.webp?v=f9af279a490830964f145cb90d724522e517a4261dd175e5f039283913c3db2f"
+ },
+ {
+  "id": "125090",
+  "name": "Dark Dragon Bell",
+  "plus": "+0 - 9",
+  "type": [
+   "Bell",
+   "Weapon"
+  ],
+  "level": [
+   "P750",
+   "P750"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "53%",
+    "57%"
+   ],
+   "Strong against Half Humans": [
+    "105%",
+    "150%"
+   ],
+   "Strong against Monsters": [
+    "120%",
+    "150%"
+   ],
+   "Attack value": [
+    "1,739",
+    "2,086"
+   ],
+   "Magic attack value": [
+    "1,741",
+    "2,186"
+   ]
+  },
+  "source": [
+   "Dragonfire-Bell+9"
+  ],
+  "img": "/assets/catalog/equipment/125090.webp?v=63fc26b4495e913eaef354739e930477f3856e1af90bbd68ab940c7f97127538"
+ },
+ {
+  "id": "122140",
+  "name": "Dark Dragon Bow",
+  "plus": "+0 - 9",
+  "type": [
+   "Bow",
+   "Weapon"
+  ],
+  "level": [
+   "P750",
+   "P750"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "53%",
+    "57%"
+   ],
+   "Strong against Half Humans": [
+    "105%",
+    "150%"
+   ],
+   "Strong against Monsters": [
+    "120%",
+    "150%"
+   ],
+   "Attack value": [
+    "1,751",
+    "2,086"
+   ],
+   "Magic attack value": [
+    "1,741",
+    "2,186"
+   ]
+  },
+  "source": [
+   "Dragonfire-Bow+9"
+  ],
+  "img": "/assets/catalog/equipment/122140.webp?v=014b372741d37d2e370b500c601b139c401304c157e3a6d4014db6e9f0a4bd5f"
+ },
+ {
+  "id": "123130",
+  "name": "Dark Dragon Breaker",
+  "plus": "+0 - 9",
+  "type": [
+   "Two-handed",
+   "Weapon"
+  ],
+  "level": [
+   "P750",
+   "P750"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "53%",
+    "57%"
+   ],
+   "Strong against Half Humans": [
+    "105%",
+    "150%"
+   ],
+   "Strong against Monsters": [
+    "120%",
+    "150%"
+   ],
+   "Attack value": [
+    "1,739",
+    "2,086"
+   ],
+   "Magic attack value": [
+    "1,741",
+    "2,186"
+   ]
+  },
+  "source": [
+   "Dragonfire-Breaker+9"
+  ],
+  "img": "/assets/catalog/equipment/123130.webp?v=62d0c46c9fdd728035b01833590d70a718023db24c4ab8cfa5f82b87166b20f2"
+ },
+ {
+  "id": "131120",
+  "name": "Dark Dragon Daggers",
+  "plus": "+0 - 9",
+  "type": [
+   "Dagger",
+   "Weapon"
+  ],
+  "level": [
+   "P750",
+   "P750"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "53%",
+    "57%"
+   ],
+   "Strong against Half Humans": [
+    "105%",
+    "150%"
+   ],
+   "Strong against Monsters": [
+    "120%",
+    "150%"
+   ],
+   "Attack value": [
+    "1,739",
+    "2,086"
+   ],
+   "Magic attack value": [
+    "1,741",
+    "2,186"
+   ]
+  },
+  "source": [
+   "Dragonfire-Dagger+9"
+  ],
+  "img": "/assets/catalog/equipment/131120.webp?v=2b8f8a44ce77358cefe1911dd7d6f5f605418986363852724842adb63d03d60f"
+ },
+ {
+  "id": "120140",
+  "name": "Dark Dragon Sword",
+  "plus": "+0 - 9",
+  "type": [
+   "Sword",
+   "Weapon"
+  ],
+  "level": [
+   "P750",
+   "P750"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "53%",
+    "57%"
+   ],
+   "Strong against Half Humans": [
+    "105%",
+    "150%"
+   ],
+   "Strong against Monsters": [
+    "120%",
+    "150%"
+   ],
+   "Attack value": [
+    "1,739",
+    "2,086"
+   ],
+   "Magic attack value": [
+    "1,741",
+    "2,186"
+   ]
+  },
+  "source": [
+   "Dragonfire-Sword+9"
+  ],
+  "img": "/assets/catalog/equipment/120140.webp?v=381c7cd262312c8c29375c4c3b094a0b4ac383adc7a31573ca73f9a53540c6be"
+ },
+ {
+  "id": "8590",
+  "name": "Eden-Bow",
+  "plus": "+0 - 9",
+  "type": [
+   "Bow",
+   "Weapon"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "58%",
+    "62%"
+   ],
+   "Strong against Half Humans": [
+    "155%",
+    "200%"
+   ],
+   "Strong against Monsters": [
+    "155%",
+    "200%"
+   ],
+   "Damage Multiplier": [
+    "0.15%",
+    "1.6%"
+   ],
+   "Attack value": [
+    "2,162",
+    "2,879"
+   ],
+   "Magic attack value": [
+    "2,254",
+    "2,879"
+   ]
+  },
+  "source": [
+   "Dark Dragon Bow+9"
+  ],
+  "img": "/assets/catalog/equipment/8590.webp?v=13ee8022c2bfa12f1f6e26f32674027391ff9d1d2bf7b8beed1d07b21138995c"
+ },
+ {
+  "id": "8510",
+  "name": "Eden-Breaker",
+  "plus": "+0 - 9",
+  "type": [
+   "Two-handed",
+   "Weapon"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "58%",
+    "62%"
+   ],
+   "Strong against Half Humans": [
+    "155%",
+    "200%"
+   ],
+   "Strong against Monsters": [
+    "155%",
+    "200%"
+   ],
+   "Damage Multiplier": [
+    "0.15%",
+    "1.6%"
+   ],
+   "Attack value": [
+    "2,145",
+    "2,879"
+   ],
+   "Magic attack value": [
+    "2,254",
+    "2,879"
+   ]
+  },
+  "source": [
+   "Aqua-Breaker+9",
+   "Dark Dragon Breaker+9"
+  ],
+  "img": "/assets/catalog/equipment/8510.webp?v=1738c77d03d5b05397bb90bf7129a7bd071f0ee4f9a74cd8b7b0b514be2bda2a"
+ },
+ {
+  "id": "8710",
+  "name": "Emerald-Bell",
+  "plus": "+0 - 9",
+  "type": [
+   "Bell",
+   "Weapon"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "58%",
+    "62%"
+   ],
+   "Strong against Half Humans": [
+    "155%",
+    "200%"
+   ],
+   "Strong against Monsters": [
+    "155%",
+    "200%"
+   ],
+   "Damage Multiplier": [
+    "0.15%",
+    "1.6%"
+   ],
+   "Attack value": [
+    "2,145",
+    "2,879"
+   ],
+   "Magic attack value": [
+    "2,254",
+    "2,879"
+   ]
+  },
+  "source": [
+   "Dark Dragon Bell+9"
+  ],
+  "img": "/assets/catalog/equipment/8710.webp?v=c7a49d52bd61c64cc21b0d5b7dbf5534659bfbfc41be42974830f9915e5691a0"
+ },
+ {
+  "id": "8550",
+  "name": "Emerald-Dagger",
+  "plus": "+0 - 9",
+  "type": [
+   "Dagger",
+   "Weapon"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "58%",
+    "62%"
+   ],
+   "Strong against Half Humans": [
+    "155%",
+    "200%"
+   ],
+   "Strong against Monsters": [
+    "155%",
+    "200%"
+   ],
+   "Damage Multiplier": [
+    "0.15%",
+    "1.6%"
+   ],
+   "Attack value": [
+    "2,145",
+    "2,879"
+   ],
+   "Magic attack value": [
+    "2,254",
+    "2,879"
+   ]
+  },
+  "source": [
+   "Dark Dragon Daggers+9"
+  ],
+  "img": "/assets/catalog/equipment/8550.webp?v=f6e04ce14b2834fdb570940e071df3b290114cd842b2b5085cb9f2d82508218d"
+ },
+ {
+  "id": "8470",
+  "name": "Emerald-Sword",
+  "plus": "+0 - 9",
+  "type": [
+   "Sword",
+   "Weapon"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "58%",
+    "62%"
+   ],
+   "Strong against Half Humans": [
+    "155%",
+    "200%"
+   ],
+   "Strong against Monsters": [
+    "155%",
+    "200%"
+   ],
+   "Damage Multiplier": [
+    "0.15%",
+    "1.6%"
+   ],
+   "Attack value": [
+    "2,145",
+    "2,879"
+   ],
+   "Magic attack value": [
+    "2,254",
+    "2,879"
+   ]
+  },
+  "source": [
+   "Aqua-Sword+9"
+  ],
+  "img": "/assets/catalog/equipment/8470.webp?v=a419ea38c05435296d31b878b704d3d0df089e7f7db96242ad5a28eeb0966d2d"
+ },
+ {
+  "id": "11890",
+  "name": "Black Clothing",
+  "plus": "+0 - 9",
+  "type": [
+   "Shaman Armor"
+  ],
+  "level": [
+   "66",
+   "70"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "2%",
+    "20%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/11890.webp?v=6c4c3b99e2f01f83ea8e91bc20a2c6a60bc011c5608af0f8081a442291d3872c"
+ },
+ {
+  "id": "11290",
+  "name": "Black Steel Armor",
+  "plus": "+0 - 9",
+  "type": [
+   "Warrior Armor"
+  ],
+  "level": [
+   "66",
+   "70"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "2%",
+    "20%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/11290.webp?v=f771147a31d9f5d6a598efbf4c0a5282af492201e7d6e34181dd14392a23b4d1"
+ },
+ {
+  "id": "11490",
+  "name": "Black Wind Suit",
+  "plus": "+0 - 9",
+  "type": [
+   "Ninja Armor"
+  ],
+  "level": [
+   "66",
+   "70"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "2%",
+    "20%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/11490.webp?v=34ca1dec327b549736953b61e77397c0edd95027eb5d2d85c344d534fbf3d796"
+ },
+ {
+  "id": "11690",
+  "name": "Magic Plate Armor",
+  "plus": "+0 - 9",
+  "type": [
+   "Sura Armor"
+  ],
+  "level": [
+   "66",
+   "70"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "2%",
+    "20%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/11690.webp?v=83faa4f1211c41f255c218c2fae52b507d0b31a61f50a92b24f63c747d7f9fcc"
+ },
+ {
+  "id": "12030",
+  "name": "Aura Plate Armor",
+  "plus": "+0 - 9",
+  "type": [
+   "Sura Armor"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Max. HP": [
+    "1,000",
+    "2,800"
+   ],
+   "Strong against Monsters": [
+    "2%",
+    "20%"
+   ],
+   "Resistance to Monsters": [
+    "1%",
+    "5%"
+   ]
+  },
+  "source": [
+   "Magic Plate Armor+9"
+  ],
+  "img": "/assets/catalog/equipment/12030.webp?v=6ff61a8a42c4626b8690ffd87c75ee0d18811a4dfc8ba678d31cee877c0b1b7b"
+ },
+ {
+  "id": "12020",
+  "name": "Blue Dragon Suit",
+  "plus": "+0 - 9",
+  "type": [
+   "Ninja Armor"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Max. HP": [
+    "1,000",
+    "2,800"
+   ],
+   "Strong against Monsters": [
+    "2%",
+    "20%"
+   ],
+   "Resistance to Monsters": [
+    "1%",
+    "5%"
+   ]
+  },
+  "source": [
+   "Black Wind Suit+9"
+  ],
+  "img": "/assets/catalog/equipment/12020.webp?v=30add9d09477f5b70ef3a2bf96a9332e9e4e5598764fa2c04e7197ddf8a16d42"
+ },
+ {
+  "id": "12010",
+  "name": "Bluesteel Armor",
+  "plus": "+0 - 9",
+  "type": [
+   "Warrior Armor"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Max. HP": [
+    "1,000",
+    "2,800"
+   ],
+   "Strong against Monsters": [
+    "2%",
+    "20%"
+   ],
+   "Resistance to Monsters": [
+    "1%",
+    "5%"
+   ]
+  },
+  "source": [
+   "Black Steel Armor+9"
+  ],
+  "img": "/assets/catalog/equipment/12010.webp?v=53276d42d435195b0a93bf94f01537a2b5356f5718592641852836d8e6f4bb81"
+ },
+ {
+  "id": "12040",
+  "name": "Dragon Clothing",
+  "plus": "+0 - 9",
+  "type": [
+   "Shaman Armor"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Max. HP": [
+    "1,000",
+    "2,800"
+   ],
+   "Strong against Monsters": [
+    "2%",
+    "20%"
+   ],
+   "Resistance to Monsters": [
+    "1%",
+    "5%"
+   ]
+  },
+  "source": [
+   "Black Clothing+9"
+  ],
+  "img": "/assets/catalog/equipment/12040.webp?v=2dafb665377e340974c7a71ea513327049d118892b973d32fc3674536e7a00d2"
+ },
+ {
+  "id": "20500",
+  "name": "Bone Plated Armor",
+  "plus": "+0 - 9",
+  "type": [
+   "Sura Armor"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Max. HP": [
+    "5,800",
+    "7,600"
+   ],
+   "Strong against Monsters": [
+    "22%",
+    "40%"
+   ],
+   "Resistance to Monsters": [
+    "6%",
+    "8%"
+   ]
+  },
+  "source": [
+   "Aura Plate Armor+9"
+  ],
+  "img": "/assets/catalog/equipment/20500.webp?v=ed40b9cdc89dcbe3d1cbfc31c2182b9e6215c98c637bb08b81679e70febe9a36"
+ },
+ {
+  "id": "20000",
+  "name": "Devil's Horn Armor",
+  "plus": "+0 - 9",
+  "type": [
+   "Warrior Armor"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Max. HP": [
+    "5,800",
+    "7,600"
+   ],
+   "Strong against Monsters": [
+    "22%",
+    "40%"
+   ],
+   "Resistance to Monsters": [
+    "6%",
+    "8%"
+   ]
+  },
+  "source": [
+   "Bluesteel Armor+9"
+  ],
+  "img": "/assets/catalog/equipment/20000.webp?v=f6c58b6d03915296e7b516606152c272d9a8dd284342fddd0e0d80517c301767"
+ },
+ {
+  "id": "20250",
+  "name": "Dragon Rider Suit",
+  "plus": "+0 - 9",
+  "type": [
+   "Ninja Armor"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Max. HP": [
+    "5,800",
+    "7,600"
+   ],
+   "Strong against Monsters": [
+    "22%",
+    "40%"
+   ],
+   "Resistance to Monsters": [
+    "6%",
+    "8%"
+   ]
+  },
+  "source": [
+   "Blue Dragon Suit+9"
+  ],
+  "img": "/assets/catalog/equipment/20250.webp?v=873324d3928fe178effeb1a2fb98bab9bcffa0749fcb269f151f4e7c29ddab91"
+ },
+ {
+  "id": "20750",
+  "name": "Golden Clothing",
+  "plus": "+0 - 9",
+  "type": [
+   "Shaman Armor"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Max. HP": [
+    "5,800",
+    "7,600"
+   ],
+   "Strong against Monsters": [
+    "22%",
+    "40%"
+   ],
+   "Resistance to Monsters": [
+    "6%",
+    "8%"
+   ]
+  },
+  "source": [
+   "Dragon Clothing+9"
+  ],
+  "img": "/assets/catalog/equipment/20507.webp?v=a0353888a8cd06c29e5575f3bbbd688654be81d3aba2ab2d80dba87f7a0f1eb9"
+ },
+ {
+  "id": "12080",
+  "name": "Kyanite Clothing",
+  "plus": "+0 - 9",
+  "type": [
+   "Shaman Armor"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Max. HP": [
+    "8,000",
+    "12,000"
+   ],
+   "Strong against Monsters": [
+    "42%",
+    "60%"
+   ],
+   "Resistance to Monsters": [
+    "9%",
+    "12%"
+   ]
+  },
+  "source": [
+   "Golden Clothing+9"
+  ],
+  "img": "/assets/catalog/equipment/12080.webp?v=1067c0c3df6077b07578727bb4963f3e8701eac33c9a03292edaca36923b5c41"
+ },
+ {
+  "id": "12070",
+  "name": "Kyanite Harness",
+  "plus": "+0 - 9",
+  "type": [
+   "Sura Armor"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Max. HP": [
+    "8,000",
+    "12,000"
+   ],
+   "Strong against Monsters": [
+    "42%",
+    "60%"
+   ],
+   "Resistance to Monsters": [
+    "9%",
+    "12%"
+   ]
+  },
+  "source": [
+   "Bone Plated Armor+9"
+  ],
+  "img": "/assets/catalog/equipment/12070.webp?v=12e779c933cd4e44e13b086a7f7a123aa956ecf12e4867802d004c2c3bd3e686"
+ },
+ {
+  "id": "12050",
+  "name": "Kyanite Plate Armour",
+  "plus": "+0 - 9",
+  "type": [
+   "Warrior Armor"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Max. HP": [
+    "8,000",
+    "12,000"
+   ],
+   "Strong against Monsters": [
+    "42%",
+    "60%"
+   ],
+   "Resistance to Monsters": [
+    "9%",
+    "12%"
+   ]
+  },
+  "source": [
+   "Devil's Horn Armor+9"
+  ],
+  "img": "/assets/catalog/equipment/12050.webp?v=4f87bee20af5dc9bef159bb182a203f2f18ef6160d10edfbf42e9565113129b0"
+ },
+ {
+  "id": "12060",
+  "name": "Kyanite Suit",
+  "plus": "+0 - 9",
+  "type": [
+   "Ninja Armor"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Max. HP": [
+    "8,000",
+    "12,000"
+   ],
+   "Strong against Monsters": [
+    "42%",
+    "60%"
+   ],
+   "Resistance to Monsters": [
+    "9%",
+    "12%"
+   ]
+  },
+  "source": [
+   "Dragon Rider Suit+9"
+  ],
+  "img": "/assets/catalog/equipment/12060.webp?v=f53bd7c198885a2ed00fedf2d8032e07f078c91f2e28ee8164f749b00044744a"
+ },
+ {
+  "id": "20820",
+  "name": "Blood Moon Suit",
+  "plus": "+0 - 9",
+  "type": [
+   "Ninja Armor"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Max. HP": [
+    "12,000",
+    "17,000"
+   ],
+   "Strong against Monsters": [
+    "62%",
+    "80%"
+   ],
+   "Resistance to Monsters": [
+    "13%",
+    "16%"
+   ]
+  },
+  "source": [
+   "Kyanite Suit+9"
+  ],
+  "img": "/assets/catalog/equipment/20820.webp?v=86290311daa8d9d4f62dd9e1b5f6cc0111e4a447910e88525e5eaa7b832e0d71"
+ },
+ {
+  "id": "20840",
+  "name": "Fire Clothing",
+  "plus": "+0 - 9",
+  "type": [
+   "Shaman Armor"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Max. HP": [
+    "12,000",
+    "17,000"
+   ],
+   "Strong against Monsters": [
+    "62%",
+    "80%"
+   ],
+   "Resistance to Monsters": [
+    "13%",
+    "16%"
+   ]
+  },
+  "source": [
+   "Kyanite Clothing+9"
+  ],
+  "img": "/assets/catalog/equipment/20840.webp?v=f72e43572913a834ebc6cb7d72b51ab7e3dafc61d7ff6a7968676a050dac7295"
+ },
+ {
+  "id": "20830",
+  "name": "Hellrider Armor",
+  "plus": "+0 - 9",
+  "type": [
+   "Sura Armor"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Max. HP": [
+    "12,000",
+    "17,000"
+   ],
+   "Strong against Monsters": [
+    "62%",
+    "80%"
+   ],
+   "Resistance to Monsters": [
+    "13%",
+    "16%"
+   ]
+  },
+  "source": [
+   "Kyanite Harness+9"
+  ],
+  "img": "/assets/catalog/equipment/20830.webp?v=5c0b2ce23cc467e45d296370d925fc215cb2e3ead4823bf12f31ebcd543fb770"
+ },
+ {
+  "id": "20810",
+  "name": "Magma Glow Armor",
+  "plus": "+0 - 9",
+  "type": [
+   "Warrior Armor"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Max. HP": [
+    "12,000",
+    "17,000"
+   ],
+   "Strong against Monsters": [
+    "62%",
+    "80%"
+   ],
+   "Resistance to Monsters": [
+    "13%",
+    "16%"
+   ]
+  },
+  "source": [
+   "Kyanite Plate Armour+9"
+  ],
+  "img": "/assets/catalog/equipment/20810.webp?v=60b82a2dc1fdb57835ef06a5e0110ae3dad0091678d46700ad1927a88f403a4a"
+ },
+ {
+  "id": "55140",
+  "name": "Dark Dragon-Armour",
+  "plus": "+0 - 9",
+  "type": [
+   "Warrior Armor"
+  ],
+  "level": [
+   "P950",
+   "P950"
+  ],
+  "stats": {
+   "Max. HP": [
+    "17,850",
+    "22,000"
+   ],
+   "Strong against Monsters": [
+    "82%",
+    "100%"
+   ],
+   "Resistance to Monsters": [
+    "17%",
+    "20%"
+   ]
+  },
+  "source": [
+   "Magma Glow Armor+9"
+  ],
+  "img": "/assets/catalog/equipment/55140.webp?v=c4b0f7cde7a842934c1ab2c7468bd75fe3dc0751136eb1bb5122d50743fd3bf3"
+ },
+ {
+  "id": "55170",
+  "name": "Dark Dragon-Clothing",
+  "plus": "+0 - 9",
+  "type": [
+   "Shaman Armor"
+  ],
+  "level": [
+   "P950",
+   "P950"
+  ],
+  "stats": {
+   "Max. HP": [
+    "17,850",
+    "22,000"
+   ],
+   "Strong against Monsters": [
+    "82%",
+    "100%"
+   ],
+   "Resistance to Monsters": [
+    "17%",
+    "20%"
+   ]
+  },
+  "source": [
+   "Fire Clothing+9"
+  ],
+  "img": "/assets/catalog/equipment/55170.webp?v=a72512bffab9cc9dfb8aa5e68ef68bda54e3bafc09e93b5708c0dd463248ed6b"
+ },
+ {
+  "id": "55160",
+  "name": "Dark Dragon-Plate Armour",
+  "plus": "+0 - 9",
+  "type": [
+   "Sura Armor"
+  ],
+  "level": [
+   "P950",
+   "P950"
+  ],
+  "stats": {
+   "Max. HP": [
+    "17,850",
+    "22,000"
+   ],
+   "Strong against Monsters": [
+    "82%",
+    "100%"
+   ],
+   "Resistance to Monsters": [
+    "17%",
+    "20%"
+   ]
+  },
+  "source": [
+   "Hellrider Armor+9"
+  ],
+  "img": "/assets/catalog/equipment/55160.webp?v=5635b9b562da9e599d78d6f1e7a957a1a55b0ddb66829adf566344fdff029b33"
+ },
+ {
+  "id": "55150",
+  "name": "Dark Dragon-Suit",
+  "plus": "+0 - 9",
+  "type": [
+   "Ninja Armor"
+  ],
+  "level": [
+   "P950",
+   "P950"
+  ],
+  "stats": {
+   "Max. HP": [
+    "17,850",
+    "22,000"
+   ],
+   "Strong against Monsters": [
+    "82%",
+    "100%"
+   ],
+   "Resistance to Monsters": [
+    "17%",
+    "20%"
+   ]
+  },
+  "source": [
+   "Blood Moon Suit+9"
+  ],
+  "img": "/assets/catalog/equipment/55150.webp?v=0bef0da6fe7490917a4be1a1f2737ccbe79d88b214712dae61504a6fc8e778d5"
+ },
+ {
+  "id": "120810",
+  "name": "Hydro-Armor",
+  "plus": "+0 - 9",
+  "type": [
+   "Warrior Armor"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Max. HP": [
+    "24,000",
+    "60,000"
+   ],
+   "Strong against Monsters": [
+    "104%",
+    "140%"
+   ],
+   "Resistance to Monsters": [
+    "21%",
+    "24%"
+   ]
+  },
+  "source": [
+   "Dark Dragon-Armour+9"
+  ],
+  "img": "/assets/catalog/equipment/120810.webp?v=53f69d71c706a2275f9e44f2697d1e6522057f9f642ceac47855628dcfe88b48"
+ },
+ {
+  "id": "155170",
+  "name": "Hydro-Cloak",
+  "plus": "+0 - 9",
+  "type": [
+   "Shaman Armor"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Max. HP": [
+    "24,000",
+    "60,000"
+   ],
+   "Strong against Monsters": [
+    "104%",
+    "140%"
+   ],
+   "Resistance to Monsters": [
+    "21%",
+    "24%"
+   ]
+  },
+  "source": [
+   "Dark Dragon-Clothing+9"
+  ],
+  "img": "/assets/catalog/equipment/155170.webp?v=62d74aa4d8ce62448ff71f482bd1935b75a817f274ad38c876d68216e472e7c0"
+ },
+ {
+  "id": "120830",
+  "name": "Hydro-Plate Amor",
+  "plus": "+0 - 9",
+  "type": [
+   "Sura Armor"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Max. HP": [
+    "24,000",
+    "60,000"
+   ],
+   "Strong against Monsters": [
+    "104%",
+    "140%"
+   ],
+   "Resistance to Monsters": [
+    "21%",
+    "24%"
+   ]
+  },
+  "source": [
+   "Dark Dragon-Plate Armour+9"
+  ],
+  "img": "/assets/catalog/equipment/120830.webp?v=14a1d669cfe0688c67dea932f43cfdc281fba6cd678c4dcc2f2c5bb63f0e0f0e"
+ },
+ {
+  "id": "120820",
+  "name": "Hydro-Suit",
+  "plus": "+0 - 9",
+  "type": [
+   "Ninja Armor"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Max. HP": [
+    "24,000",
+    "60,000"
+   ],
+   "Strong against Monsters": [
+    "104%",
+    "140%"
+   ],
+   "Resistance to Monsters": [
+    "21%",
+    "24%"
+   ]
+  },
+  "source": [
+   "Dark Dragon-Suit+9"
+  ],
+  "img": "/assets/catalog/equipment/120820.webp?v=693bd150dc6adfe53088a62164a139c878b506d2f1723d6fe229d74388e46804"
+ },
+ {
+  "id": "12520",
+  "name": "Castle Helmet",
+  "plus": "+0 - 9",
+  "type": [
+   "Sura Helmet"
+  ],
+  "level": [
+   "41",
+   "41"
+  ],
+  "stats": {},
+  "source": [],
+  "img": "/assets/catalog/equipment/12520.webp?v=0d72165608d17ca29d3048f51c2d0379c6f137e5987dd9ed8c4f9d9c850553b5"
+ },
+ {
+  "id": "12240",
+  "name": "Ghost Mask Sallet",
+  "plus": "+0 - 9",
+  "type": [
+   "Warrior Helmet"
+  ],
+  "level": [
+   "41",
+   "41"
+  ],
+  "stats": {},
+  "source": [],
+  "img": "/assets/catalog/equipment/12240.webp?v=5d50066497e74497112c31f1f0bec1ab213c6e2d52add7d9e88853e77b05c902"
+ },
+ {
+  "id": "12380",
+  "name": "Steel Hood",
+  "plus": "+0 - 9",
+  "type": [
+   "Ninja Helmet"
+  ],
+  "level": [
+   "41",
+   "41"
+  ],
+  "stats": {},
+  "source": [],
+  "img": "/assets/catalog/equipment/12380.webp?v=0a67cf1635bb2146518b27c59aee4022b33cc43e14bfa2e534a481aec627913d"
+ },
+ {
+  "id": "12660",
+  "name": "Sunlight Hat",
+  "plus": "+0 - 9",
+  "type": [
+   "Shaman Helmet"
+  ],
+  "level": [
+   "41",
+   "41"
+  ],
+  "stats": {},
+  "source": [],
+  "img": "/assets/catalog/equipment/12660.webp?v=47213ad2909b9d66598d1975f6bbc4196d2989ce6f4de3b2632f6687ea2dd3b0"
+ },
+ {
+  "id": "12260",
+  "name": "Fear Mask",
+  "plus": "+0 - 9",
+  "type": [
+   "Helmet"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "1%",
+    "10%"
+   ]
+  },
+  "source": [
+   "Ghost Mask Sallet+9",
+   "Steel Hood+9",
+   "Castle Helmet+9",
+   "Sunlight Hat+9"
+  ],
+  "img": "/assets/catalog/equipment/12260.webp?v=46f302bf6d7ff7ea80c8ec13e14f0bfe1e7cc35b5adf0a1f7c1bb3673d545a0a"
+ }
+]

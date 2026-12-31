@@ -9,7 +9,7 @@ import { minify as minJs } from "terser";
 const OUT = "dist";
 /* not part of the website: functions (Vercel builds api/ itself), tools, data exports, secrets */
 const SKIP = new Set(["api", "node_modules", ".git", ".vercel", OUT, "bot", "bot.zip", "pathofjinteia", "schema.sql", "package.json", "package-lock.json",
-  "nihor-items.json", "nihor-bonuses.json", "nihor-icons (2).json", ".gitignore", ".vercelignore", ".env", "vercel.json",
+  "nihor-items.json", "equipment.json", "nihor-bonuses.json", "nihor-icons (2).json", ".gitignore", ".vercelignore", ".env", "vercel.json",
   "projects", "aram", "pixelhunt"]);   // the last three: closed for now, see .vercelignore
 
 fs.rmSync(OUT, { recursive: true, force: true });

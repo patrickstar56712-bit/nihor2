@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-31T15:00:34Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-31T15:20:31Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -904,6 +904,9 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .dewt button{display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:10px;font-weight:700}
 .dewt button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
 .dewt img{width:26px;height:26px;object-fit:contain}
+.eqt button{padding:6px 12px 6px 8px;text-align:left;font-size:13px}.eqt button span{display:grid;line-height:1.25}.eqt small{font-weight:500;font-size:11px;color:var(--mute)}
+.eqt img{width:32px;height:32px;max-width:none;margin:0}
+.eqn{margin:0 0 6px;font-weight:600}.eqw{margin:8px 0 0;font-size:13px}
 .tier.tM{--c:var(--gold)}.tier.tG{--c:var(--teal)}.tier.tP{--c:var(--vio)}
 .sktot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 4px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--gold) 7%,transparent)}
 .sktot small{flex-basis:100%;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
@@ -1841,6 +1844,7 @@ html:root #v-loot td input:placeholder-shown,html:root #v-loot td input:not(:foc
       <input type="range" id="rD" min="0" max="9" step="1" aria-label="Destination level">
       <div class="ticks" id="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
     </div>
+    <div class="dewt eqt" id="eqT" role="group" aria-label="Item kind" hidden></div>
     <div class="dewt" id="dewT" role="group" aria-label="Dew kind" hidden></div>
     <div class="info" id="info"></div>
   </section>
@@ -1923,7 +1927,7 @@ const TRX={
 "Upgrade Cost":"Gelişim Maliyeti","Progress List":"İlerleme Listesi","← Progress List":"← İlerleme Listesi","← Upgrade Cost":"← Gelişim Maliyeti","Upgrade Level":"Yükseltme Seviyesi","Lower current level":"Mevcut seviyeyi düşür","Raise current level":"Mevcut seviyeyi yükselt","Current Level":"Mevcut Seviye","Current level":"Mevcut seviye","Lower destination level":"Hedef seviyeyi düşür","Raise destination level":"Hedef seviyeyi yükselt","Destination Level":"Hedef Seviye","Destination level":"Hedef seviye","Dew kind":"Dew türü",
 "Upgrade Details":"Yükseltme Detayları","Open edit material count mode":"Materyal adetlerini düzenle","Close edit material count mode":"Düzenlemeyi kapat","Save this item to the Progress List":"Bu eşyayı İlerleme Listesi'ne kaydet","+ Add progress":"+ İlerlemeye ekle","Yang Cost :":"Yang Maliyeti :","Material Cost :":"Materyal Maliyeti :","Total Cost :":"Toplam Maliyet :",
 "Fail times":"Fail sayısı","Upgrade chance":"Yükseltme şansı","Write the unit price":"Birim fiyatı yaz","Unit :":"Birim :","Total :":"Toplam :","Craft cost is included":"Craft maliyeti dahil","Tick Craft above to include this cost":"Bu maliyeti eklemek için yukarıdan Craft'ı işaretle","No craft materials entered.":"Craft materyali girilmemiş.","No materials entered for this step.":"Bu adım için materyal girilmemiş.",
-"No materials for this range. Open edit material count mode to add them.":"Bu aralık için materyal yok. Eklemek için düzenleme modunu aç.","Pick a destination level above the current level.":"Mevcut seviyeden yüksek bir hedef seviye seç.","No stats yet. Use Edit stats to enter what this weapon gives at each level.":"Henüz stat yok. Her seviyede ne verdiğini girmek için Statları düzenle'yi kullan.","Edit stats":"Statları düzenle",
+"No materials for this range. Open edit material count mode to add them.":"Bu aralık için materyal yok. Eklemek için düzenleme modunu aç.","Pick a destination level above the current level.":"Mevcut seviyeden yüksek bir hedef seviye seç.","No stats yet. Use Edit stats to enter what this weapon gives at each level.":"Henüz stat yok. Her seviyede ne verdiğini girmek için Statları düzenle'yi kullan.","Item kind":"Eşya türü","The upgrade cost of this item is not known yet.":"Bu eşyanın gelişim maliyeti henüz bilinmiyor.","Edit stats":"Statları düzenle",
 "Stats of":"Statlar:","per level":"(her seviye için)","Stat":"Stat","e.g. Attack Value":"örn. Attack Value","Stat name":"Stat adı","Remove stat":"Statı sil","+ Add stat":"+ Stat ekle","Done":"Tamam","Material":"Materyal","Material name":"Materyal adı","Remove material":"Materyali sil","+ Add material":"+ Materyal ekle","Nothing to add: pick levels or Craft":"Eklenecek bir şey yok: seviye veya Craft seç",
 /* Progress List */
 "Everything you added with + Add progress, and what it all needs together.":"+ İlerlemeye ekle ile eklediğin her şey ve hepsine toplam ne gerektiği.","Clear all":"Hepsini temizle","Click again to clear all":"Hepsini silmek için tekrar tıkla","Nothing added yet. Press":"Henüz bir şey eklenmedi. Bir Gelişim Maliyeti sayfasında veya Skill Booster'da maliyetin altındaki","under the cost on an Upgrade Cost page or in the Skill Booster.":"butonuna bas.","All together":"Tüm Eşyalar","Remove from the Progress List":"İlerleme Listesi'nden çıkar",
@@ -2073,6 +2077,9 @@ function dbApply(d,force){
     /* built-in items added after the database list was made: shown once, and an admin browser saves them there */
     for(const n of DEFNEW[c]||[])if(!done.includes(c+"/"+n)&&!l.some(w=>String(w.n).toLowerCase()===n.toLowerCase())){
       const x=DEFS[c].find(w=>w.n===n);if(x){l.push(fixW(JSON.parse(JSON.stringify(x))));setTimeout(()=>dbQueue(c))}}
+    /* the P levels of EQN: shown to everyone until the database has any of them (an admin browser saves them there); after that it decides */
+    const eq=(DEFS[c]||[]).filter(x=>EQN.includes(x.n));
+    if(eq.length&&!eq.some(x=>l.some(w=>String(w.n).toLowerCase()===x.n.toLowerCase()))){for(const x of eq)l.push(fixW(JSON.parse(JSON.stringify(x))));setTimeout(()=>dbQueue(c))}
     const f={};for(const w of ld(UPG(c),[])||[])if(w&&w.n)f[String(w.n).toLowerCase()]=w.f;
     sv(UPG(c),l.map(w=>({...w,f:f[w.n.toLowerCase()]||[]})));
     for(const x of DEFS[c]||[])if(!done.includes(c+"/"+x.n))done.push(c+"/"+x.n);   // the database decides which items exist
@@ -3202,6 +3209,35 @@ const p450J=n=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:15e7,m:[{n:"Shard",c:4500}
 /* P450 shield and helmet share one craft (P50 +9 -> P450 +0); their +0 to +9 costs are not known yet */
 const p450S=n=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:25e7,m:[{n:"Shard",c:4500},{n:"Blue Meteor splinter",c:32},{n:"Polished blue Citrin",c:30},
   {n:"Talikos Magical Fire",c:20},{n:"Midnight Potion",c:150},{n:"Nataraja's Medallion",c:75}]}});
+/* the real weapons and armours of each P level (from equipment.json): s = stats [name, at +0, at +9], k = [kind, name, stats that differ].
+   Only +0 and +9 are known. Their pictures are png/<slug of the name>.webp */
+const EQ={
+ "P50 Weapon":{s:[["Attack Speed","37%","42%"],["Strong against Half Humans","22%","40%"],["Strong against Monsters","22%","40%"],["Attack value","694","987"],["Magic attack value","694","987"]],
+  k:[["Sword","Rune Sword"],["Two-handed","Solar Blade"],["Bow","Phoenix Bow"],["Dagger","Five Element Blade"],["Fan","Lying Dragon Fan",[["Attack value","694","996"]]]]},
+ "P200 Weapon":{s:[["Attack Speed","43%","47%"],["Strong against Half Humans","41%","50%"],["Strong against Monsters","42%","60%"],["Attack value","1,023","1,308"],["Magic attack value","1,023","1,308"]],
+  k:[["Sword","Kyanite Sword"],["Two-handed","Kyanite Blade"],["Bow","Kyanite-Bow",[["Attack value","1,039","1,308"]]],["Dagger","Kyanite Dagger"],["Bell","Kyanite Bell",[["Attack value","923","1,308"],["Magic attack value","923","1,308"]]],["Fan","Kyanite Fan"]]},
+ "P450 Weapon":{s:[["Attack Speed","48%","52%"],["Strong against Half Humans","55%","100%"],["Strong against Monsters","65%","110%"],["Attack value","1,357","1,673"],["Magic attack value","1,358","1,673"]],
+  k:[["Sword","Dragonfire-Sword"],["Two-handed","Dragonfire-Breaker"],["Bow","Dragonfire-Bow",[["Attack value","1,373","1,673"]]],["Dagger","Dragonfire-Dagger"],["Bell","Dragonfire-Bell"]]},
+ "P750 Weapon":{s:[["Attack Speed","53%","57%"],["Strong against Half Humans","105%","150%"],["Strong against Monsters","120%","150%"],["Attack value","1,739","2,086"],["Magic attack value","1,741","2,186"]],
+  k:[["Sword","Dark Dragon Sword"],["Two-handed","Dark Dragon Breaker"],["Bow","Dark Dragon Bow",[["Attack value","1,751","2,086"]]],["Dagger","Dark Dragon Daggers"],["Bell","Dark Dragon Bell"]]},
+ "P1250 Weapon":{s:[["Attack Speed","58%","62%"],["Strong against Half Humans","155%","200%"],["Strong against Monsters","155%","200%"],["Damage Multiplier","0.15%","1.6%"],["Attack value","2,145","2,879"],["Magic attack value","2,254","2,879"]],
+  k:[["Sword","Emerald-Sword"],["Two-handed","Eden-Breaker"],["Bow","Eden-Bow",[["Attack value","2,162","2,879"]]],["Dagger","Emerald-Dagger"],["Bell","Emerald-Bell"]]},
+ "P50 Armour":{s:[["Max. HP","5,800","7,600"],["Strong against Monsters","22%","40%"],["Resistance to Monsters","6%","8%"]],
+  k:[["Warrior","Devil's Horn Armor"],["Ninja","Dragon Rider Suit"],["Sura","Bone Plated Armor"],["Shaman","Golden Clothing"]]},
+ "P200 Armour":{s:[["Max. HP","8,000","12,000"],["Strong against Monsters","42%","60%"],["Resistance to Monsters","9%","12%"]],
+  k:[["Warrior","Kyanite Plate Armour"],["Ninja","Kyanite Suit"],["Sura","Kyanite Harness"],["Shaman","Kyanite Clothing"]]},
+ "P450 Armour":{s:[["Max. HP","12,000","17,000"],["Strong against Monsters","62%","80%"],["Resistance to Monsters","13%","16%"]],
+  k:[["Warrior","Magma Glow Armor"],["Ninja","Blood Moon Suit"],["Sura","Hellrider Armor"],["Shaman","Fire Clothing"]]},
+ "P950 Armour":{s:[["Max. HP","17,850","22,000"],["Strong against Monsters","82%","100%"],["Resistance to Monsters","17%","20%"]],
+  k:[["Warrior","Dark Dragon-Armour"],["Ninja","Dark Dragon-Suit"],["Sura","Dark Dragon-Plate Armour"],["Shaman","Dark Dragon-Clothing"]]},
+ "P1250 Armour":{s:[["Max. HP","24,000","60,000"],["Strong against Monsters","104%","140%"],["Resistance to Monsters","21%","24%"]],
+  k:[["Warrior","Hydro-Armor"],["Ninja","Hydro-Suit"],["Sura","Hydro-Plate Amor"],["Shaman","Hydro-Cloak"]]}};
+const EQN=["P200 Weapon","P750 Weapon","P1250 Weapon","P450 Armour","P950 Armour","P1250 Armour"];   // items added with them; upgrade costs not known yet
+const eqNew=c=>EQN.filter(n=>n.endsWith(c)).map(n=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:0,m:[]}}));
+let eqSel=(v=>v&&typeof v==="object"?v:{})(ld("upKind",{}));   // "P50 Weapon" -> the picked one's name
+const eqOf=w=>{const e=Object.hasOwn(EQ,w.n)?EQ[w.n]:null;return e&&(e.k.find(k=>k[1]===eqSel[w.n])||e.k[0])};
+const eqPic=w=>(eqOf(w)||[0,w.n])[1];
+const eqStats=w=>{const k=eqOf(w);return k?EQ[w.n].s.map(s=>(k[2]||[]).find(x=>x[0]===s[0])||s):[]};
 const DEFS={weapons:[{n:"P50 Weapon",y:[1e6,12e5,14e5,16e5,18e5,2e6,22e5,24e5,26e5],
     m:[{n:"Shard",c:[450,600,750,900,1050,1200,1350,1500,1650]},{n:"Violett Tasman",c:[90,100,110,120,130,140,140,150,160]},
        {n:"Red Taskal",c:[0,0,2,3,4,4,4,5,6]},{n:"Red Owlbile",c:[0,0,0,0,0,1,1,2,3]},{n:"Red Uranium",c:[0,0,0,0,0,0,0,5,10]},
@@ -3212,11 +3248,11 @@ const DEFS={weapons:[{n:"P50 Weapon",y:[1e6,12e5,14e5,16e5,18e5,2e6,22e5,24e5,26
        {n:"Nataraja's Medallion",c:[25,28,31,34,37,40,43,46,60]},{n:"Artifact of the Undead",c:[500,750,1000,1250,1500,1750,2000,2250,5500]},
        {n:"Dragonfire Stone",c:[0,0,0,0,0,0,15,20,25]}],
     a:[],cr:{y:25e7,m:[{n:"Shard",c:4500},{n:"Red Meteor splinter",c:35},{n:"Polished red Citrin",c:40},{n:"Talikos Magical Fire",c:20},
-      {n:"Midnight Potion",c:150},{n:"Nataraja's Medallion",c:75}]}}],
+      {n:"Midnight Potion",c:150},{n:"Nataraja's Medallion",c:75}]}},...eqNew("Weapon")],
   dews:DEW_C.flatMap(c=>DEW_T.map((_,t)=>({n:dewName(c,t),y:Array(LV).fill(0),m:[],a:[],cr:{y:0,m:[]}})))  ,
   helmets:[p50H("P50 Helmet"),p200A("P200 Helmet"),p450S("P450 Helmet")],shields:[p50H("P50 Shield"),p450S("P450 Shield")],shoes:[p450J("P450 Shoes")],"pet-artifact":PAS.map(petArt),sigils:SIG.map(n=>({n,y:Array(9).fill(0),m:[],a:[],cr:sigCr(n)})),rings:[ringC("Ring of Flame","Eternal Fire"),ringC("Ring of Ice","Eternal Ice")],talismans:[talCore,...TAL.map(([n,y])=>TALS[n]?talE(n,TALS[n],y):({n:n+" Talisman",y:Array(50).fill(0),m:[],a:[],cr:{y,m:[{n:"Shard",c:y/1e4}]}}))],   // the shoes craft is the P450 jewellery one
   
-  armour:[p50H("P50 Armour"),p200A("P200 Armour")],
+  armour:[p50H("P50 Armour"),p200A("P200 Armour"),...eqNew("Armour")],
   jewellery:[p50J("P50 Necklace"),p50J("P50 Bracelet"),p50J("P50 Earring"),
   p200J("P200 Citrine Earring"),p200J("P200 Necklace"),p200J("P200 Bracelet"),
   p450J("P450 Earring"),p450J("P450 Necklace"),p450J("P450 Bracelet")]};
@@ -3254,7 +3290,7 @@ function loadCat(c){
   if(add.length){
     /* a never-touched list holding only the placeholder "Jewellery 1" gets the built-in items instead */
     if(W.length===1&&/^\w+ 1$/.test(W[0].n)&&!W[0].y.some(Boolean)&&W[0].m.every(m=>m.n==="Blessing Scroll"))W=[];
-    for(const d of add){if(!W.some(x=>x.n.trim().toLowerCase()===d.n.toLowerCase()))W.push(fixW(JSON.parse(JSON.stringify(d))));done.push(CAT+"/"+d.n)}
+    for(const d of add){if(!W.some(x=>x.n.trim().toLowerCase()===d.n.toLowerCase()))W.push(fixW(JSON.parse(JSON.stringify(d))));if(!(API&&EQN.includes(d.n)))done.push(CAT+"/"+d.n)}   // those of EQN: dbApply marks them, or the database list would drop them
     sv("defAdded",done);sv(K("upgW"),W);
   }
   /* P450 Weapon was first saved with a placeholder material name and rounded "19k" shard counts */
@@ -3291,7 +3327,7 @@ const crX=()=>crOn||coreOnly();
 /* items listed in natural name order (P50, P200, P450 ...); W keeps its saved order and indexes */
 const wOrd=()=>W.map((w,i)=>[w,i]).sort((a,b)=>a[0].n.localeCompare(b[0].n,"en",{numeric:true,sensitivity:"base"}));
 const saveW=()=>{sv(K("upgW"),W);dbQueue(CAT)};
-const ico=(w,l)=>`<span class="wico"><i>${esc((w.n.trim()[0]||"?").toUpperCase())}</i>${w.im?`<img src="${esc(w.im)}" alt="">`:img(w.n)}${l==null?"":`<b>+${l}</b>`}</span>`;
+const ico=(w,l)=>`<span class="wico"><i>${esc((w.n.trim()[0]||"?").toUpperCase())}</i>${w.im?`<img src="${esc(w.im)}" alt="">`:img(eqPic(w))}${l==null?"":`<b>+${l}</b>`}</span>`;
 /* shrink an uploaded picture to fit 128px so it stays small in localStorage */
 function shrinkImg(file,cb){
   const u=URL.createObjectURL(file),im=new Image();
@@ -3314,7 +3350,7 @@ const rangeMats=()=>{
 
 const selOrd=()=>CAT==="dews"?wOrd().filter(([w])=>{const d=dewOf(w.n);return!d||!d[1]}):wOrd();
 function drawSel(){
-  drawDewT();
+  drawDewT();drawEqT();
   $("wSel").innerHTML=wOrd().map(([w,i])=>`<option value="${i}"${i===WS?" selected":""}>${esc(w.n)}</option>`).join("");
   $("wIc").innerHTML=ico(cw());
   $("wDt").textContent=cw().n;
@@ -3343,11 +3379,13 @@ function drawInfo(){
   const w=cw(),el=$("info");
   el.classList.toggle("editing",aEd);
   if(!aEd){
-    const list=w.a.filter(a=>a.n.trim());
-    el.innerHTML=`${ico(w,LD)}<div class="ib"><p class="it">${esc(w.n)} <b>+${LC} to +${LD}</b></p>`+
+    const list=w.a.filter(a=>a.n.trim()),eq=list.length?[]:eqStats(w),kd=eqOf(w);   // typed stats win over the built-in ones
+    el.innerHTML=`${ico(w,LD)}<div class="ib"><p class="it">${esc(w.n)} <b>+${LC} to +${LD}</b></p>${kd?`<p class="eqn">${esc(kd[1])}</p>`:""}`+
+      (eq.length?`<ul>${eq.map(([n,a,b],i)=>`<li style="--i:${i}">${esc(n)} : <small>+0</small> <s>${esc(a)}</s> → <small>+9</small> <b class="val">${esc(b)}</b></li>`).join("")}</ul>`:
       (list.length?`<ul>${list.map((a,i)=>{const v0=a.v[LC].trim(),v1=a.v[LD].trim();
         return `<li style="--i:${i}">${esc(a.n)} : ${LC!==LD&&v0&&v0!==v1?`<s>${esc(v0)}</s> → `:""}<b class="val">${esc(v1||"–")}</b></li>`}).join("")}</ul>`
-      :`<p class="muted">No stats yet. Use Edit stats to enter what this weapon gives at each level.</p>`)+
+      :`<p class="muted">No stats yet. Use Edit stats to enter what this weapon gives at each level.</p>`))+
+      (EQN.includes(w.n)&&!w.y.some(Boolean)&&!w.m.length?`<p class="muted eqw">The upgrade cost of this item is not known yet.</p>`:"")+
       `</div><button class="eb" data-x="aEdit">Edit stats</button>`;
     return;
   }
@@ -3456,7 +3494,7 @@ $("dets").addEventListener("click",e=>{
 });
 function drawDet(){
   const w=cw(),el=$("dets"),rows=[];
-  const pic=w.im?`<img src="${w.im}" alt="">`:img(w.n);   // shown only: pictures are not uploaded here
+  const pic=w.im?`<img src="${w.im}" alt="">`:img(eqPic(w));   // shown only: pictures are not uploaded here
   for(let i=LC;i<(coreOnly()?LC:LD);i++)rows.push(`<div class="mrow" style="--i:${i-LC}"><div class="dim${w.im?" has":""}"><span>${pic}</span><b>+${i+1}</b></div><div class="dchips" id="dc${i}">${detChips(i)}</div>${uboH(i)}<div class="ycol" id="dy${i}">${detYang(i)}</div>`+
     `<div class="fst"><small>Fail times</small><div><button data-fs="${i}" data-s="-1" aria-label="One less fail at +${i}"${w.f[i]?"":" disabled"}>−</button><input data-f="${i}" value="${w.f[i]||""}" placeholder="0" inputmode="numeric" aria-label="Fail times at +${i}"><button data-fs="${i}" data-s="1" aria-label="One more fail at +${i}">+</button></div></div></div>`);
   if(rows.length||coreOnly()){
@@ -3503,6 +3541,13 @@ function drawDewT(){
   el.innerHTML=DEW_T.map((l,t)=>{const i=dewIdx(dewName(d[0],t));return`<button data-dt="${t}" aria-pressed="${t===d[1]}"${i<0?" disabled":""}>${img(dewName(d[0],t))}<span>${t===1&&d[0]==="White"?"Enhanced":l}</span></button>`}).join("");
 }
 $("dewT").onclick=e=>{const b=e.target.closest("[data-dt]"),d=dewOf(cw().n);if(!b||!d)return;const i=dewIdx(dewName(d[0],+b.dataset.dt));if(i>=0&&i!==WS){WS=i;sv(K("upgSel"),WS);drawW()}};
+/* the weapons or armours of a P level: they share the cost, the picked one's picture and stats are shown */
+function drawEqT(){
+  const w=cw(),k=eqOf(w),el=$("eqT");el.hidden=!k;if(!k)return;
+  el.innerHTML=EQ[w.n].k.map((x,i)=>`<button data-eq="${i}" aria-pressed="${x===k}" title="${esc(x[0])}">${img(x[1])}<span>${esc(x[1])}<small>${esc(x[0])}</small></span></button>`).join("");
+}
+$("eqT").onclick=e=>{const b=e.target.closest("[data-eq]"),w=cw();if(!b||!eqOf(w))return;const i=b.dataset.eq;
+  eqSel[w.n]=EQ[w.n].k[i][1];sv("upKind",eqSel);drawSel();drawInfo();drawDet();$("eqT").children[i].focus({preventScroll:true})};
 /* animated item picker: drives the hidden #wSel so the rest of the code is unchanged */
 let ddTm=0;
 const ddIsOpen=()=>$("wDb").getAttribute("aria-expanded")==="true";
@@ -3766,7 +3811,7 @@ const pgAdd=e=>{if(!e.y&&!e.m.length)return false;PG.push({id:Date.now().toStrin
 /* the open Upgrade Cost item: its picked levels and, with Craft ticked, its craft cost */
 function pgFromW(){
   const w=cw();
-  return pgAdd({k:CATS[CAT][1],n:w.n,s:coreOnly()?"Craft":(LD>LC?`+${LC} → +${LD}`:"")+(crOn?(LD>LC?" · ":"")+"Craft":""),ic:w.n,im:w.im||"",y:yangCost(),m:rangeMats().map(([n,c])=>[n,c])})?1:0;
+  return pgAdd({k:CATS[CAT][1],n:w.n,s:coreOnly()?"Craft":(LD>LC?`+${LC} → +${LD}`:"")+(crOn?(LD>LC?" · ":"")+"Craft":""),ic:eqPic(w),im:w.im||"",y:yangCost(),m:rangeMats().map(([n,c])=>[n,c])})?1:0;
 }
 /* every picked skill with levels or Craft becomes its own entry */
 function pgFromSk(){
