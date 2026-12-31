@@ -2361,5 +2361,2272 @@
    "Sunlight Hat+9"
   ],
   "img": "/assets/catalog/equipment/12260.webp?v=46f302bf6d7ff7ea80c8ec13e14f0bfe1e7cc35b5adf0a1f7c1bb3673d545a0a"
+ },
+ {
+  "id": "12710",
+  "name": "Dragonscale Helmet",
+  "plus": "+0 - 9",
+  "type": [
+   "Helmet"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "12%",
+    "30%"
+   ],
+   "Attack Value": [
+    "90",
+    "230"
+   ],
+   "Magical Attack Value": [
+    "90",
+    "230"
+   ]
+  },
+  "source": [
+   "Fear Mask+9"
+  ],
+  "img": "/assets/catalog/equipment/12710.webp?v=b2306a5b029ddceb879034898141154c2cab7dc4b43be4d19af688a8879685d3"
+ },
+ {
+  "id": "8250",
+  "name": "Citrine Helmet",
+  "plus": "+0 - 9",
+  "type": [
+   "Helmet"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "32%",
+    "50%"
+   ],
+   "Attack Value": [
+    "245",
+    "400"
+   ],
+   "Magical Attack Value": [
+    "245",
+    "400"
+   ]
+  },
+  "source": [
+   "Dragonscale Helmet+9"
+  ],
+  "img": "/assets/catalog/equipment/8250.webp?v=8a1bbe9aef4c957d691dc46d79fa36165498bba80cf05b5c6c5b81f59a3b3d22"
+ },
+ {
+  "id": "8240",
+  "name": "Zircon Helmet",
+  "plus": "+0 - 9",
+  "type": [
+   "Helmet"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "52%",
+    "70%"
+   ],
+   "Attack Value": [
+    "420",
+    "620"
+   ],
+   "Magical Attack Value": [
+    "420",
+    "620"
+   ]
+  },
+  "source": [
+   "Citrine Helmet+9"
+  ],
+  "img": "/assets/catalog/equipment/8240.webp?v=1473b61ba3c7df829cec276609c8b90db4c0e30695c16a4956acc7fd4481af9f"
+ },
+ {
+  "id": "118240",
+  "name": "Kunzite Helmet",
+  "plus": "+0 - 9",
+  "type": [
+   "Helmet"
+  ],
+  "level": [
+   "P750",
+   "P750"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "72%",
+    "90%"
+   ],
+   "Attack Value": [
+    "655",
+    "880"
+   ],
+   "Magical Attack Value": [
+    "655",
+    "880"
+   ]
+  },
+  "source": [
+   "Zircon Helmet+9"
+  ],
+  "img": "/assets/catalog/equipment/118240.webp?v=985915c29268117f54103956011796209e61d46f72a0f48ab3f58dd32054d261"
+ },
+ {
+  "id": "128240",
+  "name": "Pyrite Helmet",
+  "plus": "+0 - 9",
+  "type": [
+   "Helmet"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "95%",
+    "113%"
+   ],
+   "Attack Value": [
+    "925",
+    "1,200"
+   ],
+   "Magical Attack Value": [
+    "925",
+    "1,200"
+   ]
+  },
+  "source": [
+   "Kunzite Helmet+9"
+  ],
+  "img": "/assets/catalog/equipment/128240.webp?v=abd1a2680cc809f5e8b2f790b229e56f779d3d9570be13b7b3eb94d42f01ea63"
+ },
+ {
+  "id": "14200",
+  "name": "Heaven's Tear Bracelet",
+  "plus": "+0 - 9",
+  "type": [
+   "Bracelet"
+  ],
+  "level": [
+   "54",
+   "54"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "1%",
+    "10%"
+   ],
+   "Chance of critical hit": [
+    "1%",
+    "10%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/14200.webp?v=c891da3245b65d4603fb02b239bd9a40390e0f6053e692df147ba9b1d25d26e3"
+ },
+ {
+  "id": "14220",
+  "name": "Red Steel Bracelet",
+  "plus": "+0 - 9",
+  "type": [
+   "Bracelet"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "11%",
+    "20%"
+   ],
+   "Chance of critical hit": [
+    "11%",
+    "20%"
+   ],
+   "Strong against Monsters": [
+    "1%",
+    "4%"
+   ]
+  },
+  "source": [
+   "Heaven's Tear Bracelet+9"
+  ],
+  "img": "/assets/catalog/equipment/14220.webp?v=5982ad37eec5e7e3e70f2ac3b066c9342b5536598665a8e04709997159b65746"
+ },
+ {
+  "id": "14500",
+  "name": "Gold Steel Bracelet",
+  "plus": "+0 - 9",
+  "type": [
+   "Bracelet"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "21%",
+    "30%"
+   ],
+   "Chance of critical hit": [
+    "21%",
+    "30%"
+   ],
+   "Strong against Monsters": [
+    "5%",
+    "14%"
+   ],
+   "Attack Value": [
+    "90",
+    "230"
+   ],
+   "Magical Attack Value": [
+    "90",
+    "230"
+   ]
+  },
+  "source": [
+   "Red Steel Bracelet+9"
+  ],
+  "img": "/assets/catalog/equipment/14500.webp?v=123b8d9c79a4c4aec1ecb64c8345dd148f3dd790aed4edd33be1341bdfbc4454"
+ },
+ {
+  "id": "8400",
+  "name": "Citrine Bracelet",
+  "plus": "+0 - 9",
+  "type": [
+   "Bracelet"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "31%",
+    "40%"
+   ],
+   "Chance of critical hit": [
+    "31%",
+    "40%"
+   ],
+   "Strong against Monsters": [
+    "15%",
+    "24%"
+   ],
+   "Attack Value": [
+    "245",
+    "400"
+   ],
+   "Magical Attack Value": [
+    "245",
+    "400"
+   ]
+  },
+  "source": [
+   "Gold Steel Bracelet+9"
+  ],
+  "img": "/assets/catalog/equipment/8400.webp?v=ec64ef75725fe2d986706e5cda8958d7c9e4e8c7b2cc142495504fa9de08d019"
+ },
+ {
+  "id": "8390",
+  "name": "Zircon Bracelet",
+  "plus": "+0 - 9",
+  "type": [
+   "Bracelet"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "41%",
+    "50%"
+   ],
+   "Chance of critical hit": [
+    "41%",
+    "50%"
+   ],
+   "Strong against Monsters": [
+    "26%",
+    "44%"
+   ],
+   "Attack Value": [
+    "420",
+    "620"
+   ],
+   "Magical Attack Value": [
+    "420",
+    "620"
+   ]
+  },
+  "source": [
+   "Citrine Bracelet+9"
+  ],
+  "img": "/assets/catalog/equipment/8390.webp?v=4fefe62a74160858a716710acd10ab2c8fd9832a3761bced150345e6f58de273"
+ },
+ {
+  "id": "118390",
+  "name": "Kunzite Bracelet",
+  "plus": "+0 - 9",
+  "type": [
+   "Bracelet"
+  ],
+  "level": [
+   "P750",
+   "P750"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "51%",
+    "60%"
+   ],
+   "Chance of critical hit": [
+    "51%",
+    "60%"
+   ],
+   "Strong against Monsters": [
+    "46%",
+    "64%"
+   ],
+   "Attack Value": [
+    "655",
+    "880"
+   ],
+   "Magical Attack Value": [
+    "655",
+    "880"
+   ]
+  },
+  "source": [
+   "Zircon Bracelet+9"
+  ],
+  "img": "/assets/catalog/equipment/118390.webp?v=6dcf901cc0619f3ac73206ce2b7a22bbc826380c3d779ed4dc71cc667491e3c3"
+ },
+ {
+  "id": "128390",
+  "name": "Pyrite Bracelet",
+  "plus": "+0 - 9",
+  "type": [
+   "Bracelet"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Attack Speed": [
+    "65%",
+    "74%"
+   ],
+   "Chance of critical hit": [
+    "65%",
+    "74%"
+   ],
+   "Strong against Monsters": [
+    "70%",
+    "88%"
+   ],
+   "Attack Value": [
+    "925",
+    "1,200"
+   ],
+   "Magical Attack Value": [
+    "925",
+    "1,200"
+   ]
+  },
+  "source": [
+   "Kunzite Bracelet+9"
+  ],
+  "img": "/assets/catalog/equipment/128390.webp?v=e4b413ee11e7d0c0855fba594bc8da1b2d8a61e256dc0ce6a9bdad7f58bcf07a"
+ },
+ {
+  "id": "16200",
+  "name": "Heaven's Tear Necklace",
+  "plus": "+0 - 9",
+  "type": [
+   "Necklace"
+  ],
+  "level": [
+   "54",
+   "54"
+  ],
+  "stats": {
+   "Casting Speed": [
+    "1%",
+    "10%"
+   ],
+   "% Chance for piercing Hits": [
+    "1%",
+    "10%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/16200.webp?v=f48eac0bf299889fa705c6b85e7ae2e5bfd9d372a9aabab8f881b330be4dbd73"
+ },
+ {
+  "id": "16220",
+  "name": "Red Steel Necklace",
+  "plus": "+0 - 9",
+  "type": [
+   "Necklace"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Casting Speed": [
+    "11%",
+    "20%"
+   ],
+   "Average Damage (AVG)": [
+    "1%",
+    "10%"
+   ],
+   "Skill Damage (SD)": [
+    "1%",
+    "10%"
+   ]
+  },
+  "source": [
+   "Heaven's Tear Necklace+9"
+  ],
+  "img": "/assets/catalog/equipment/16220.webp?v=6f39bdbe4858a31a056c3fb43a59ba1b5afb6034c760c4347cb6739b1eb4d645"
+ },
+ {
+  "id": "16500",
+  "name": "Gold Steel Necklace",
+  "plus": "+0 - 9",
+  "type": [
+   "Necklace"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Casting Speed": [
+    "22%",
+    "40%"
+   ],
+   "Average Damage (AVG)": [
+    "11%",
+    "20%"
+   ],
+   "Skill Damage (SD)": [
+    "11%",
+    "20%"
+   ],
+   "Attack Value": [
+    "90",
+    "230"
+   ],
+   "Magical Attack Value": [
+    "90",
+    "230"
+   ]
+  },
+  "source": [
+   "Red Steel Necklace+9"
+  ],
+  "img": "/assets/catalog/equipment/16500.webp?v=989db8ad28795fa6175cb5c3e977cf9af066a167b63cf4ab21415f8187fd32de"
+ },
+ {
+  "id": "8360",
+  "name": "Citrine Necklace",
+  "plus": "+0 - 9",
+  "type": [
+   "Necklace"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Casting Speed": [
+    "41%",
+    "50%"
+   ],
+   "Average Damage (AVG)": [
+    "21%",
+    "30%"
+   ],
+   "Skill Damage (SD)": [
+    "21%",
+    "30%"
+   ],
+   "Attack Value": [
+    "245",
+    "400"
+   ],
+   "Magical Attack Value": [
+    "245",
+    "400"
+   ]
+  },
+  "source": [
+   "Gold Steel Necklace+9"
+  ],
+  "img": "/assets/catalog/equipment/8360.webp?v=85f0c37b9b896e5f1eb95134f5debae4542928f50cfa3906a420c93d54a08046"
+ },
+ {
+  "id": "8350",
+  "name": "Zircon Necklace",
+  "plus": "+0 - 9",
+  "type": [
+   "Necklace"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Casting Speed": [
+    "51%",
+    "60%"
+   ],
+   "Average Damage (AVG)": [
+    "32%",
+    "50%"
+   ],
+   "Skill Damage (SD)": [
+    "32%",
+    "50%"
+   ],
+   "Attack Value": [
+    "420",
+    "620"
+   ],
+   "Magical Attack Value": [
+    "420",
+    "620"
+   ]
+  },
+  "source": [
+   "Citrine Necklace+9"
+  ],
+  "img": "/assets/catalog/equipment/8350.webp?v=ed012e40a6ddd01055e82f51ca6b4f1db5e065ea310362b98eaa9a4f1d3c9ae0"
+ },
+ {
+  "id": "118350",
+  "name": "Kunzite Necklace",
+  "plus": "+0 - 9",
+  "type": [
+   "Necklace"
+  ],
+  "level": [
+   "P750",
+   "P750"
+  ],
+  "stats": {
+   "Casting Speed": [
+    "61%",
+    "70%"
+   ],
+   "Average Damage (AVG)": [
+    "52%",
+    "70%"
+   ],
+   "Skill Damage (SD)": [
+    "52%",
+    "70%"
+   ],
+   "Attack Value": [
+    "655",
+    "880"
+   ],
+   "Magical Attack Value": [
+    "655",
+    "880"
+   ]
+  },
+  "source": [
+   "Zircon Necklace+9"
+  ],
+  "img": "/assets/catalog/equipment/118350.webp?v=486328dbcb3785950b05555d4203a3a2bba1041619b05eef2626bdc29efbf6c3"
+ },
+ {
+  "id": "128350",
+  "name": "Pyrite Necklace",
+  "plus": "+0 - 9",
+  "type": [
+   "Necklace"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Casting Speed": [
+    "75%",
+    "84%"
+   ],
+   "Average Damage (AVG)": [
+    "75%",
+    "93%"
+   ],
+   "Skill Damage (SD)": [
+    "75%",
+    "93%"
+   ],
+   "Attack Value": [
+    "925",
+    "1,200"
+   ],
+   "Magical Attack Value": [
+    "925",
+    "1,200"
+   ]
+  },
+  "source": [
+   "Kunzite Necklace+9"
+  ],
+  "img": "/assets/catalog/equipment/128350.webp?v=2fd9915f46872cb5d442044e16f322f2ab860bc050296e81ccc3fcd70bb695ba"
+ },
+ {
+  "id": "17200",
+  "name": "Heaven's Tear Earrings",
+  "plus": "+0 - 9",
+  "type": [
+   "Earring"
+  ],
+  "level": [
+   "54",
+   "54"
+  ],
+  "stats": {
+   "Universality": [
+    "4",
+    "13"
+   ],
+   "Chance of critical hit": [
+    "1%",
+    "10%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/17200.webp?v=13927a47bda24b3a9f10d618ebbfd7f20e47075b0e41bd220a2b6a8f74d9ce23"
+ },
+ {
+  "id": "17220",
+  "name": "Red Steel Earrings",
+  "plus": "+0 - 9",
+  "type": [
+   "Earring"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Universality": [
+    "13",
+    "22"
+   ],
+   "Chance of critical hit": [
+    "11%",
+    "15%"
+   ],
+   "Attack Value": [
+    "10",
+    "55"
+   ]
+  },
+  "source": [
+   "Heaven's Tear Earrings+9"
+  ],
+  "img": "/assets/catalog/equipment/17220.webp?v=ca6c6c60915b3e9daa5e24dc47ea764364b39d5aa78e0b936641957ac2c25a97"
+ },
+ {
+  "id": "17500",
+  "name": "Gold Steel Earrings",
+  "plus": "+0 - 9",
+  "type": [
+   "Earring"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Universality": [
+    "23",
+    "32"
+   ],
+   "Chance of critical hit": [
+    "15%",
+    "24%"
+   ],
+   "Attack Value": [
+    "90",
+    "230"
+   ],
+   "Magical Attack Value": [
+    "90",
+    "230"
+   ]
+  },
+  "source": [
+   "Red Steel Earrings+9"
+  ],
+  "img": "/assets/catalog/equipment/17500.webp?v=ede34c3065daf50cb757f3e3387ce863da6ea6d73b92c9ed7ab0a334d40397f1"
+ },
+ {
+  "id": "8440",
+  "name": "Citrine Earrings",
+  "plus": "+0 - 9",
+  "type": [
+   "Earring"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Universality": [
+    "33",
+    "42"
+   ],
+   "Chance of critical hit": [
+    "25%",
+    "34%"
+   ],
+   "Attack Value": [
+    "245",
+    "400"
+   ],
+   "Magical Attack Value": [
+    "245",
+    "400"
+   ]
+  },
+  "source": [
+   "Gold Steel Earrings+9"
+  ],
+  "img": "/assets/catalog/equipment/8440.webp?v=531b45db12c9a858c2967db26a906a423182cc792cca6c3607a079cb4828cacc"
+ },
+ {
+  "id": "8430",
+  "name": "Zircon Earrings",
+  "plus": "+0 - 9",
+  "type": [
+   "Earring"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Universality": [
+    "43",
+    "52"
+   ],
+   "Chance of critical hit": [
+    "34%",
+    "44%"
+   ],
+   "Attack Value": [
+    "420",
+    "620"
+   ],
+   "Magical Attack Value": [
+    "420",
+    "620"
+   ]
+  },
+  "source": [
+   "Citrine Earrings+9"
+  ],
+  "img": "/assets/catalog/equipment/8430.webp?v=de53044e447c4ab5d26c28ef7cb65a84e8097922ded4d7e439eeb594056dbac2"
+ },
+ {
+  "id": "118430",
+  "name": "Kunzite Earrings",
+  "plus": "+0 - 9",
+  "type": [
+   "Earring"
+  ],
+  "level": [
+   "P750",
+   "P750"
+  ],
+  "stats": {
+   "Universality": [
+    "53",
+    "62"
+   ],
+   "Chance of critical hit": [
+    "45%",
+    "54%"
+   ],
+   "Attack Value": [
+    "655",
+    "880"
+   ],
+   "Magical Attack Value": [
+    "655",
+    "880"
+   ]
+  },
+  "source": [
+   "Zircon Earrings+9"
+  ],
+  "img": "/assets/catalog/equipment/118430.webp?v=e8cf9c65807c4e19d0ac541b8c31259163d3049fc494bac210c68f6ee2dcd507"
+ },
+ {
+  "id": "128430",
+  "name": "Pyrite Earrings",
+  "plus": "+0 - 9",
+  "type": [
+   "Earring"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Universality": [
+    "70",
+    "79"
+   ],
+   "Chance of critical hit": [
+    "60%",
+    "69%"
+   ],
+   "Attack Value": [
+    "925",
+    "1,200"
+   ],
+   "Magical Attack Value": [
+    "925",
+    "1,200"
+   ]
+  },
+  "source": [
+   "Kunzite Earrings+9"
+  ],
+  "img": "/assets/catalog/equipment/128430.webp?v=2a2a6892dc8aeb09e2435d41cf55d7cdec18a9476e6c364f9825224b5356191e"
+ },
+ {
+  "id": "15200",
+  "name": "Phoenix Shoes",
+  "plus": "+0 - 9",
+  "type": [
+   "Shoes"
+  ],
+  "level": [
+   "54",
+   "54"
+  ],
+  "stats": {
+   "Chance to block a close-combat attack": [
+    "1%",
+    "10%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/15200.webp?v=0e11c231a5b8c376f830a180ffa9988f0e734b1a4e9cfab341128233d03a5c1b"
+ },
+ {
+  "id": "15390",
+  "name": "Glory Boots",
+  "plus": "+0 - 9",
+  "type": [
+   "Shoes"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "25%",
+    "25%"
+   ],
+   "Chance to block a close-combat attack": [
+    "11%",
+    "20%"
+   ],
+   "Strong against Monsters": [
+    "1%",
+    "4%"
+   ]
+  },
+  "source": [
+   "Phoenix Shoes+9"
+  ],
+  "img": "/assets/catalog/equipment/15390.webp?v=8d1b1839dd6828863d7adbcc834fc28d1b364aa74ad58f4c6709ecf5bcf57257"
+ },
+ {
+  "id": "15430",
+  "name": "Kingfisher Shoes",
+  "plus": "+0 - 9",
+  "type": [
+   "Shoes"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "30%",
+    "75%"
+   ],
+   "Chance to block a close-combat attack": [
+    "21%",
+    "30%"
+   ],
+   "Strong against Monsters": [
+    "5%",
+    "14%"
+   ],
+   "Attack Value": [
+    "90",
+    "230"
+   ],
+   "Magical Attack Value": [
+    "90",
+    "230"
+   ]
+  },
+  "source": [
+   "Glory Boots+9"
+  ],
+  "img": "/assets/catalog/equipment/15430.webp?v=c05c5abf28f75e8ef0eb482a63e396840725708ab5f839542f1aa5acec9b492f"
+ },
+ {
+  "id": "8320",
+  "name": "Citrine Shoes",
+  "plus": "+0 - 9",
+  "type": [
+   "Shoes"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "80%",
+    "100%"
+   ],
+   "Chance to block a close-combat attack": [
+    "31%",
+    "36%"
+   ],
+   "Strong against Monsters": [
+    "15%",
+    "24%"
+   ],
+   "Attack Value": [
+    "245",
+    "400"
+   ],
+   "Magical Attack Value": [
+    "245",
+    "400"
+   ]
+  },
+  "source": [
+   "Kingfisher Shoes+9"
+  ],
+  "img": "/assets/catalog/equipment/8320.webp?v=2cb7502bd54a288fdb6afb0f05a6e635a8790166297b4f7d2cc3f429403f38af"
+ },
+ {
+  "id": "8310",
+  "name": "Zircon Shoes",
+  "plus": "+0 - 9",
+  "type": [
+   "Shoes"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "105%",
+    "150%"
+   ],
+   "Chance to block a close-combat attack": [
+    "37%",
+    "41%"
+   ],
+   "Strong against Monsters": [
+    "26%",
+    "44%"
+   ],
+   "Attack Value": [
+    "420",
+    "620"
+   ],
+   "Magical Attack Value": [
+    "420",
+    "620"
+   ]
+  },
+  "source": [
+   "Citrine Shoes+9"
+  ],
+  "img": "/assets/catalog/equipment/8310.webp?v=4d2afed602fb8b5001e356f052428395df72a338f1f95ab74a259618cc1a6f78"
+ },
+ {
+  "id": "118310",
+  "name": "Kunzite Shoes",
+  "plus": "+0 - 9",
+  "type": [
+   "Shoes"
+  ],
+  "level": [
+   "P750",
+   "P750"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "155%",
+    "200%"
+   ],
+   "Chance to block a close-combat attack": [
+    "42%",
+    "47%"
+   ],
+   "Strong against Monsters": [
+    "46%",
+    "64%"
+   ],
+   "Attack Value": [
+    "655",
+    "880"
+   ],
+   "Magical Attack Value": [
+    "655",
+    "880"
+   ]
+  },
+  "source": [
+   "Zircon Shoes+9"
+  ],
+  "img": "/assets/catalog/equipment/118310.webp?v=21f37f8ecad057972ee2058c41613d7782a951f3eeb5bb040fee03a071d3da84"
+ },
+ {
+  "id": "128310",
+  "name": "Pyrite Shoes",
+  "plus": "+0 - 9",
+  "type": [
+   "Shoes"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "210%",
+    "255%"
+   ],
+   "Chance to block a close-combat attack": [
+    "50%",
+    "55%"
+   ],
+   "Strong against Monsters": [
+    "70%",
+    "88%"
+   ],
+   "Attack Value": [
+    "925",
+    "1,200"
+   ],
+   "Magical Attack Value": [
+    "925",
+    "1,200"
+   ]
+  },
+  "source": [
+   "Kunzite Shoes+9"
+  ],
+  "img": "/assets/catalog/equipment/128310.webp?v=24b30632e94c207025566542346a4f003865832cc2024591c93909a0a97d5c36"
+ },
+ {
+  "id": "18010",
+  "name": "Leather Belt",
+  "plus": "+0 - 9",
+  "type": [
+   "Belt"
+  ],
+  "level": [
+   "300",
+   "300"
+  ],
+  "stats": {
+   "Max. HP": [
+    "1,000",
+    "3,250"
+   ],
+   "Strong against Monsters": [
+    "2%",
+    "11%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/18010.webp?v=b5f56865e0e7c72804c025ff04d3738250103c56f15d2b73485b339fc21460c3"
+ },
+ {
+  "id": "18020",
+  "name": "Artemis-Belt",
+  "plus": "+0 - 9",
+  "type": [
+   "Belt"
+  ],
+  "level": [
+   "P25",
+   "P25"
+  ],
+  "stats": {
+   "Max. HP": [
+    "3,500",
+    "5,750"
+   ],
+   "Strong against Monsters": [
+    "12%",
+    "21%"
+   ]
+  },
+  "source": [
+   "Leather Belt+9"
+  ],
+  "img": "/assets/catalog/equipment/18020.webp?v=3160c1b79d36e296fc4748f9e4d6ebc26e1b59ef2717f5fdbcb3e3b3f0be9b7b"
+ },
+ {
+  "id": "18030",
+  "name": "Belt of Wisdom",
+  "plus": "+0 - 9",
+  "type": [
+   "Belt"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Max. HP": [
+    "6,000",
+    "8,250"
+   ],
+   "Strong against Monsters": [
+    "22%",
+    "31%"
+   ]
+  },
+  "source": [
+   "Artemis-Belt+9"
+  ],
+  "img": "/assets/catalog/equipment/18030.webp?v=025babc26c673733b4e87823d4d5ba4476e6337795776ddf40ab4f9b99db3b1d"
+ },
+ {
+  "id": "18040",
+  "name": "Kings Belt",
+  "plus": "+0 - 9",
+  "type": [
+   "Belt"
+  ],
+  "level": [
+   "P75",
+   "P75"
+  ],
+  "stats": {
+   "Max. HP": [
+    "8,500",
+    "10,750"
+   ],
+   "Strong against Monsters": [
+    "32%",
+    "41%"
+   ]
+  },
+  "source": [
+   "Belt of Wisdom+9"
+  ],
+  "img": "/assets/catalog/equipment/18040.webp?v=b29c8a7f3aabcf07d2086f3dc304e8cd3063d3a413e2657c3617573bb1fb882d"
+ },
+ {
+  "id": "18050",
+  "name": "Shadow Belt",
+  "plus": "+0 - 9",
+  "type": [
+   "Belt"
+  ],
+  "level": [
+   "P100",
+   "P100"
+  ],
+  "stats": {
+   "Max. HP": [
+    "11,000",
+    "13,250"
+   ],
+   "Strong against Monsters": [
+    "42%",
+    "51%"
+   ]
+  },
+  "source": [
+   "Kings Belt+9"
+  ],
+  "img": "/assets/catalog/equipment/18050.webp?v=6a5ab4e735824095a4346c1d72d8dba65f0f9f6a6a338e132f523606b206ba09"
+ },
+ {
+  "id": "40080",
+  "name": "Biting Cold",
+  "plus": "+0 - 9",
+  "type": [
+   "Ring"
+  ],
+  "level": [
+   "300",
+   "300"
+  ],
+  "stats": {
+   "Critical Damage": [
+    "55%",
+    "100%"
+   ],
+   "Armor": [
+    "450",
+    "1,350"
+   ],
+   "Average Damage Resistance": [
+    "21%",
+    "30%"
+   ],
+   "Resistance against Skill Damage": [
+    "21%",
+    "30%"
+   ],
+   "Attack Value": [
+    "300",
+    "3,000"
+   ],
+   "Chance of critical hit": [
+    "25%",
+    "250%"
+   ]
+  },
+  "source": [
+   "Ring of Ice+9"
+  ],
+  "img": "/assets/catalog/equipment/40080.webp?v=0c8407d7d4a682301393c476c7aeee00ee273c701890eca854955f663130f4cc"
+ },
+ {
+  "id": "40090",
+  "name": "Freezing Cold",
+  "plus": "+0 - 9",
+  "type": [
+   "Ring"
+  ],
+  "level": [
+   "300",
+   "300"
+  ],
+  "stats": {
+   "Critical Damage": [
+    "55%",
+    "100%"
+   ],
+   "Armor": [
+    "450",
+    "1,350"
+   ],
+   "Average Damage Resistance": [
+    "21%",
+    "30%"
+   ],
+   "Resistance against Skill Damage": [
+    "21%",
+    "30%"
+   ],
+   "Magical Attack Value": [
+    "300",
+    "3,000"
+   ],
+   "Magical Power": [
+    "5%",
+    "50%"
+   ]
+  },
+  "source": [
+   "Ring of Ice+9"
+  ],
+  "img": "/assets/catalog/equipment/40090.webp?v=a4675f5a5df796d832fc525616c2218294d164fc69598da491ea5b55bda7f23a"
+ },
+ {
+  "id": "40060",
+  "name": "Raging Flame",
+  "plus": "+0 - 9",
+  "type": [
+   "Ring"
+  ],
+  "level": [
+   "300",
+   "300"
+  ],
+  "stats": {
+   "Critical Damage": [
+    "55%",
+    "100%"
+   ],
+   "Armor": [
+    "450",
+    "1,350"
+   ],
+   "Average Damage Resistance": [
+    "21%",
+    "30%"
+   ],
+   "Resistance against Skill Damage": [
+    "21%",
+    "30%"
+   ],
+   "Average Damage (AVG)": [
+    "10%",
+    "100%"
+   ],
+   "Attack Speed": [
+    "10%",
+    "100%"
+   ]
+  },
+  "source": [
+   "Ring of Flame+9"
+  ],
+  "img": "/assets/catalog/equipment/40060.webp?v=b5d1ff05e44697907af143b8aabb807b2810977251240cb3d9816cc026eeebde"
+ },
+ {
+  "id": "3447710",
+  "name": "Ring of Blessing",
+  "plus": "+0 - 9",
+  "type": [
+   "Ring"
+  ],
+  "level": [
+   "300",
+   "300"
+  ],
+  "stats": {
+   "Average Damage (AVG)": [
+    "10%",
+    "100%"
+   ],
+   "Skill Damage (SD)": [
+    "10%",
+    "100%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/3447710.webp?v=5f336a0d2197049bfed212cd51adaa8c86077149f17c3f8356e8362f5b426097"
+ },
+ {
+  "id": "3447740",
+  "name": "Ring of Consecration",
+  "plus": "+0 - 9",
+  "type": [
+   "Ring"
+  ],
+  "level": [
+   "300",
+   "300"
+  ],
+  "stats": {
+   "Average Damage (AVG)": [
+    "110%",
+    "150%"
+   ],
+   "Skill Damage (SD)": [
+    "110%",
+    "150%"
+   ]
+  },
+  "source": [
+   "Ring of Blessing+9"
+  ],
+  "img": "/assets/catalog/equipment/3447740.webp?v=5649cb2de1bcbe83f3b50017fb2e4f0305f366d8346ee639c820ae8703011a95"
+ },
+ {
+  "id": "3447730",
+  "name": "Ring of Flame",
+  "plus": "+0 - 9",
+  "type": [
+   "Ring"
+  ],
+  "level": [
+   "300",
+   "300"
+  ],
+  "stats": {
+   "Resistance against Skill Damage": [
+    "1%",
+    "10%"
+   ],
+   "Resistance against piercing hits": [
+    "1%",
+    "10%"
+   ],
+   "Armor": [
+    "25",
+    "250"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/3447730.webp?v=5719604c7bd66d980ee678f77b55bb779b6a07bfa339f94d1eb0587a245ada91"
+ },
+ {
+  "id": "3447720",
+  "name": "Ring of Ice",
+  "plus": "+0 - 9",
+  "type": [
+   "Ring"
+  ],
+  "level": [
+   "300",
+   "300"
+  ],
+  "stats": {
+   "Average Damage Resistance": [
+    "1%",
+    "10%"
+   ],
+   "Resistance against critical hits": [
+    "1%",
+    "10%"
+   ],
+   "Critical Damage": [
+    "5%",
+    "45%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/3447720.webp?v=8c21b0d8b52c71cb646f117c0f466fc98c04057df46a6bcbe7ff9d3dfa15fc60"
+ },
+ {
+  "id": "40070",
+  "name": "Roaring Flame",
+  "plus": "+0 - 9",
+  "type": [
+   "Ring"
+  ],
+  "level": [
+   "300",
+   "300"
+  ],
+  "stats": {
+   "Critical Damage": [
+    "55%",
+    "100%"
+   ],
+   "Armor": [
+    "450",
+    "1,350"
+   ],
+   "Average Damage Resistance": [
+    "21%",
+    "30%"
+   ],
+   "Resistance against Skill Damage": [
+    "21%",
+    "30%"
+   ],
+   "Skill Damage (SD)": [
+    "10%",
+    "100%"
+   ],
+   "Skill Speed": [
+    "5%",
+    "50%"
+   ]
+  },
+  "source": [
+   "Ring of Flame+9"
+  ],
+  "img": "/assets/catalog/equipment/40070.webp?v=eb3f54b0007ceafb735e0155b1405b5d7fe30fa05aa8207c34eef2564e5c5c77"
+ },
+ {
+  "id": "13120",
+  "name": "Dragon Scale Shield",
+  "plus": "+0 - 9",
+  "type": [
+   "Shield"
+  ],
+  "level": [
+   "61",
+   "61"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "-6%",
+    "-6%"
+   ],
+   "Defence chance against shaman attacks": [
+    "1%",
+    "20%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/13120.webp?v=d44af8299b44219b3e20c783ed75e7c3c7beb448e8346ab6b39ab4e75763dc70"
+ },
+ {
+  "id": "13060",
+  "name": "Falcon Shield",
+  "plus": "+0 - 9",
+  "type": [
+   "Shield"
+  ],
+  "level": [
+   "61",
+   "61"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "-6%",
+    "-6%"
+   ],
+   "Defence chance against warrior attacks": [
+    "1%",
+    "20%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/13060.webp?v=d668457ed0be69ff9e2d302cd5434b3e1ec84b76bfb6044b924afc37797ddf57"
+ },
+ {
+  "id": "13100",
+  "name": "Lion Edge Shield",
+  "plus": "+0 - 9",
+  "type": [
+   "Shield"
+  ],
+  "level": [
+   "61",
+   "61"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "-6%",
+    "-6%"
+   ],
+   "Defence chance against sura attacks": [
+    "1%",
+    "20%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/13100.webp?v=8710484382350132b7494538560d59a8c0b1d5e0acb28bff359e4c9d18d08ebb"
+ },
+ {
+  "id": "13080",
+  "name": "Tiger Shield",
+  "plus": "+0 - 9",
+  "type": [
+   "Shield"
+  ],
+  "level": [
+   "61",
+   "61"
+  ],
+  "stats": {
+   "Movement Speed": [
+    "-6%",
+    "-6%"
+   ],
+   "Defence chance against ninja attacks": [
+    "1%",
+    "20%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/13080.webp?v=4856ada18a5e5f5e2ead1a4244ba3830661d2554db3ed54d355b21c5fc60b6c4"
+ },
+ {
+  "id": "13140",
+  "name": "Garnet Shield",
+  "plus": "+0 - 9",
+  "type": [
+   "Shield"
+  ],
+  "level": [
+   "80",
+   "100"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "1%",
+    "10%"
+   ],
+   "Defence against blackouts": [
+    "1%",
+    "1%"
+   ]
+  },
+  "source": [
+   "Falcon Shield+9",
+   "Tiger Shield+9",
+   "Lion Edge Shield+9",
+   "Dragon Scale Shield+9"
+  ],
+  "img": "/assets/catalog/equipment/13140.webp?v=edb66ef34d9d8b2a13c4bca36c2d3f1e1e74ed58dea4040a47566bf2b7e59e27"
+ },
+ {
+  "id": "8120",
+  "name": "Terra-Shield",
+  "plus": "+0 - 9",
+  "type": [
+   "Shield"
+  ],
+  "level": [
+   "P50",
+   "P50"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "11%",
+    "20%"
+   ],
+   "Defence against blackouts": [
+    "1%",
+    "1%"
+   ],
+   "Armor": [
+    "220",
+    "400"
+   ]
+  },
+  "source": [
+   "Garnet Shield+9"
+  ],
+  "img": "/assets/catalog/equipment/8120.webp?v=ea7cb84472af082fd26427797f970fb877da6862c2fd9b0eeb03a40bf4d7d0cc"
+ },
+ {
+  "id": "9720",
+  "name": "Kadashi-Shield",
+  "plus": "+0 - 9",
+  "type": [
+   "Shield"
+  ],
+  "level": [
+   "P200",
+   "P200"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "21%",
+    "30%"
+   ],
+   "Defence against blackouts": [
+    "1%",
+    "1%"
+   ],
+   "Armor": [
+    "440",
+    "800"
+   ]
+  },
+  "source": [
+   "Terra-Shield+9"
+  ],
+  "img": "/assets/catalog/equipment/9720.webp?v=cf1e0271dfb4b7d1d4dd5a8321a0a17c33d3cb5ed31b2a62971f6deb29a25105"
+ },
+ {
+  "id": "55690",
+  "name": "Zirkon-Shield",
+  "plus": "+0 - 9",
+  "type": [
+   "Shield"
+  ],
+  "level": [
+   "P450",
+   "P450"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "32%",
+    "50%"
+   ],
+   "Defence against blackouts": [
+    "1%",
+    "1%"
+   ],
+   "Armor": [
+    "1,000",
+    "2,800"
+   ]
+  },
+  "source": [
+   "Kadashi-Shield+9"
+  ],
+  "img": "/assets/catalog/equipment/55690.webp?v=570de2d8c963581c11a974d8ba83feae0d5923b6db0ffa49fe572b057648b655"
+ },
+ {
+  "id": "155690",
+  "name": "Kunzite Shield",
+  "plus": "+0 - 9",
+  "type": [
+   "Shield"
+  ],
+  "level": [
+   "P750",
+   "P750"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "52%",
+    "70%"
+   ],
+   "Defence against blackouts": [
+    "1%",
+    "1%"
+   ],
+   "Armor": [
+    "3,000",
+    "4,800"
+   ]
+  },
+  "source": [
+   "Zirkon-Shield+9"
+  ],
+  "img": "/assets/catalog/equipment/155690.webp?v=39f14b6b65086b5bbacfb141209d6d7248726e81f75371bc02b0940e6b804f06"
+ },
+ {
+  "id": "165690",
+  "name": "Pyrite Shield",
+  "plus": "+0 - 9",
+  "type": [
+   "Shield"
+  ],
+  "level": [
+   "P1250",
+   "P1250"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "75%",
+    "93%"
+   ],
+   "Defence against blackouts": [
+    "1%",
+    "1%"
+   ],
+   "Armor": [
+    "5,040",
+    "6,840"
+   ]
+  },
+  "source": [
+   "Kunzite Shield+9"
+  ],
+  "img": "/assets/catalog/equipment/165690.webp?v=6c0f3437854ee848b85eaac1054315acdf5ab0567bcff55375398a2918d69571"
+ },
+ {
+  "id": "850000",
+  "name": "Novice Sash",
+  "plus": "+0 - 9",
+  "type": [
+   "Sash"
+  ],
+  "level": [
+   "P25",
+   "P25"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "10%",
+    "20%"
+   ],
+   "Strong against Metinstones": [
+    "5%",
+    "15%"
+   ],
+   "Strong against Bosses": [
+    "1%",
+    "10%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/850000.webp?v=9ff3bb4b0dd9fc58231abf5da68eea6b642de66e56990f1501d0fd1dfdd5f204"
+ },
+ {
+  "id": "850010",
+  "name": "Improved Novice Sash",
+  "plus": "+0 - 9",
+  "type": [
+   "Sash"
+  ],
+  "level": [
+   "P225",
+   "P225"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "21%",
+    "30%"
+   ],
+   "Strong against Metinstones": [
+    "16%",
+    "25%"
+   ],
+   "Strong against Bosses": [
+    "11%",
+    "20%"
+   ]
+  },
+  "source": [
+   "Novice Sash+9"
+  ],
+  "img": "/assets/catalog/equipment/850010.webp?v=df5c55fc678f63167838d52403be987e1705e9df3a2906fae454fa6581694add"
+ },
+ {
+  "id": "850020",
+  "name": "Custom Novice Sash",
+  "plus": "+0 - 9",
+  "type": [
+   "Sash"
+  ],
+  "level": [
+   "P325",
+   "P325"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "31%",
+    "40%"
+   ],
+   "Strong against Metinstones": [
+    "26%",
+    "35%"
+   ],
+   "Strong against Bosses": [
+    "21%",
+    "30%"
+   ],
+   "Skill Damage (SD)": [
+    "1%",
+    "10%"
+   ],
+   "Average Damage (AVG)": [
+    "1%",
+    "10%"
+   ]
+  },
+  "source": [
+   "Improved Novice Sash+9"
+  ],
+  "img": "/assets/catalog/equipment/850020.webp?v=52aad3315255ab02bca9bf3a53b2ee143424221b9235ab5849ae6a80ff11461a"
+ },
+ {
+  "id": "850030",
+  "name": "Lord's Sash",
+  "plus": "+0 - 9",
+  "type": [
+   "Sash"
+  ],
+  "level": [
+   "P525",
+   "P525"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "42%",
+    "60%"
+   ],
+   "Strong against Metinstones": [
+    "36%",
+    "45%"
+   ],
+   "Strong against Bosses": [
+    "31%",
+    "40%"
+   ],
+   "Skill Damage (SD)": [
+    "11%",
+    "20%"
+   ],
+   "Average Damage (AVG)": [
+    "11%",
+    "20%"
+   ]
+  },
+  "source": [
+   "Custom Novice Sash+9"
+  ],
+  "img": "/assets/catalog/equipment/850030.webp?v=1b2aa2ced250aa4d222cb1c77ee4430527717f0a9ab3f5d68404b79d8b50f3c8"
+ },
+ {
+  "id": "850040",
+  "name": "Improved Lord's Sash",
+  "plus": "+0 - 9",
+  "type": [
+   "Sash"
+  ],
+  "level": [
+   "P625",
+   "P625"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "62%",
+    "80%"
+   ],
+   "Strong against Metinstones": [
+    "46%",
+    "55%"
+   ],
+   "Strong against Bosses": [
+    "41%",
+    "50%"
+   ],
+   "Skill Damage (SD)": [
+    "22%",
+    "40%"
+   ],
+   "Average Damage (AVG)": [
+    "22%",
+    "40%"
+   ],
+   "Critical Damage": [
+    "1%",
+    "10%"
+   ]
+  },
+  "source": [
+   "Lord's Sash+9"
+  ],
+  "img": "/assets/catalog/equipment/850040.webp?v=cfff90b74cf0988e55fe63e452db45bb15d85910cd58931ec323db53cfa9f29a"
+ },
+ {
+  "id": "850050",
+  "name": "Custom Lord's Sash",
+  "plus": "+0 - 9",
+  "type": [
+   "Sash"
+  ],
+  "level": [
+   "P725",
+   "P725"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "82%",
+    "100%"
+   ],
+   "Strong against Metinstones": [
+    "60%",
+    "78%"
+   ],
+   "Strong against Bosses": [
+    "51%",
+    "60%"
+   ],
+   "Skill Damage (SD)": [
+    "41%",
+    "50%"
+   ],
+   "Average Damage (AVG)": [
+    "41%",
+    "50%"
+   ],
+   "Critical Damage": [
+    "11%",
+    "20%"
+   ]
+  },
+  "source": [
+   "Improved Lord's Sash+9"
+  ],
+  "img": "/assets/catalog/equipment/850050.webp?v=0dadd365afed1aac3865dd5eea72567bfe381a00747406fd93fc1f28d7e8eb89"
+ },
+ {
+  "id": "850060",
+  "name": "King's Sash",
+  "plus": "+0 - 9",
+  "type": [
+   "Sash"
+  ],
+  "level": [
+   "P825",
+   "P825"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "102%",
+    "120%"
+   ],
+   "Strong against Metinstones": [
+    "80%",
+    "98%"
+   ],
+   "Strong against Bosses": [
+    "61%",
+    "70%"
+   ],
+   "Skill Damage (SD)": [
+    "51%",
+    "60%"
+   ],
+   "Average Damage (AVG)": [
+    "51%",
+    "60%"
+   ],
+   "Critical Damage": [
+    "21%",
+    "30%"
+   ]
+  },
+  "source": [
+   "Custom Lord's Sash+9"
+  ],
+  "img": "/assets/catalog/equipment/850060.webp?v=44b5293fa555437d0cd6eb845a200f69169ea1edd3fe5613f8ea3dcdd7aded2a"
+ },
+ {
+  "id": "850070",
+  "name": "Improved King's Sash",
+  "plus": "+0 - 9",
+  "type": [
+   "Sash"
+  ],
+  "level": [
+   "P925",
+   "P925"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "122%",
+    "140%"
+   ],
+   "Strong against Metinstones": [
+    "100%",
+    "118%"
+   ],
+   "Strong against Bosses": [
+    "71%",
+    "80%"
+   ],
+   "Skill Damage (SD)": [
+    "61%",
+    "70%"
+   ],
+   "Average Damage (AVG)": [
+    "61%",
+    "70%"
+   ],
+   "Critical Damage": [
+    "31%",
+    "40%"
+   ]
+  },
+  "source": [
+   "King's Sash+9"
+  ],
+  "img": "/assets/catalog/equipment/850070.webp?v=45a849fcded8fed2f76a8aabab21f16b30b1e240e0bc2c616d414480c0f5f09e"
+ },
+ {
+  "id": "850080",
+  "name": "Custom King's Sash",
+  "plus": "+0 - 9",
+  "type": [
+   "Sash"
+  ],
+  "level": [
+   "P1025",
+   "P1025"
+  ],
+  "stats": {
+   "Strong against Monsters": [
+    "142%",
+    "160%"
+   ],
+   "Strong against Metinstones": [
+    "120%",
+    "140%"
+   ],
+   "Strong against Bosses": [
+    "81%",
+    "90%"
+   ],
+   "Skill Damage (SD)": [
+    "71%",
+    "80%"
+   ],
+   "Average Damage (AVG)": [
+    "71%",
+    "80%"
+   ],
+   "Critical Damage": [
+    "41%",
+    "50%"
+   ]
+  },
+  "source": [
+   "Improved King's Sash+9"
+  ],
+  "img": "/assets/catalog/equipment/850080.webp?v=2b4793a579c1805f134b63be2b9139d541f7ff0eb4302f2229a5c8e650bbcf5b"
+ },
+ {
+  "id": "167003",
+  "name": "Earth Talisman",
+  "plus": "+0 - 200",
+  "type": [
+   "Talisman"
+  ],
+  "level": [
+   "0",
+   "0"
+  ],
+  "stats": {
+   "Strong against Earth": [
+    "3%",
+    "300%"
+   ],
+   "Strong against Bosses": [
+    "3%",
+    "150%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/167003.webp?v=3dfde6d0b10643b00e83c334126ca2491299ac2062b67a9fadfc8dd501c4726f"
+ },
+ {
+  "id": "167204",
+  "name": "Fire Talisman",
+  "plus": "+0 - 200",
+  "type": [
+   "Talisman"
+  ],
+  "level": [
+   "0",
+   "0"
+  ],
+  "stats": {
+   "Strong against Fire": [
+    "3%",
+    "300%"
+   ],
+   "Average Damage (AVG)": [
+    "3%",
+    "150%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/167204.webp?v=b5f5e989fd3abc5682c86b6831031156a4dada9fe1fd5115d13a0adbea17eda2"
+ },
+ {
+  "id": "167405",
+  "name": "Ice Talisman",
+  "plus": "+0 - 200",
+  "type": [
+   "Talisman"
+  ],
+  "level": [
+   "0",
+   "0"
+  ],
+  "stats": {
+   "Strong against Ice": [
+    "3%",
+    "300%"
+   ],
+   "Strong against Metinstones": [
+    "3%",
+    "150%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/167405.webp?v=d01fd96d80abac18252fd728cf28a87b2be5c5caf0ca2b9c3342887c93704e5e"
+ },
+ {
+  "id": "166400",
+  "name": "Lightning Talisman",
+  "plus": "+0 - 200",
+  "type": [
+   "Talisman"
+  ],
+  "level": [
+   "0",
+   "0"
+  ],
+  "stats": {
+   "Strong against Lightning": [
+    "3%",
+    "300%"
+   ],
+   "Skill Damage (SD)": [
+    "3%",
+    "150%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/166400.webp?v=eb36a1114f532fbb093fa3361ebf13521b45be14c764e2f81b680a3507754f44"
+ },
+ {
+  "id": "166802",
+  "name": "Shadow Talisman",
+  "plus": "+0 - 200",
+  "type": [
+   "Talisman"
+  ],
+  "level": [
+   "0",
+   "0"
+  ],
+  "stats": {
+   "Strong against Darkness": [
+    "3%",
+    "300%"
+   ],
+   "Critical Damage": [
+    "3%",
+    "90%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/166802.webp?v=859071775dd4ee8b9b7c7b6c1af3e796a41f31f89be975f0fd2a6ece30ec0c12"
+ },
+ {
+  "id": "166601",
+  "name": "Wind Talisman",
+  "plus": "+0 - 200",
+  "type": [
+   "Talisman"
+  ],
+  "level": [
+   "0",
+   "0"
+  ],
+  "stats": {
+   "Strong against Wind": [
+    "3%",
+    "300%"
+   ],
+   "Strong against Monsters": [
+    "3%",
+    "300%"
+   ]
+  },
+  "source": [],
+  "img": "/assets/catalog/equipment/166601.webp?v=000cf4e8e296469efdbed4a1de4a65f00718bcd93f5aa2d403918430f03ee352"
  }
 ]

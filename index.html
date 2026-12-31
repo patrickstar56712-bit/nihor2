@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-31T15:20:31Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-31T15:25:27Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -906,6 +906,7 @@ button.itg-t:hover,button.itg-t:focus-visible{border-color:var(--gold)}
 .dewt img{width:26px;height:26px;object-fit:contain}
 .eqt button{padding:6px 12px 6px 8px;text-align:left;font-size:13px}.eqt button span{display:grid;line-height:1.25}.eqt small{font-weight:500;font-size:11px;color:var(--mute)}
 .eqt img{width:32px;height:32px;max-width:none;margin:0}
+@media (max-width:560px){.info:not(.editing){flex-wrap:wrap}.info:not(.editing)>.eb{order:3;width:100%}}
 .eqn{margin:0 0 6px;font-weight:600}.eqw{margin:8px 0 0;font-size:13px}
 .tier.tM{--c:var(--gold)}.tier.tG{--c:var(--teal)}.tier.tP{--c:var(--vio)}
 .sktot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 4px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--gold) 7%,transparent)}
@@ -1767,7 +1768,7 @@ html:root #v-loot td input:placeholder-shown,html:root #v-loot td input:not(:foc
 <main id="v-upgrade" hidden>
   <p class="crumb"><a href="#/">← Main Page</a></p>
   <h1>Upgrade Cost</h1><p class="sub">Pick an item type.</p>
-  <div class="cards"><a class="card pc" href="#/upgrade/weapons" style="--i:0"><i class="pcI" aria-hidden="true"><img src="png/p450weapon.png" alt="" onerror="this.remove()"></i><b>Weapons<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/jewellery" style="--i:1"><i class="pcI" aria-hidden="true"><img src="png/p50bracelet.png" alt="" onerror="this.remove()"></i><b>Jewellery<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/armour" style="--i:2"><i class="pcI" aria-hidden="true"><img src="png/pieceofbrokenarmor.webp" alt="" onerror="this.remove()"></i><b>Armour<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/helmets" style="--i:3"><i class="pcI" aria-hidden="true"><img src="png/p50helmet.png" alt="" onerror="this.remove()"></i><b>Helmets<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/shields" style="--i:4"><i class="pcI" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l7 2.5v6c0 4.6-3 7.8-7 9.5-4-1.7-7-4.9-7-9.5v-6zM12 7v10M8.5 11h7"/></svg></i><b>Shields<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/progress" style="--i:6"><i class="pcI" aria-hidden="true"><img src="png/paragonscroll.webp" alt="" onerror="this.remove()"></i><b>Progress</b><span>The items and skills you added, and everything they need together.</span></a><a class="card pc" href="#/upgrade/shoes" style="--i:5"><i class="pcI" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h7v8l5 3.2c1.2.8 1.5 1.8 1.5 3.3V20H7zM7 16.5h13M7 7h4"/></svg></i><b>Shoes<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/talismans" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/firetalisman.png" alt="" onerror="this.remove()"></i><b>Talismans<em class="beta">Soon</em></b><span>+0 to +50 upgrade cost and craft cost.</span></a><a class="card pc" href="#/upgrade/rings" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/goldring.png" alt="" onerror="this.remove()"></i><b>Rings<em class="beta">Soon</em></b><span>Ring craft cost.</span></a><a class="card pc" href="#/upgrade/sigils" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/sigilofpower.png" alt="" onerror="this.remove()"></i><b>Sigils<em class="beta">Soon</em></b><span>Sigil craft cost.</span></a><a class="card pc" href="#/upgrade/dews" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/bluedew.png" alt="" onerror="this.remove()"></i><b>Dew Upgrade<em class="beta">Soon</em></b><span>+0 to +9 and craft cost of every dew kind.</span></a><a class="card pc" href="#/upgrade/pet-artifact" style="--i:6"><i class="pcI" aria-hidden="true"><img src="png/petperfume.png" alt="" onerror="this.remove()"></i><b>Pet Artifact<em class="beta">Soon</em></b><span>Pet Artifact upgrade cost.</span></a></div>
+  <div class="cards"><a class="card pc" href="#/upgrade/weapons" style="--i:0"><i class="pcI" aria-hidden="true"><img src="png/p450weapon.png" alt="" onerror="this.remove()"></i><b>Weapons<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/jewellery" style="--i:1"><i class="pcI" aria-hidden="true"><img src="png/p50bracelet.png" alt="" onerror="this.remove()"></i><b>Jewellery<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/armour" style="--i:2"><i class="pcI" aria-hidden="true"><img src="png/magmaglowarmor.webp" alt="" onerror="this.remove()"></i><b>Armour<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/helmets" style="--i:3"><i class="pcI" aria-hidden="true"><img src="png/dragonscalehelmet.webp" alt="" onerror="this.remove()"></i><b>Helmets<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/shields" style="--i:4"><i class="pcI" aria-hidden="true"><img src="png/terrashield.webp" alt="" onerror="this.remove()"></i><b>Shields<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/progress" style="--i:6"><i class="pcI" aria-hidden="true"><img src="png/paragonscroll.webp" alt="" onerror="this.remove()"></i><b>Progress</b><span>The items and skills you added, and everything they need together.</span></a><a class="card pc" href="#/upgrade/shoes" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/pyriteshoes.webp" alt="" onerror="this.remove()"></i><b>Shoes<em class="beta">Soon</em></b><span>+0 to +9 upgrade cost, materials and stats.</span></a><a class="card pc" href="#/upgrade/talismans" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/firetalisman.png" alt="" onerror="this.remove()"></i><b>Talismans<em class="beta">Soon</em></b><span>+0 to +50 upgrade cost and craft cost.</span></a><a class="card pc" href="#/upgrade/rings" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/ringofblessing.webp" alt="" onerror="this.remove()"></i><b>Rings<em class="beta">Soon</em></b><span>Ring craft cost.</span></a><a class="card pc" href="#/upgrade/sigils" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/sigilofpower.png" alt="" onerror="this.remove()"></i><b>Sigils<em class="beta">Soon</em></b><span>Sigil craft cost.</span></a><a class="card pc" href="#/upgrade/dews" style="--i:5"><i class="pcI" aria-hidden="true"><img src="png/bluedew.png" alt="" onerror="this.remove()"></i><b>Dew Upgrade<em class="beta">Soon</em></b><span>+0 to +9 and craft cost of every dew kind.</span></a><a class="card pc" href="#/upgrade/pet-artifact" style="--i:6"><i class="pcI" aria-hidden="true"><img src="png/petperfume.png" alt="" onerror="this.remove()"></i><b>Pet Artifact<em class="beta">Soon</em></b><span>Pet Artifact upgrade cost.</span></a></div>
 </main>
 
 
@@ -3209,8 +3210,8 @@ const p450J=n=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:15e7,m:[{n:"Shard",c:4500}
 /* P450 shield and helmet share one craft (P50 +9 -> P450 +0); their +0 to +9 costs are not known yet */
 const p450S=n=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:25e7,m:[{n:"Shard",c:4500},{n:"Blue Meteor splinter",c:32},{n:"Polished blue Citrin",c:30},
   {n:"Talikos Magical Fire",c:20},{n:"Midnight Potion",c:150},{n:"Nataraja's Medallion",c:75}]}});
-/* the real weapons and armours of each P level (from equipment.json): s = stats [name, at +0, at +9], k = [kind, name, stats that differ].
-   Only +0 and +9 are known. Their pictures are png/<slug of the name>.webp */
+/* the real items of each P level, the rings and the talismans (from equipment.json): s = stats [name, at +0, at +9], k = [kind, name, stats that differ].
+   Only +0 and +9 (t: another top level) are known. Their pictures are png/<slug of the name>.webp */
 const EQ={
  "P50 Weapon":{s:[["Attack Speed","37%","42%"],["Strong against Half Humans","22%","40%"],["Strong against Monsters","22%","40%"],["Attack value","694","987"],["Magic attack value","694","987"]],
   k:[["Sword","Rune Sword"],["Two-handed","Solar Blade"],["Bow","Phoenix Bow"],["Dagger","Five Element Blade"],["Fan","Lying Dragon Fan",[["Attack value","694","996"]]]]},
@@ -3231,9 +3232,59 @@ const EQ={
  "P950 Armour":{s:[["Max. HP","17,850","22,000"],["Strong against Monsters","82%","100%"],["Resistance to Monsters","17%","20%"]],
   k:[["Warrior","Dark Dragon-Armour"],["Ninja","Dark Dragon-Suit"],["Sura","Dark Dragon-Plate Armour"],["Shaman","Dark Dragon-Clothing"]]},
  "P1250 Armour":{s:[["Max. HP","24,000","60,000"],["Strong against Monsters","104%","140%"],["Resistance to Monsters","21%","24%"]],
-  k:[["Warrior","Hydro-Armor"],["Ninja","Hydro-Suit"],["Sura","Hydro-Plate Amor"],["Shaman","Hydro-Cloak"]]}};
-const EQN=["P200 Weapon","P750 Weapon","P1250 Weapon","P450 Armour","P950 Armour","P1250 Armour"];   // items added with them; upgrade costs not known yet
-const eqNew=c=>EQN.filter(n=>n.endsWith(c)).map(n=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:0,m:[]}}));
+  k:[["Warrior","Hydro-Armor"],["Ninja","Hydro-Suit"],["Sura","Hydro-Plate Amor"],["Shaman","Hydro-Cloak"]]},
+ "P50 Helmet":{s:[["Strong against Monsters","12%","30%"],["Attack Value","90","230"],["Magical Attack Value","90","230"]],k:[["Helmet","Dragonscale Helmet"]]},
+ "P200 Helmet":{s:[["Strong against Monsters","32%","50%"],["Attack Value","245","400"],["Magical Attack Value","245","400"]],k:[["Helmet","Citrine Helmet"]]},
+ "P450 Helmet":{s:[["Strong against Monsters","52%","70%"],["Attack Value","420","620"],["Magical Attack Value","420","620"]],k:[["Helmet","Zircon Helmet"]]},
+ "P750 Helmet":{s:[["Strong against Monsters","72%","90%"],["Attack Value","655","880"],["Magical Attack Value","655","880"]],k:[["Helmet","Kunzite Helmet"]]},
+ "P1250 Helmet":{s:[["Strong against Monsters","95%","113%"],["Attack Value","925","1,200"],["Magical Attack Value","925","1,200"]],k:[["Helmet","Pyrite Helmet"]]},
+ "P50 Bracelet":{s:[["Attack Speed","21%","30%"],["Chance of critical hit","21%","30%"],["Strong against Monsters","5%","14%"],["Attack Value","90","230"],["Magical Attack Value","90","230"]],k:[["Bracelet","Gold Steel Bracelet"]]},
+ "P200 Bracelet":{s:[["Attack Speed","31%","40%"],["Chance of critical hit","31%","40%"],["Strong against Monsters","15%","24%"],["Attack Value","245","400"],["Magical Attack Value","245","400"]],k:[["Bracelet","Citrine Bracelet"]]},
+ "P450 Bracelet":{s:[["Attack Speed","41%","50%"],["Chance of critical hit","41%","50%"],["Strong against Monsters","26%","44%"],["Attack Value","420","620"],["Magical Attack Value","420","620"]],k:[["Bracelet","Zircon Bracelet"]]},
+ "P750 Bracelet":{s:[["Attack Speed","51%","60%"],["Chance of critical hit","51%","60%"],["Strong against Monsters","46%","64%"],["Attack Value","655","880"],["Magical Attack Value","655","880"]],k:[["Bracelet","Kunzite Bracelet"]]},
+ "P1250 Bracelet":{s:[["Attack Speed","65%","74%"],["Chance of critical hit","65%","74%"],["Strong against Monsters","70%","88%"],["Attack Value","925","1,200"],["Magical Attack Value","925","1,200"]],k:[["Bracelet","Pyrite Bracelet"]]},
+ "P50 Necklace":{s:[["Casting Speed","22%","40%"],["Average Damage (AVG)","11%","20%"],["Skill Damage (SD)","11%","20%"],["Attack Value","90","230"],["Magical Attack Value","90","230"]],k:[["Necklace","Gold Steel Necklace"]]},
+ "P200 Necklace":{s:[["Casting Speed","41%","50%"],["Average Damage (AVG)","21%","30%"],["Skill Damage (SD)","21%","30%"],["Attack Value","245","400"],["Magical Attack Value","245","400"]],k:[["Necklace","Citrine Necklace"]]},
+ "P450 Necklace":{s:[["Casting Speed","51%","60%"],["Average Damage (AVG)","32%","50%"],["Skill Damage (SD)","32%","50%"],["Attack Value","420","620"],["Magical Attack Value","420","620"]],k:[["Necklace","Zircon Necklace"]]},
+ "P750 Necklace":{s:[["Casting Speed","61%","70%"],["Average Damage (AVG)","52%","70%"],["Skill Damage (SD)","52%","70%"],["Attack Value","655","880"],["Magical Attack Value","655","880"]],k:[["Necklace","Kunzite Necklace"]]},
+ "P1250 Necklace":{s:[["Casting Speed","75%","84%"],["Average Damage (AVG)","75%","93%"],["Skill Damage (SD)","75%","93%"],["Attack Value","925","1,200"],["Magical Attack Value","925","1,200"]],k:[["Necklace","Pyrite Necklace"]]},
+ "P50 Earring":{s:[["Universality","23","32"],["Chance of critical hit","15%","24%"],["Attack Value","90","230"],["Magical Attack Value","90","230"]],k:[["Earring","Gold Steel Earrings"]]},
+ "P200 Citrine Earring":{s:[["Universality","33","42"],["Chance of critical hit","25%","34%"],["Attack Value","245","400"],["Magical Attack Value","245","400"]],k:[["Earring","Citrine Earrings"]]},
+ "P450 Earring":{s:[["Universality","43","52"],["Chance of critical hit","34%","44%"],["Attack Value","420","620"],["Magical Attack Value","420","620"]],k:[["Earring","Zircon Earrings"]]},
+ "P750 Earring":{s:[["Universality","53","62"],["Chance of critical hit","45%","54%"],["Attack Value","655","880"],["Magical Attack Value","655","880"]],k:[["Earring","Kunzite Earrings"]]},
+ "P1250 Earring":{s:[["Universality","70","79"],["Chance of critical hit","60%","69%"],["Attack Value","925","1,200"],["Magical Attack Value","925","1,200"]],k:[["Earring","Pyrite Earrings"]]},
+ "P50 Shoes":{s:[["Movement Speed","30%","75%"],["Chance to block a close-combat attack","21%","30%"],["Strong against Monsters","5%","14%"],["Attack Value","90","230"],["Magical Attack Value","90","230"]],k:[["Shoes","Kingfisher Shoes"]]},
+ "P200 Shoes":{s:[["Movement Speed","80%","100%"],["Chance to block a close-combat attack","31%","36%"],["Strong against Monsters","15%","24%"],["Attack Value","245","400"],["Magical Attack Value","245","400"]],k:[["Shoes","Citrine Shoes"]]},
+ "P450 Shoes":{s:[["Movement Speed","105%","150%"],["Chance to block a close-combat attack","37%","41%"],["Strong against Monsters","26%","44%"],["Attack Value","420","620"],["Magical Attack Value","420","620"]],k:[["Shoes","Zircon Shoes"]]},
+ "P750 Shoes":{s:[["Movement Speed","155%","200%"],["Chance to block a close-combat attack","42%","47%"],["Strong against Monsters","46%","64%"],["Attack Value","655","880"],["Magical Attack Value","655","880"]],k:[["Shoes","Kunzite Shoes"]]},
+ "P1250 Shoes":{s:[["Movement Speed","210%","255%"],["Chance to block a close-combat attack","50%","55%"],["Strong against Monsters","70%","88%"],["Attack Value","925","1,200"],["Magical Attack Value","925","1,200"]],k:[["Shoes","Pyrite Shoes"]]},
+ "P50 Shield":{s:[["Strong against Monsters","11%","20%"],["Defence against blackouts","1%","1%"],["Armor","220","400"]],k:[["Shield","Terra-Shield"]]},
+ "P200 Shield":{s:[["Strong against Monsters","21%","30%"],["Defence against blackouts","1%","1%"],["Armor","440","800"]],k:[["Shield","Kadashi-Shield"]]},
+ "P450 Shield":{s:[["Strong against Monsters","32%","50%"],["Defence against blackouts","1%","1%"],["Armor","1,000","2,800"]],k:[["Shield","Zirkon-Shield"]]},
+ "P750 Shield":{s:[["Strong against Monsters","52%","70%"],["Defence against blackouts","1%","1%"],["Armor","3,000","4,800"]],k:[["Shield","Kunzite Shield"]]},
+ "P1250 Shield":{s:[["Strong against Monsters","75%","93%"],["Defence against blackouts","1%","1%"],["Armor","5,040","6,840"]],k:[["Shield","Pyrite Shield"]]},
+ "Biting Cold":{s:[["Critical Damage","55%","100%"],["Armor","450","1,350"],["Average Damage Resistance","21%","30%"],["Resistance against Skill Damage","21%","30%"],["Attack Value","300","3,000"],["Chance of critical hit","25%","250%"]],k:[["Ring","Biting Cold"]]},
+ "Freezing Cold":{s:[["Critical Damage","55%","100%"],["Armor","450","1,350"],["Average Damage Resistance","21%","30%"],["Resistance against Skill Damage","21%","30%"],["Magical Attack Value","300","3,000"],["Magical Power","5%","50%"]],k:[["Ring","Freezing Cold"]]},
+ "Raging Flame":{s:[["Critical Damage","55%","100%"],["Armor","450","1,350"],["Average Damage Resistance","21%","30%"],["Resistance against Skill Damage","21%","30%"],["Average Damage (AVG)","10%","100%"],["Attack Speed","10%","100%"]],k:[["Ring","Raging Flame"]]},
+ "Ring of Blessing":{s:[["Average Damage (AVG)","10%","100%"],["Skill Damage (SD)","10%","100%"]],k:[["Ring","Ring of Blessing"]]},
+ "Ring of Consecration":{s:[["Average Damage (AVG)","110%","150%"],["Skill Damage (SD)","110%","150%"]],k:[["Ring","Ring of Consecration"]]},
+ "Ring of Flame":{s:[["Resistance against Skill Damage","1%","10%"],["Resistance against piercing hits","1%","10%"],["Armor","25","250"]],k:[["Ring","Ring of Flame"]]},
+ "Ring of Ice":{s:[["Average Damage Resistance","1%","10%"],["Resistance against critical hits","1%","10%"],["Critical Damage","5%","45%"]],k:[["Ring","Ring of Ice"]]},
+ "Roaring Flame":{s:[["Critical Damage","55%","100%"],["Armor","450","1,350"],["Average Damage Resistance","21%","30%"],["Resistance against Skill Damage","21%","30%"],["Skill Damage (SD)","10%","100%"],["Skill Speed","5%","50%"]],k:[["Ring","Roaring Flame"]]},
+ "Earth Talisman":{t:200,s:[["Strong against Earth","3%","300%"],["Strong against Bosses","3%","150%"]],k:[["Talisman","Earth Talisman"]]},
+ "Fire Talisman":{t:200,s:[["Strong against Fire","3%","300%"],["Average Damage (AVG)","3%","150%"]],k:[["Talisman","Fire Talisman"]]},
+ "Ice Talisman":{t:200,s:[["Strong against Ice","3%","300%"],["Strong against Metinstones","3%","150%"]],k:[["Talisman","Ice Talisman"]]},
+ "Lightning Talisman":{t:200,s:[["Strong against Lightning","3%","300%"],["Skill Damage (SD)","3%","150%"]],k:[["Talisman","Lightning Talisman"]]},
+ "Shadow Talisman":{t:200,s:[["Strong against Darkness","3%","300%"],["Critical Damage","3%","90%"]],k:[["Talisman","Shadow Talisman"]]},
+ "Wind Talisman":{t:200,s:[["Strong against Wind","3%","300%"],["Strong against Monsters","3%","300%"]],k:[["Talisman","Wind Talisman"]]}};
+const EQNEW={weapons:["P200 Weapon","P750 Weapon","P1250 Weapon"],
+  armour:["P450 Armour","P950 Armour","P1250 Armour"],
+  helmets:["P750 Helmet","P1250 Helmet"],
+  jewellery:["P750 Bracelet","P1250 Bracelet","P750 Necklace","P1250 Necklace","P750 Earring","P1250 Earring"],
+  shoes:["P50 Shoes","P200 Shoes","P750 Shoes","P1250 Shoes"],
+  shields:["P200 Shield","P750 Shield","P1250 Shield"],
+  rings:["Biting Cold","Freezing Cold","Raging Flame","Ring of Blessing","Ring of Consecration","Roaring Flame"]};   // items added with them; upgrade costs not known yet
+const EQN=Object.values(EQNEW).flat(),eqNew=c=>EQNEW[c].map(n=>({n,y:Array(9).fill(0),m:[],a:[],cr:{y:0,m:[]}}));
 let eqSel=(v=>v&&typeof v==="object"?v:{})(ld("upKind",{}));   // "P50 Weapon" -> the picked one's name
 const eqOf=w=>{const e=Object.hasOwn(EQ,w.n)?EQ[w.n]:null;return e&&(e.k.find(k=>k[1]===eqSel[w.n])||e.k[0])};
 const eqPic=w=>(eqOf(w)||[0,w.n])[1];
@@ -3248,14 +3299,14 @@ const DEFS={weapons:[{n:"P50 Weapon",y:[1e6,12e5,14e5,16e5,18e5,2e6,22e5,24e5,26
        {n:"Nataraja's Medallion",c:[25,28,31,34,37,40,43,46,60]},{n:"Artifact of the Undead",c:[500,750,1000,1250,1500,1750,2000,2250,5500]},
        {n:"Dragonfire Stone",c:[0,0,0,0,0,0,15,20,25]}],
     a:[],cr:{y:25e7,m:[{n:"Shard",c:4500},{n:"Red Meteor splinter",c:35},{n:"Polished red Citrin",c:40},{n:"Talikos Magical Fire",c:20},
-      {n:"Midnight Potion",c:150},{n:"Nataraja's Medallion",c:75}]}},...eqNew("Weapon")],
+      {n:"Midnight Potion",c:150},{n:"Nataraja's Medallion",c:75}]}},...eqNew("weapons")],
   dews:DEW_C.flatMap(c=>DEW_T.map((_,t)=>({n:dewName(c,t),y:Array(LV).fill(0),m:[],a:[],cr:{y:0,m:[]}})))  ,
-  helmets:[p50H("P50 Helmet"),p200A("P200 Helmet"),p450S("P450 Helmet")],shields:[p50H("P50 Shield"),p450S("P450 Shield")],shoes:[p450J("P450 Shoes")],"pet-artifact":PAS.map(petArt),sigils:SIG.map(n=>({n,y:Array(9).fill(0),m:[],a:[],cr:sigCr(n)})),rings:[ringC("Ring of Flame","Eternal Fire"),ringC("Ring of Ice","Eternal Ice")],talismans:[talCore,...TAL.map(([n,y])=>TALS[n]?talE(n,TALS[n],y):({n:n+" Talisman",y:Array(50).fill(0),m:[],a:[],cr:{y,m:[{n:"Shard",c:y/1e4}]}}))],   // the shoes craft is the P450 jewellery one
+  helmets:[p50H("P50 Helmet"),p200A("P200 Helmet"),p450S("P450 Helmet"),...eqNew("helmets")],shields:[p50H("P50 Shield"),p450S("P450 Shield"),...eqNew("shields")],shoes:[p450J("P450 Shoes"),...eqNew("shoes")],"pet-artifact":PAS.map(petArt),sigils:SIG.map(n=>({n,y:Array(9).fill(0),m:[],a:[],cr:sigCr(n)})),rings:[ringC("Ring of Flame","Eternal Fire"),ringC("Ring of Ice","Eternal Ice"),...eqNew("rings")],talismans:[talCore,...TAL.map(([n,y])=>TALS[n]?talE(n,TALS[n],y):({n:n+" Talisman",y:Array(50).fill(0),m:[],a:[],cr:{y,m:[{n:"Shard",c:y/1e4}]}}))],   // the shoes craft is the P450 jewellery one
   
-  armour:[p50H("P50 Armour"),p200A("P200 Armour"),...eqNew("Armour")],
+  armour:[p50H("P50 Armour"),p200A("P200 Armour"),...eqNew("armour")],
   jewellery:[p50J("P50 Necklace"),p50J("P50 Bracelet"),p50J("P50 Earring"),
   p200J("P200 Citrine Earring"),p200J("P200 Necklace"),p200J("P200 Bracelet"),
-  p450J("P450 Earring"),p450J("P450 Necklace"),p450J("P450 Bracelet")]};
+  p450J("P450 Earring"),p450J("P450 Necklace"),p450J("P450 Bracelet"),...eqNew("jewellery")]};
 const DEFNEW={armour:["P200 Armour"],helmets:["P200 Helmet","P450 Helmet"],shields:["P450 Shield"],shoes:["P450 Shoes"],rings:["Ring of Flame","Ring of Ice"],sigils:SIG,talismans:["Talisman Core",...TAL.map(t=>t[0]+" Talisman")],jewellery:["P200 Necklace","P200 Bracelet","P450 Earring","P450 Necklace","P450 Bracelet"]};   // built-in items newer than the database's lists (dbApply adds them once)
 const fixCr=c=>({y:+(c&&c.y)||0,m:((c&&c.m)||[]).map(m=>({n:String(m.n||""),c:+m.c||0}))});
 const fixW=w=>{
@@ -3380,8 +3431,8 @@ function drawInfo(){
   el.classList.toggle("editing",aEd);
   if(!aEd){
     const list=w.a.filter(a=>a.n.trim()),eq=list.length?[]:eqStats(w),kd=eqOf(w);   // typed stats win over the built-in ones
-    el.innerHTML=`${ico(w,LD)}<div class="ib"><p class="it">${esc(w.n)} <b>+${LC} to +${LD}</b></p>${kd?`<p class="eqn">${esc(kd[1])}</p>`:""}`+
-      (eq.length?`<ul>${eq.map(([n,a,b],i)=>`<li style="--i:${i}">${esc(n)} : <small>+0</small> <s>${esc(a)}</s> → <small>+9</small> <b class="val">${esc(b)}</b></li>`).join("")}</ul>`:
+    el.innerHTML=`${ico(w,LD)}<div class="ib"><p class="it">${esc(w.n)} <b>+${LC} to +${LD}</b></p>${kd&&kd[1]!==w.n?`<p class="eqn">${esc(kd[1])}</p>`:""}`+
+      (eq.length?`<ul>${eq.map(([n,a,b],i)=>`<li style="--i:${i}">${esc(n)} : ${a===b?"":`<small>+0</small> <s>${esc(a)}</s> → <small>+${EQ[w.n].t||9}</small> `}<b class="val">${esc(b)}</b></li>`).join("")}</ul>`:
       (list.length?`<ul>${list.map((a,i)=>{const v0=a.v[LC].trim(),v1=a.v[LD].trim();
         return `<li style="--i:${i}">${esc(a.n)} : ${LC!==LD&&v0&&v0!==v1?`<s>${esc(v0)}</s> → `:""}<b class="val">${esc(v1||"–")}</b></li>`}).join("")}</ul>`
       :`<p class="muted">No stats yet. Use Edit stats to enter what this weapon gives at each level.</p>`))+
@@ -3543,7 +3594,7 @@ function drawDewT(){
 $("dewT").onclick=e=>{const b=e.target.closest("[data-dt]"),d=dewOf(cw().n);if(!b||!d)return;const i=dewIdx(dewName(d[0],+b.dataset.dt));if(i>=0&&i!==WS){WS=i;sv(K("upgSel"),WS);drawW()}};
 /* the weapons or armours of a P level: they share the cost, the picked one's picture and stats are shown */
 function drawEqT(){
-  const w=cw(),k=eqOf(w),el=$("eqT");el.hidden=!k;if(!k)return;
+  const w=cw(),k=eqOf(w),el=$("eqT");el.hidden=!k||EQ[w.n].k.length<2;if(el.hidden)return;
   el.innerHTML=EQ[w.n].k.map((x,i)=>`<button data-eq="${i}" aria-pressed="${x===k}" title="${esc(x[0])}">${img(x[1])}<span>${esc(x[1])}<small>${esc(x[0])}</small></span></button>`).join("");
 }
 $("eqT").onclick=e=>{const b=e.target.closest("[data-eq]"),w=cw();if(!b||!eqOf(w))return;const i=b.dataset.eq;
