@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-31T15:48:30Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-31T15:50:30Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1387,7 +1387,7 @@ html:root .card b{letter-spacing:-.01em}
 /* Tools and Upgrade Cost cards: a picture on the left */
 html:root .card.pc{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-content:center;padding:16px 36px 16px 16px;min-height:98px;box-sizing:border-box}
 html:root .card.pc>i.pcI{display:grid;place-items:center;grid-row:1/3;width:44px;height:44px;align-self:center;border-radius:12px;background:color-mix(in srgb,var(--gold) 13%,transparent);border:1px solid color-mix(in srgb,var(--gold) 26%,transparent)}
-html:root .pcI img{max-width:34px;max-height:34px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+html:root .pcI img{grid-area:1/1;max-width:34px;max-height:34px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
 html:root .card.pc>b{font-size:17px;align-self:end;margin-bottom:2px}html:root .card.pc>span{align-self:start;line-height:1.35}
 html:root .hmc>img{width:38px;height:38px}
 /* main page: less empty space on top, section titles with a line */
@@ -3882,13 +3882,15 @@ const pgTotal=()=>{const r=new Map();let y=0;for(const e of PG){y+=e.y;for(const
 function pgCost(){const {y,r}=pgTotal(),m=r.reduce((a,[n,c])=>a+c*skPr(n),0);
   for(const [id,v] of [["pY",y],["pM",m],["pT",y+m]]){const el=$(id);el.dataset.v=v;el.textContent=fv(v)}}
 /* the totals only (a typed count redraws these, not the list, so the box keeps its focus) */
-/* Upgrade Cost cards: every 2.5 s each picture changes to the next item of its page, like a gif */
+/* Upgrade Cost cards: every 2.5 s each picture fades to the next item of its page */
 {const cards=[...document.querySelectorAll("#v-upgrade .card.pc")].map(el=>{
     const c=el.getAttribute("href").split("/").pop();
     return{im:el.querySelector(".pcI img"),i:-1,l:(DEFS[c]||[]).slice().sort((a,b)=>a.n.localeCompare(b.n,"en",{numeric:true})).flatMap(d=>Object.hasOwn(EQ,d.n)?EQ[d.n].k.map(k=>[k[1],k[1]!==d.n]):[[d.n,false]])}}).filter(x=>x.im&&x.l.length>1);
   /* shown only once loaded, so the box is never empty; a picture that does not exist is left out */
   const next=x=>{if(!x.l.length)return;x.i=(x.i+1)%x.l.length;const it=x.l[x.i],p=new Image(),u="png/"+slug(it[0]);let w=it[1];
-    p.onload=()=>{it[1]=w;x.im.src=p.src};
+    p.onload=()=>{it[1]=w;p.alt="";const o=x.im;x.im=p;o.after(p);   // the old one fades out while the new one fades in
+      o.animate([{opacity:1},{opacity:0}],{duration:500,easing:"ease-in-out",fill:"forwards"}).onfinish=()=>o.remove();
+      p.animate([{opacity:0},{opacity:1}],{duration:600,delay:250,easing:"ease-in-out",fill:"backwards"})};
     p.onerror=()=>{if(!w){w=true;p.src=u+".webp"}else{x.l.splice(x.i--,1)}};
     p.src=u+(w?".webp":".png")};
   setInterval(()=>{if(!document.hidden&&!$("v-upgrade").hidden&&!RM.matches)cards.forEach(next)},2500)}
