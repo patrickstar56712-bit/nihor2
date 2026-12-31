@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-31T15:53:16Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-31T15:56:27Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,6 +122,12 @@ main.enter>*{animation:pgIn .2s ease-out}
 .hmh{padding:20px 0 4px}
 .hms{margin-top:36px}
 .hms h2{margin:0 0 12px;font-size:20px;letter-spacing:-.01em}
+/* Upgrade Cost: the same columns, with a last row that is not full in the middle */
+#v-upgrade{container-type:inline-size}
+#v-upgrade .cards{display:flex;flex-wrap:wrap;justify-content:center}
+#v-upgrade .card{box-sizing:border-box;flex:none;width:100%}
+@container (min-width:472px){#v-upgrade .card{width:calc((100% - 12.1px)/2)}}
+@container (min-width:714px){#v-upgrade .card{width:calc((100% - 24.1px)/3)}}
 .hms .cards{margin-top:12px}
 .hmf{display:grid;grid-template-columns:3fr 2fr;gap:12px}
 .hmL,.hmW{min-height:232px;padding:22px 48px 22px 22px}
