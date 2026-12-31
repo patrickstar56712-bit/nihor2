@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-30T15:33:34Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-31T14:38:30Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1578,9 +1578,8 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
       <button data-m="c" aria-pressed="false">Custom</button>
     </div>
     <div id="dCust" hidden>
-      <label>Day <input type="date" id="dCd"></label>
-      <label>Start <input type="time" id="dCs"></label>
-      <label>End <input type="time" id="dCe"></label>
+      <label>Start <input type="date" id="dCd" aria-label="Start date"><input type="time" id="dCs" aria-label="Start time"></label>
+      <label>End <input type="date" id="dCd2" aria-label="End date"><input type="time" id="dCe" aria-label="End time"></label>
     </div>
     <div class="dlv" id="dlv" role="group" aria-label="Show sections">
       <button data-v="goals">Goals</button>
@@ -1675,9 +1674,8 @@ html:has(#wrD[open]){overflow:hidden}   /* the page behind shows no scrollbar */
       <button data-m="c" aria-pressed="false">Custom</button>
     </div>
     <div class="cust" id="cust" hidden>
-      <label>Day <input type="date" id="cd"></label>
-      <label>Start <input type="time" id="cs"></label>
-      <label>End <input type="time" id="ce"></label>
+      <label>Start <input type="date" id="cd" aria-label="Start date"><input type="time" id="cs" aria-label="Start time"></label>
+      <label>End <input type="date" id="cd2" aria-label="End date"><input type="time" id="ce" aria-label="End time"></label>
     </div>
   </div>
 
@@ -1861,7 +1859,7 @@ const TRX={
 "Pick an item type.":"Bir eşya türü seç.","+0 to +9 upgrade cost, materials and stats.":"+0'dan +9'a yükseltme maliyeti, materyaller ve statlar.","Progress":"İlerleme","The items and skills you added, and everything they need together.":"Eklediğin eşyalar ve skill'ler, hepsine toplam ne gerektiği.",
 "+0 to +50 upgrade cost and craft cost.":"+0'dan +50'ye yükseltme ve craft maliyeti.","Ring craft cost.":"Ring craft maliyeti.","Sigil craft cost.":"Sigil craft maliyeti.","+0 to +9 and craft cost of every dew kind.":"Her dew türünün +0'dan +9'a ve craft maliyeti.","Pet Artifact upgrade cost.":"Pet Artifact yükseltme maliyeti.",
 /* Loot Tracker */
-"Add new log file (you can upload multiple files)":"Yeni log dosyası ekle\n(çoklu ekleyebilirsin)","Select File":"Dosya Seç","No file was selected":"Dosya seçilmedi","Clear":"Temizle","Today":"Bugün","All":"Tümü","Custom":"Özel","Day":"Gün","Start":"Başlangıç","End":"Bitiş","1H":"1 Saat","24H":"24 Saat","7D":"7 Gün",
+"Add new log file (you can upload multiple files)":"Yeni log dosyası ekle\n(çoklu ekleyebilirsin)","Select File":"Dosya Seç","No file was selected":"Dosya seçilmedi","Clear":"Temizle","Today":"Bugün","All":"Tümü","Custom":"Özel","Start date":"Başlangıç tarihi","Start time":"Başlangıç saati","End date":"Bitiş tarihi","End time":"Bitiş saati","Day":"Gün","Start":"Başlangıç","End":"Bitiş","1H":"1 Saat","24H":"24 Saat","7D":"7 Gün",
 "Export Prices":"Fiyatları Dışa Aktar","Import Prices":"Fiyatları İçe Aktar","Save your unit prices to a file you can send to others":"Birim fiyatlarını başkalarına gönderebileceğin bir dosyaya kaydet","Load unit prices from an exported file":"Dışa aktarılmış bir dosyadan birim fiyatları yükle",
 "Advanced Settings":"Gelişmiş Ayarlar","Show hidden drops":"Gizli drop'ları göster","Show every hidden drop again":"Gizlenen bütün drop'ları tekrar göster","Hidden drops still count in every total. Untick one to show it again.":"Gizli drop'lar toplamlara yine sayılır. Tekrar göstermek için işaretini kaldır.",
 "No hidden drops. Use the eye button next to an item to hide it.":"Gizli drop yok. Gizlemek için eşyanın yanındaki göz butonunu kullan.","Untick to show":"Göstermek için işareti kaldır","Content":"İçerik","Total Value":"Toplam Değer","Yang Drop":"Düşen Yang","Material Values":"Materyal Değeri",
@@ -2258,15 +2256,20 @@ function rebuild(){
   }else{T0=T1=H=0}
   $("clr").hidden=!X;lfShow();
   $("up").classList.toggle("loaded",!!X);
-  /* custom range: one day picker (limited to the log's days) + start/end times */
-  const cd=$("cd");
-  if(X){
-    const d0=fi(T0).slice(0,10),d1=fi(T1).slice(0,10);
-    cd.min=d0;cd.max=d1;
-    if(!cd.value||cd.value<d0||cd.value>d1)cd.value=d1;
-    if(!$("cs").value)$("cs").value="00:00";
-    if(!$("ce").value)$("ce").value="23:59";
-  }else{cd.value="";cd.min=cd.max=""}
+  if(X)cuFit("cd","cs","ce",fi(T0).slice(0,10),fi(T1).slice(0,10));
+  else for(const i of ["cd","cd2"]){const c=$(i);c.value=c.min=c.max=""}
+}
+/* custom range: a start and an end, each a day (limited to the log's days d0-d1) and a time. Both days begin as the log's last day (today, when
+   the log goes up to now); now: put them back there, the whole day, on every click on Custom */
+function cuFit(d,s,e,d0,d1,now){
+  for(const i of [d,d+"2"]){const c=$(i);c.min=d0;c.max=d1;if(now||!c.value||c.value<d0||c.value>d1)c.value=d1}
+  if($(d).value>$(d+"2").value)$(d+"2").value=$(d).value;
+  if(now||!$(s).value)$(s).value="00:00";if(now||!$(e).value)$(e).value="23:59";
+}
+/* the end day never lies before the start day: the other one follows the one just picked (not while a year is still being typed) */
+function cuSync(d,id){
+  const a=$(d),b=$(d+"2"),c=$(id);
+  if((c===a||c===b)&&c.value>=c.min&&c.value<=c.max&&a.value>b.value)(c===a?b:a).value=c.value;
 }
 function win(){
   if(!EV.length)return{ok:0,a:0,b:0,h:0};
@@ -2275,10 +2278,10 @@ function win(){
   if(mode==="today"){a=Math.max(T0,Math.floor(T1/1440)*1440);h=(b-a)/60}
   else if(L){a=Math.max(T0,b-L);h=(b-a)/60}
   else if(mode==="c"){
-    const d=$("cd").value,s=$("cs").value,e=$("ce").value;
-    if(!d||!s||!e)return{ok:0,a:0,b:0,h:0};
-    const x=pi(d+"T"+s);let y=pi(d+"T"+e)+1;     // End minute is included
-    if(y<=x)y+=1440;                              // End earlier than Start rolls into the next day
+    const d=$("cd").value,d2=$("cd2").value,s=$("cs").value,e=$("ce").value;
+    if(!d||!d2||!s||!e)return{ok:0,a:0,b:0,h:0};
+    const x=pi(d+"T"+s),y=pi(d2+"T"+e)+1;         // End minute is included
+    if(y<=x)return{ok:0,a:0,b:0,h:0};
     a=Math.max(x,T0);b=Math.min(y,T1+1);          // only the part the log actually covers
     if(b<=a)return{ok:0,none:1,a:0,b:0,h:0};
     h=(b-a)/60;
@@ -2429,9 +2432,10 @@ $("seg").onclick=e=>{
   const m=e.target.dataset.m;if(!m)return;
   mode=m;[...$("seg").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
   $("cust").hidden=m!=="c";
+  if(m==="c"&&X)cuFit("cd","cs","ce",fi(T0).slice(0,10),fi(T1).slice(0,10),true);
   draw();
 };
-["cd","cs","ce"].forEach(id=>{$(id).addEventListener("input",draw);$(id).addEventListener("change",draw)});
+["cd","cs","cd2","ce"].forEach(id=>["input","change"].forEach(t=>$(id).addEventListener(t,()=>{cuSync("cd",id);draw()})));
 $("q").oninput=()=>{calm=true;draw()};
 $("sort").onchange=()=>{SK=$("sort").value;SD=SK==="n"?1:-1;draw()};
 function hs(h){if(!h.dataset.s)return;if(SK===h.dataset.s)SD=-SD;else{SK=h.dataset.s;SD=-1}draw()}
@@ -3976,9 +3980,9 @@ function dlWin(){
   if(dlMode==="today")a=Math.max(DL.from,Math.floor(DL.to/86400)*86400);
   else if(L)a=Math.max(DL.from,b-L);
   else if(dlMode==="c"){
-    const d=$("dCd").value,s=$("dCs").value,e=$("dCe").value;if(!d||!s||!e)return null;
-    const x=pi(d+"T"+s)*60;let y=(pi(d+"T"+e)+1)*60;   // End minute is included
-    if(y<=x)y+=86400;                                  // End earlier than Start rolls into the next day
+    const d=$("dCd").value,d2=$("dCd2").value,s=$("dCs").value,e=$("dCe").value;if(!d||!d2||!s||!e)return null;
+    const x=pi(d+"T"+s)*60,y=(pi(d2+"T"+e)+1)*60;      // End minute is included
+    if(y<=x)return null;
     return{a:Math.max(x,DL.from),b:Math.min(y,b)};
   }
   return{a,b};
@@ -3990,16 +3994,13 @@ const DL_DUN=[{lb:"Elite Portal",ic:"elite portal",m:r=>r.k==="e"},{lb:"Super El
 const dlDun=n=>DL_DUN.find(d=>d.lb.toLowerCase()===n.trim().toLowerCase());
 const dlSel=new Set();   // dungeon kinds picked in the Dungeon List; Top Drops then shows only their runs
 let dlOpts=[],dlGa=-1;   // goal picker options and the keyboard-active row
+const dlCu=now=>cuFit("dCd","dCs","dCe",fi(Math.floor(DL.from/60)).slice(0,10),fi(Math.floor(DL.to/60)).slice(0,10),now);
 function drawDl(){
   $("dFname").textContent=DL?DL.name:"No file was selected";
   $("dClr").hidden=!DL;$("dUp").classList.toggle("loaded",!!DL);
   $("dSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===dlMode)));
   $("dCust").hidden=dlMode!=="c";
-  if(DL&&DL.cl.length){   /* custom range: one day picker limited to the log's days */
-    const cd=$("dCd"),d0=fi(Math.floor(DL.from/60)).slice(0,10),d1=fi(Math.floor(DL.to/60)).slice(0,10);
-    cd.min=d0;cd.max=d1;if(!cd.value||cd.value<d0||cd.value>d1)cd.value=d1;
-    if(!$("dCs").value)$("dCs").value="00:00";if(!$("dCe").value)$("dCe").value="23:59";
-  }
+  if(DL&&DL.cl.length)dlCu();
   $("dlv").querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",String(!!dlV[b.dataset.v])));
   $("dlFb").textContent=`⏱ ${dlF} min`;$("dlNb").textContent=`Last ${dlN}`;
   $("dlGoalsS").hidden=!dlV.goals;$("dlFcS").hidden=!dlV.fc;$("dlSumS").hidden=!dlV.sum;$("dlActS").hidden=!dlV.sum;
@@ -4050,7 +4051,7 @@ function drawDl(){
       `<td class="its"><div class="dlit">${its.map(([n,q])=>`<span class="dli${dlHi(n)?" hi":""}" title="${esc(n)}">${img(n)}<span class="nm">${esc(n)}</span>${f(q)}</span>`).join("")}</div></td><td class="du" title="${fd(Math.floor(r.e/60))}">${fdur(r.e-r.s)}</td></tr>`}).join("")
     ||empty(DL?"No finished dungeon in this range.":none);
 }
-["dCd","dCs","dCe"].forEach(id=>$(id).addEventListener("change",drawDl));
+["dCd","dCs","dCd2","dCe"].forEach(id=>$(id).addEventListener("change",()=>{cuSync("dCd",id);drawDl()}));
 $("dPick").onchange=()=>addFiles($("dPick").files);
 $("dClr").onclick=()=>$("clr").click();
 $("dSel").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("dPick").click()}};
@@ -4061,7 +4062,7 @@ $("dSel").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("d
   z.addEventListener("dragleave",()=>{if(--n<=0){n=0;z.classList.remove("drag")}});
   z.addEventListener("drop",e=>{e.preventDefault();n=0;z.classList.remove("drag");addFiles(e.dataTransfer.files)});
 })();
-$("dSeg").onclick=e=>{const b=e.target.closest("[data-m]");if(b){dlMode=b.dataset.m;sv("dlMode",dlMode);drawDl()}};
+$("dSeg").onclick=e=>{const b=e.target.closest("[data-m]");if(b){dlMode=b.dataset.m;sv("dlMode",dlMode);if(dlMode==="c"&&DL&&DL.cl.length)dlCu(true);drawDl()}};
 $("dlv").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.v){dlV[b.dataset.v]=!dlV[b.dataset.v];sv("dlView",dlV)}
