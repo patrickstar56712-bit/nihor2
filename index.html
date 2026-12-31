@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-31T14:38:30Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-31T14:42:53Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2308,7 +2308,7 @@ const CHESTS=[
  [/^map of etelascil (normal)$/i,"Normal Etelascil","Map of Etelascil (Normal)"],[/^map of etelascil (heroic)$/i,"Heroic Etelascil","Map of Etelascil (Heroic)"],
  [/^map of etelascil (mythic)$/i,"Mythic Etelascil","Map of Etelascil (Mythic)"],[/^map of etelascil (deadly)$/i,"Deadly Etelascil","Map of Etelascil (Deadly)"]];
 const SPL_G=/^greater splinter$/i, SPL_E=/^elite splinter$/i;
-const JOR=/^jewel of retribution$/i, JOR_MIN=1, JOR_MAX=8;   // a Jewel of Retribution drop counts in Content only for 1-8 pieces
+const JOR=/^jewel of retribution$/i, JOR_MAX=100;   // every Jewel of Retribution is one Tower stage (cleared stages can pay out together: 10-30 at once); more than JOR_MAX in one line is a trade or the storage
 
 function draw(){
   const w=win(),m=Object.create(null),mins=new Set();   // no prototype: a name such as "constructor" is an item like any other
@@ -2593,7 +2593,7 @@ async function loadFile(fs,quiet,adm,sum,at=AS){
     if(!cur.length)return;
     const d=dropInfo(cur.map(x=>[x[1],x[2]]));
     if(d.se)sup.push(cur[0][0]);
-    for(const [t,n,q] of cur)if(keepDrop(n,q,d.ok)){add(t,n,q);if(JOR.test(n)&&q>=JOR_MIN&&q<=JOR_MAX)jor.push(t)}
+    for(const [t,n,q] of cur)if(keepDrop(n,q,d.ok)){add(t,n,q);if(JOR.test(n)&&q<=JOR_MAX)for(let j=0;j<q;j++)jor.push(t)}
     cur=[];
   };
   const txt=ln.map(x=>x[1]).join("\n");
@@ -2783,7 +2783,7 @@ function wrCalc({names,all}){
     for(const [t,n,q] of cur){
       if(!keepDrop(n,q,d.ok))continue;
       const o=of(t),x=o.it.get(n)||[0,0,t],v=q*price(n),dd=Math.floor(t/1440);
-      x[0]+=q;x[1]++;o.it.set(n,x);if(JOR.test(n)&&q>=JOR_MIN&&q<=JOR_MAX)o.jor++;o.mins.add(t);
+      x[0]+=q;x[1]++;o.it.set(n,x);if(JOR.test(n)&&q<=JOR_MAX)o.jor+=q;o.mins.add(t);
       if(v){o.dv.set(dd,(o.dv.get(dd)||0)+v);o.mv[new Date(t*MIN).getUTCMonth()]+=v}
     }
     cur=[];
