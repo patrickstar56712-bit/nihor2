@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-31T15:25:27Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2026-12-31T15:48:30Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3882,6 +3882,16 @@ const pgTotal=()=>{const r=new Map();let y=0;for(const e of PG){y+=e.y;for(const
 function pgCost(){const {y,r}=pgTotal(),m=r.reduce((a,[n,c])=>a+c*skPr(n),0);
   for(const [id,v] of [["pY",y],["pM",m],["pT",y+m]]){const el=$(id);el.dataset.v=v;el.textContent=fv(v)}}
 /* the totals only (a typed count redraws these, not the list, so the box keeps its focus) */
+/* Upgrade Cost cards: every 2.5 s each picture changes to the next item of its page, like a gif */
+{const cards=[...document.querySelectorAll("#v-upgrade .card.pc")].map(el=>{
+    const c=el.getAttribute("href").split("/").pop();
+    return{im:el.querySelector(".pcI img"),i:-1,l:(DEFS[c]||[]).slice().sort((a,b)=>a.n.localeCompare(b.n,"en",{numeric:true})).flatMap(d=>Object.hasOwn(EQ,d.n)?EQ[d.n].k.map(k=>[k[1],k[1]!==d.n]):[[d.n,false]])}}).filter(x=>x.im&&x.l.length>1);
+  /* shown only once loaded, so the box is never empty; a picture that does not exist is left out */
+  const next=x=>{if(!x.l.length)return;x.i=(x.i+1)%x.l.length;const it=x.l[x.i],p=new Image(),u="png/"+slug(it[0]);let w=it[1];
+    p.onload=()=>{it[1]=w;x.im.src=p.src};
+    p.onerror=()=>{if(!w){w=true;p.src=u+".webp"}else{x.l.splice(x.i--,1)}};
+    p.src=u+(w?".webp":".png")};
+  setInterval(()=>{if(!document.hidden&&!$("v-upgrade").hidden&&!RM.matches)cards.forEach(next)},2500)}
 /* main page: the Upgrade Cost pages */
 function drawHome(){
   $("hmC").innerHTML=GROUPS.find(g=>g[0]==="upgrade")[2].map(([k,l])=>`<a href="${href(k)}">${l}</a>`).join("");
