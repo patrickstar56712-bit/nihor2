@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2027-01-01T14:03:24Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2027-01-01T14:06:15Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2363,9 +2363,11 @@ const CHESTS=[
  [/^map of etelascil (normal)$/i,"Normal Etelascil","Map of Etelascil (Normal)"],[/^map of etelascil (heroic)$/i,"Heroic Etelascil","Map of Etelascil (Heroic)"],
  [/^map of etelascil (mythic)$/i,"Mythic Etelascil","Map of Etelascil (Mythic)"],[/^map of etelascil (deadly)$/i,"Deadly Etelascil","Map of Etelascil (Deadly)"]];
 /* one finished map (Mapping): a drop with a Map (Tier N) and Yang, then nothing for MAPGAP seconds or more (the way into the next map).
-   gap: seconds until the next drop, Infinity for the last one of the file */
-const MAPT=/^map \(tier \d+\)$/i,MAPGAP=15,MAPI="Mapping";
+   gap: seconds until the next drop, Infinity for the last one of the file. Two ends less than MAPMIN seconds apart are one map: the longer pause wins.
+   Checked against the Winter Token of 11 farming days (277 maps): 262 found, 15 missed, 24 too many */
+const MAPT=/^map \(tier \d+\)$/i,MAPGAP=12,MAPMIN=40,MAPI="Mapping";
 const isMap=(it,gap)=>gap>=MAPGAP&&it.some(([n])=>n==="Yang")&&it.some(([n])=>MAPT.test(n));
+const mapPick=c=>{const o=[];for(const x of c){const l=o[o.length-1];if(!l||x.e-l.e>=MAPMIN)o.push(x);else if(x.gap>l.gap)o[o.length-1]=x}return o};   // c: possible ends {e: second, gap}, in time order
 const SPL_G=/^greater splinter$/i, SPL_E=/^elite splinter$/i;
 const JOR=/^jewel of retribution$/i, JOR_MAX=100;   // every Jewel of Retribution is one Tower stage (cleared stages can pay out together: 10-30 at once); more than JOR_MAX in one line is a trade or the storage
 
@@ -2643,7 +2645,7 @@ async function loadFile(fs,quiet,adm,sum,at=AS){
   if(!sum){LF=[];lfN=null}
   fs=fs?fs.length===undefined?[fs]:[...fs]:[];if(!fs.length)return;   // one file or a list of them
   const ln=await lfLines(fs),fl={name:lfName(fs)};
-  const items=[],idx=Object.create(null),mp={},sup=[],jor=[],maps=[];let from=1e12,to=0,c=0,cur=[],cmax=0;
+  const items=[],idx=Object.create(null),mp={},sup=[],jor=[],mc=[];let from=1e12,to=0,c=0,cur=[],cmax=0;
   const add=(t,n,q)=>{
     let i=idx[n];if(i===undefined){i=idx[n]=items.length;items.push(n)}
     const k=t+"|"+i,r=mp[k]||(mp[k]=[t,i,0,0]);r[2]+=q;r[3]++;
@@ -2653,7 +2655,7 @@ async function loadFile(fs,quiet,adm,sum,at=AS){
     if(!cur.length)return;
     const d=dropInfo(cur.map(x=>[x[1],x[2]]));
     if(d.se)sup.push(cur[0][0]);
-    if(isMap(cur.map(x=>[x[1]]),gap))maps.push(cur[0][0]);
+    if(isMap(cur.map(x=>[x[1]]),gap))mc.push({e:cmax,gap,t:cur[0][0]});
     for(const [t,n,q] of cur)if(keepDrop(n,q,d.ok)){add(t,n,q);if(JOR.test(n)&&q<=JOR_MAX)for(let j=0;j<q;j++)jor.push(t)}
     cur=[];
   };
@@ -2669,7 +2671,7 @@ async function loadFile(fs,quiet,adm,sum,at=AS){
   $("pick").value="";$("dPick").value="";
   if(!c){if(!quiet)$("msg").textContent=$("dMsg").textContent=fl.name+": no readable loot lines found.";return}
   const now=AS;slotTo(at);
-  X={name:fl.name,from,to,items,rows:Object.values(mp),sup,jor,maps};
+  X={name:fl.name,from,to,items,rows:Object.values(mp),sup,jor,maps:mapPick(mc).map(x=>x.t)};
   $("msg").textContent=$("dMsg").textContent="";
   dlParse(txt,fl.name);
   rebuild();draw();drawDl();
@@ -2836,12 +2838,12 @@ async function wrRead(fs,say){
 function wrCalc({names,all}){
   const ys={};
   const of=t=>{const y=new Date(t*MIN).getUTCFullYear();return ys[y]||(ys[y]={y,it:new Map(),mins:new Set(),se:0,jor:0,maps:0,dv:new Map(),mv:Array(12).fill(0)})};
-  let cur=[],last=0;
+  let cur=[],last=0;const mc=[];
   const flush=(gap=Infinity)=>{
     if(!cur.length)return;
     const d=dropInfo(cur.map(x=>[x[1],x[2]]));
     if(d.se)of(cur[0][0]).se++;
-    if(isMap(cur.map(x=>[x[1]]),gap))of(cur[0][0]).maps++;
+    if(isMap(cur.map(x=>[x[1]]),gap))mc.push({e:last,gap,t:cur[0][0]});
     for(const [t,n,q] of cur){
       if(!keepDrop(n,q,d.ok))continue;
       const o=of(t),x=o.it.get(n)||[0,0,t],v=q*price(n),dd=Math.floor(t/1440);
@@ -2856,6 +2858,7 @@ function wrCalc({names,all}){
     last=s;
   }
   flush();
+  mapPick(mc).forEach(x=>of(x.t).maps++);
   for(const o of Object.values(ys)){
     const ms=[...o.mins].sort((a,b)=>a-b);
     o.act=0;o.hr=Array(24).fill(0);o.mo=Array(12).fill(0);o.days=new Set();o.we=0;o.long=[0,0];let sa=0;   // long: the day with the most Active Time, worked out as the Loot Tracker does for one day
@@ -4124,21 +4127,22 @@ function dlParse(txt,name){
   }
   for(const c of cl){const d=dropInfo(c.it);c.se=d.se;c.it=c.it.filter(([n,q])=>keepDrop(n,q,d.ok))}
   const runs=[];let acc=null,lastE=-Infinity;
-  for(const [i,c] of cl.entries()){
+  const me=new Set(mapPick(cl.map((c,i)=>({c,e:c.e,gap:i+1<cl.length?cl[i+1].s-c.e:Infinity})).filter(x=>isMap(x.c.it,x.gap))).map(x=>x.c));
+  for(const c of cl){
     if(!acc||c.s-lastE>DL_BREAK)acc={s:c.s,y:0,it:new Map(),se:false};
     for(const [n,q] of c.it){if(n==="Yang")acc.y+=q;else acc.it.set(n,(acc.it.get(n)||0)+q)}
     acc.se=acc.se||c.se;lastE=c.e;
-    const k=dlKind(c.it,i+1<cl.length?cl[i+1].s-c.e:Infinity);
+    const k=dlKind(c.it,me.has(c));
     if(k){runs.push({...k,s:acc.s,e:c.e,y:acc.y,it:acc.it,se:acc.se});acc=null}
   }
   DL={name,cl,runs,from:cl.length?cl[0].s:0,to:cl.length?cl[cl.length-1].e:0};
 }
 /* what a drop finishes: Elite/Greater Portal (splinter) or one of the CHESTS dungeons (Platun, Nalantir ...) */
-function dlKind(it,gap){
+function dlKind(it,map){
   if(it.some(([n])=>SPL_E.test(n)))return{k:"e",lb:"Elite Portal",ic:"elite portal"};
   if(it.some(([n])=>SPL_G.test(n)))return{k:"g",lb:"Greater Portal",ic:"greater portal"};
   for(const [n] of it){const c=CHESTS.find(([r])=>r.test(n));if(c)return{k:"c:"+c[1],lb:c[1],ic:c[3]||n}}
-  return isMap(it,gap)?{k:"c:Mapping",lb:"Mapping",ic:MAPI}:null;
+  return map?{k:"c:Mapping",lb:"Mapping",ic:MAPI}:null;
 }
 function dlWin(){
   if(!DL||!DL.cl.length)return null;
