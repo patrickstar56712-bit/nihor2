@@ -161,7 +161,11 @@
   #v-cpat .atb{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13px}
   #v-cpat .atb b{display:block;font-size:20px;line-height:1.2}#v-cpat .atb small{color:var(--mut)}#v-cpat .atb .go{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
   #v-cpat .up{color:#3aa76d}#v-cpat .dn{color:#e5484d}#v-cpat .att .up,#v-cpat .att .dn{font-weight:700}#v-cpat .att strong{color:#fff}#v-cpat .att em{color:#f0a070;font-style:normal}
-  #v-cpat .atd{width:100%;border-collapse:collapse;font-size:13.5px}#v-cpat .atd th,#v-cpat .atd td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}#v-cpat .atd :is(th,td):nth-child(-n+2){text-align:left}#v-cpat .atd .off{opacity:.45}#v-cpat .atd :is(th,td):first-child{width:30px;padding-right:0}#v-cpat .atd input{width:auto;margin:0}@media(max-width:760px){#v-cpat .atd th,#v-cpat .atd td{padding:7px 5px;font-size:12.5px}}
+  #v-cpat .atd{width:100%;border-collapse:collapse;font-size:13.5px}#v-cpat .atd th,#v-cpat .atd td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}#v-cpat .atd :is(th,td):nth-child(-n+2){text-align:left}#v-cpat .atd .off{opacity:.45}
+  #v-cpat .ate{margin-top:12px;padding:34px 16px;text-align:center;border:1px dashed var(--line);border-radius:12px}#v-cpat .ate b{font-size:17px}
+  #v-cpat .atc{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin-top:12px}
+  #v-cpat .atk{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13px}#v-cpat .atk>:is(h3,div,p){grid-column:1/-1;margin:0}#v-cpat .atk h3{font-size:15px}
+  #v-cpat .atk div{font-size:19px;font-weight:800;min-height:42px}#v-cpat .atk div small{display:block;font-size:11.5px;font-weight:400;color:var(--mut)}#v-cpat .atk p i{display:inline-block;width:9px;height:9px;margin-right:6px;background:var(--e);transform:rotate(45deg)}#v-cpat .atk button{font-size:12.5px;padding:5px 10px;justify-self:start}#v-cpat .atk label{white-space:nowrap;cursor:pointer}#v-cpat .atd :is(th,td):first-child{width:30px;padding-right:0}#v-cpat .atd input{width:auto;margin:0}@media(max-width:760px){#v-cpat .atd th,#v-cpat .atd td{padding:7px 5px;font-size:12.5px}}
   @media(max-width:760px){#v-cpat .atw{grid-template-columns:1fr}#v-cpat .atl{display:grid;grid-template-columns:1fr 1fr}#v-cpat .atl h2{display:none}#v-cpat .atm{height:440px}}
   </style>
   <p class="crumb"><a href="#/admin">← Control Panel</a></p>
@@ -169,7 +173,7 @@
   <p class="sub">Plan the atlas of each skill. Click a node to take it with the way to it; click a taken one to give it back. Everything stays in this browser.</p>
   <div class="atv" id="atVar"></div>
   <div class="atb" id="atBar"></div>
-  <div class="bseg" id="atTab" role="group" aria-label="View" style="max-width:380px;margin-top:10px;grid-template-columns:repeat(3,1fr)"><button data-t="s">Skills</button><button data-t="r">Resonance</button><button data-t="d">Damage</button></div>
+  <div class="bseg" id="atTab" role="group" aria-label="View" style="max-width:500px;margin-top:10px;grid-template-columns:repeat(4,auto)"><button data-t="b">Best DPS</button><button data-t="s">Skills</button><button data-t="r">Resonance</button><button data-t="d">Damage</button></div>
   <div class="atw" id="atSk">
     <div class="atl" id="atList"></div>
     <div class="atm" id="atMap"><svg id="atSvg" role="img" aria-label="Skill atlas"></svg><div class="atp" id="atPts"></div>

@@ -726,7 +726,7 @@ const drawAtlas=(()=>{
   const linked=s=>{const g=new Set([0]),q=[0];while(q.length)for(const y of adj[q.pop()])if(s.has(y)&&!g.has(y)){g.add(y);q.push(y)}return g};
   /* the variants: {n: name, note, t: {skill: [nodes]}, p: {skill: points}} */
   const fresh=n=>({n,note:"",t:{},p:{}});
-  let D=ld("cpAtlas",null),cur=76,tab="s",pv=null,vb=[-720,-690,1440,1380],asked=-1;
+  let D=ld("cpAtlas",null),cur=76,tab="b",pv=null,vb=[-720,-690,1440,1380],asked=-1;
   if(!D||!Array.isArray(D.v)||!D.v.length)D={v:[fresh("Variant 1")],i:0};
   const V0=()=>D.v[D.i]||D.v[D.i=0],save=()=>{if(!sv("cpAtlas",D))say("Could not save: this browser's storage is full.",1)};
   const say=(t,err)=>{$("atMsg").textContent=t;$("atMsg").className=err?"err":"muted"};
@@ -799,16 +799,34 @@ const drawAtlas=(()=>{
     if(!e){el.innerHTML='<span class="muted">Loading the node effects…</span>';return}
     const now=sum(v,e.w),was=sum(v,calc(v,v.c.plan).w),c=now/was-1;
     el.innerHTML=`<div><b>${big(now)}</b><small>all skills, one hit each</small></div><div><b class="${c>=0?"up":"dn"}">${pc(c)}</b><small>against the export (${big(was)})</small></div>`+
-      (run?`<button data-b="stop">Stop and keep it</button><span class="muted">Searching… <span id="atPr">0 %</span></span>`:`<button class="go" data-b="best">Find the best trees</button><label class="muted"><input type="checkbox" id="atKeep"${v.l&&v.l[cur]?" checked":""}> Do not change ${esc(NM.get(cur))}</label>`);
+      (run?`<button data-b="stop">Stop and keep it</button><span class="muted">Searching… <span id="atPr">0 %</span>${queue.length?` · ${queue.length} more to go`:""}</span>`:`<button class="go" data-b="best">${tab==="b"&&/ · best$/.test(v.n)?"Search again":"Find the best trees"}</button>`+(tab==="s"?`<label class="muted"><input type="checkbox" id="atKeep"${v.l&&v.l[cur]?" checked":""}> Do not change ${esc(NM.get(cur))}</label>`:""));
+  }
+  /* Best DPS: the found trees of the character, one card per skill; "Keep mine" puts the tree of the export back and the search leaves it alone */
+  const ownOf=(v,q,k)=>AtlasEng.evalPlan(A.T,q,{...v.c,K:{[k]:{[k]:{v:1,c:5,g:Array(12).fill(0)}}}}).w[k];   // an extra skill's own damage, as a factor
+  function bestHtml(){
+    const v=V0(),e=calc(v);
+    if(!v.c)return'<div class="ate"><b>Load a character export</b><p class="muted">The search for the trees with the most damage starts by itself. It takes about half a minute for each character.</p></div>';
+    if(!e)return'<p class="sub" style="margin-top:12px">Loading…</p>';
+    const q=planOf(v),b=calc(v,v.c.plan),keep=v.l||{};
+    return`<div class="atc">`+ALL.filter(([k])=>v.c.plan[k]).map(([k,n])=>{
+      const a=new Set(v.c.plan[k]),t=new Set(q[k]),add=[...t].filter(x=>!a.has(x)).length,key=[...t].find(isK),K=v.c.K[k];
+      let g="",c=0;
+      if(K){let x=0,y=0;for(const i in K){x+=b.w[i];y+=e.w[i]}c=y/x-1;g=`${pc(c)}<small>${big(x)} → ${big(y)}</small>`}
+      else if(k!==79){c=ownOf(v,q,k)/ownOf(v,v.c.plan,k)-1;g=`${pc(c)}<small>own damage, not in the total</small>`}
+      else g="<small>buff for all skills</small>";
+      return`<div class="atk"${key?` style="--e:${EL[kind(key).e][1]}"`:""}><h3>${esc(n)}</h3><div class="${g[0]==="<"?"":c>=0?"up":"dn"}">${g}</div><p>${key?`<i></i>${esc(text(k,key)[0])} (${EL[kind(key).e][0]})`:"No keystone"}<br><span class="muted">${t.size-1} points · ${add?add+" new nodes":"same as now"}</span></p><button data-open="${k}">Show tree</button><label><input type="checkbox" data-keep="${k}"${keep[k]?" checked":""}${run?" disabled":""}> Keep mine</label></div>`}).join("")+
+      `</div><p class="sub">The total is one hit of every skill on one boss, as in Path of Jinteia; it does not know how often you cast. Skills that are unticked under Damage do not count. Tick "Keep mine" for a tree you do not want changed, then search again. The next exports you load keep the same choices.</p>`;
   }
   /* the search works in short steps on the page; its result becomes a new variant */
+  let queue=[];   // loaded characters still to be searched
+  const next=()=>{const v=queue.shift();if(!v)return;const i=D.v.indexOf(v);if(i<0)return next();D.i=i;find()};
   function find(){
     const v=V0(),p={};for(const [k] of ALL)p[k]=pts(k);
     const was=sum(v,calc(v).w),s=AtlasEng.best(A.T,adj,planOf(v),p,v.c,{lock:v.l||{},skip:v.x||{}});
     const me=run={stop:false};say("");draw();
     const end=q=>{run=null;const n=JSON.parse(JSON.stringify(v));for(const k in q)n.t[k]=q[k].slice().sort((a,b)=>a-b);
-      const now=sum(n,calc(n).w);if(now<=was*1.0001){say("No better trees found this time.");draw();return}
-      n.n=(v.n.replace(/ · best$/,"").slice(0,33)+" · best");if(/ · best$/.test(v.n)&&D.v.includes(v))D.v[D.v.indexOf(v)]=n;else D.v.push(n);D.i=D.v.indexOf(n);save();pv=null;draw();say(`${pc(now/was-1)} found. Search again to go on from here.`)};
+      const now=sum(n,calc(n).w);if(now<=was*1.0001){say("No better trees found this time.");draw();next();return}
+      n.n=(v.n.replace(/ · best$/,"").slice(0,33)+" · best");if(/ · best$/.test(v.n)&&D.v.includes(v))D.v[D.v.indexOf(v)]=n;else D.v.push(n);D.i=D.v.indexOf(n);save();pv=null;draw();say(`${pc(now/was-1)} found. Search again to go on from here.`);next()};
     (function go(){const r=s.step(35);if(r.done||me.stop)return end(r.plan);const t=$("atPr");if(t)t.textContent=Math.floor(r.p*100)+" %";setTimeout(go,0)})();
   }
   function draw(){
@@ -819,7 +837,7 @@ const drawAtlas=(()=>{
     if(!A&&!load.on){load.on=true;load()}
     bar();
     $("atList").innerHTML=SK.map(([g,l])=>`<h2>${g}</h2>`+l.map(([k,n])=>{const u=tree(k).size-1,p=pts(k);return`<button data-k="${k}" aria-pressed="${k===cur}">${esc(n)}<small>${u}/${p}</small><i style="--p:${p?Math.min(100,u/p*100):0}%"></i></button>`}).join("")).join("");
-    if(tab!=="s")$("atRes").innerHTML=tab==="r"?resoHtml():dmgHtml();
+    if(tab!=="s")$("atRes").innerHTML=tab==="b"?bestHtml():tab==="r"?resoHtml():dmgHtml();
     if(document.activeElement!==$("atNote"))$("atNote").value=V0().note||"";
     paint();
   }
@@ -877,14 +895,18 @@ const drawAtlas=(()=>{
     save();draw();
   };
   $("atVar").addEventListener("change",e=>{if(e.target.id==="atName"){V0().n=e.target.value.trim()||"Variant";save();draw()}});
-  $("atBar").onclick=e=>{const b=e.target.dataset.b;if(b==="best"&&!run)find();else if(b==="stop"&&run)run.stop=true};
-  $("atBar").onchange=e=>{if(e.target.id==="atKeep"){(V0().l??={})[cur]=e.target.checked;save()}};
-  $("atRes").onchange=e=>{const x=e.target.dataset.x;if(x&&!run){(V0().x??={})[x]=!e.target.checked;save();draw()}};
+  $("atBar").onclick=e=>{const b=e.target.dataset.b;if(b==="best"&&!run)find();else if(b==="stop"&&run){queue=[];run.stop=true}};
+  $("atBar").onchange=e=>{if(e.target.id==="atKeep"&&!run){(V0().l??={})[cur]=e.target.checked;save()}};
+  $("atRes").onclick=e=>{const k=e.target.dataset.open;if(k){cur=+k;tab="s";draw()}};
+  $("atRes").onchange=e=>{
+    const k=e.target.dataset.keep;
+    if(k&&!run){const v=V0(),on=e.target.checked;(v.l??={})[k]=on;if(on){v.t[k]=[...linked(clean(v.c.plan[k]))].sort((a,b)=>a-b);say(`Your ${NM.get(+k)} tree is back. Search again to fit the others to it.`)}save();draw();return}
+    const x=e.target.dataset.x;if(x&&!run){(V0().x??={})[x]=!e.target.checked;save();draw()}};
   $("atNote").oninput=()=>{V0().note=$("atNote").value;save()};
   /* character exports of the game: the atlas of each becomes a new variant, with the few numbers the formula needs; nothing is sent */
   $("atFile").onchange=async()=>{
     const fs=[...$("atFile").files];$("atFile").value="";if(!fs.length||run)return;
-    let ok=0,bad=[];if(!A)await load();
+    let ok=0,bad=[];const got=[],old=[V0(),...D.v.slice().reverse()].find(v=>v.c);if(!A)await load();
     for(const fl of fs){
       let a,j;try{j=JSON.parse(await fl.text());a=j.build.skill_atlas}catch(e){}
       if(!Array.isArray(a)||!a.length){bad.push(fl.name+": no skill atlas in it");continue}
@@ -895,10 +917,11 @@ const drawAtlas=(()=>{
         v.t[t.owner]=[...g].sort((x,y)=>x-y);v.p[t.owner]=Math.max(g.size-1,Math.min(PMAX,Math.round(+t.points)||PT));
       }
       if(!n){bad.push(fl.name+": only the Black Magic Sura is in the atlas yet");continue}
-      if(A)try{j.build.skill_atlas=a.filter(t=>NM.has(t.owner));const c=AtlasEng.setup(A.T,j);if(Object.keys(c.K).length)v.c=c}catch(e){}
+      if(A)try{j.build.skill_atlas=a.filter(t=>NM.has(t.owner));const c=AtlasEng.setup(A.T,j);if(Object.keys(c.K).length){v.c=c;if(old){v.l={...old.l};v.x={...old.x}}got.push(v)}}catch(e){}
       D.v.push(v);D.i=D.v.length-1;ok++;
     }
     if(ok)save();pv=null;draw();say((ok?`${ok} character${ok===1?"":"s"} loaded.`:"")+(bad.length?" "+bad.join(" · "):""),!ok);
+    if(got.length){tab="b";queue=got;next()}
   };
   return draw;
 })();
