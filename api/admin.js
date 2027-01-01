@@ -4,17 +4,18 @@
    POST /api/admin {logout: true}     -> this browser's cookie ends
    POST /api/admin {logoutAll: true}  -> (admin) every browser's cookie ends
    GET  /api/admin                    -> {html, js}: the Control Panel (api/_panel/), only with a valid admin cookie
-   GET  /api/admin?drops=1            -> (admin) every drop counted in the uploaded logs: {at, h: active hours, players, a: [[name, drops, players]]} */
+   GET  /api/admin?drops=1            -> (admin) every drop counted in the uploaded logs: {at, h: active hours, players, a: [[name, drops, players]]}
+   GET  /api/admin?atlas=1            -> (admin) the Skill Atlas: {T: effects of the nodes, X: their names and texts} */
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { client, isAdmin, missing, samePw, setupAuth, token, hash, rateLimit } from "./_db.js";
 
 const TRIES = 5, LOCK = 15 * 60, AGE = 365 * 86400;
 const cookie = (v, age) => `nh_adm=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
-let panel, drops;
+let panel, drops, atlas;
 const pages = () => panel ??= {
   html: readFileSync(new URL("./_panel/panel.html", import.meta.url), "utf8"),
-  js: readFileSync(new URL("./_panel/panel.js", import.meta.url), "utf8")
+  js: readFileSync(new URL("./_panel/panel.js", import.meta.url), "utf8") + "\n" + readFileSync(new URL("./_panel/atlas.js", import.meta.url), "utf8")
 };
 const ipOf = req => String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "?";
 
@@ -48,6 +49,7 @@ export default async function handler(req, res) {
     if (req.method === "GET") {
       if (!await isAdmin(req)) return res.status(401).json({ error: "Not logged in" });
       if (req.query?.drops) return res.status(200).json(drops ??= JSON.parse(readFileSync(new URL("./_panel/drops.json", import.meta.url), "utf8")));
+      if (req.query?.atlas) return res.status(200).json(atlas ??= JSON.parse(readFileSync(new URL("./_panel/atlas.json", import.meta.url), "utf8")));
       return res.status(200).json(pages());
     }
     if (req.method !== "POST") return res.status(405).json({ error: "GET or POST" });
