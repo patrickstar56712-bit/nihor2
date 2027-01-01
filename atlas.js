@@ -71,7 +71,8 @@ function setup(T,x){const P=Array(12).fill(0);for(const p of x.build.points||[])
  for(const o in ch.K)for(const v in ch.K[o])ch.K[o][v].v=sh[v].value_max/w[v];
  return ch}
 
-/* search: random path + leaf moves with slowly falling tolerance; T trees, L links, pts points per tree, skip = skills that do not count */
+/* search: random path + leaf moves with slowly falling tolerance; T trees, L links, pts points per tree, skip = skills that do not count,
+   key = {tree: keystone it must have} */
 const isK=n=>n>12&&n<157&&n%12===0;
 function search(T,L,plan,pts,ch,o){o=o||{};const P={};for(const k in plan)P[k]=new Set(plan[k]);const keys=Object.keys(P).filter(k=>T[k]&&(pts[k]||0)>0&&!(o.lock&&o.lock[k]));let sd=o.seed||1;const rnd=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648};
  const arr=()=>{const q={};for(const k in P)q[k]=[...P[k]];return q};
@@ -79,12 +80,16 @@ function search(T,L,plan,pts,ch,o){o=o||{};const P={};for(const k in plan)P[k]=n
  const score=q=>{const e=evalPlan(T,q,c2);let t=0,x=0;for(const k in ch.K)for(const v in ch.K[k])if(!(o.skip&&o.skip[v]))t+=e.w[v];for(const k of ext)x+=e.w[k];return t*(1+.02*x)};
  const conn=(S,x)=>{if(S.size<3)return true;const seen=new Set([0]),st=[0];while(st.length)for(const y of L[st.pop()])if(y!==x&&S.has(y)&&!seen.has(y)){seen.add(y);st.push(y)}return seen.size===S.size-1};
  const grow=(S,t,lim)=>{const pr=new Map();let fr=[t];pr.set(t,-1);while(fr.length){const nx=[];for(const a of fr)for(const b of L[a]){if(S.has(b)){let p=a,k=0;const path=[];while(p!==-1){path.push(p);p=pr.get(p);k++}if(k>lim)return null;return path}if(!pr.has(b)&&!isK(b)){pr.set(b,a);nx.push(b)}}fr=nx}return null};
+ /* the wanted keystones first: each tree takes the way to its keystone and gives other nodes back; a tree with too few points stays as it is */
+ const key={};for(const k of keys){const t=o.key&&+o.key[k];if(!t)continue;const fit=S=>{for(const n of S)if(isK(n)&&n!==t)S.delete(n);if(S.has(t))return S;const path=grow(S,t,30);if(!path)return null;for(const n of path)S.add(n);const P0=new Set(path);
+  while(S.size-1>pts[k]){const a=[...S].filter(n=>n&&!P0.has(n)&&conn(S,n));if(!a.length)return null;S.delete(a[rnd()*a.length|0])}return S};
+  const S=fit(new Set(P[k]))||fit(new Set([0]));if(S){P[k]=S;key[k]=t}}
  let cur=score(arr()),best=cur,bp=arr();const N=o.n||40000;let i=0;
  return{step(ms){const t0=Date.now();while(i<N&&Date.now()-t0<ms){for(let z=0;z<20&&i<N;z++,i++){
-   const bl=o.b||1500,k=rnd()<.9?keys[(i/bl|0)%keys.length]:keys[rnd()*keys.length|0],S0=P[k],S=new Set(S0);let t;const el=rnd()*12|0;t=rnd()<.75?13+12*el+(rnd()*12|0):rnd()<.7?1+(rnd()*12|0):157+(rnd()*12|0);if(S.has(t))continue;
+   const bl=o.b||1500,k=rnd()<.9?keys[(i/bl|0)%keys.length]:keys[rnd()*keys.length|0],S0=P[k],S=new Set(S0);let t;const el=rnd()*12|0;t=rnd()<.75?13+12*el+(rnd()*12|0):rnd()<.7?1+(rnd()*12|0):157+(rnd()*12|0);if(S.has(t)||key[k]&&isK(t))continue;
    if(isK(t))for(const n of S)if(isK(n))S.delete(n);
    const path=grow(S,t,8);if(!path)continue;const P0=new Set(path);for(const n of path)S.add(n);
-   let bad=false;while(S.size-1>pts[k]){const a=[...S].filter(n=>n&&!P0.has(n));let done=false;for(let w=0;w<24&&a.length;w++){const n=a[rnd()*a.length|0];if(conn(S,n)){S.delete(n);done=true;break}}if(!done){bad=true;break}}
+   let bad=false;while(S.size-1>pts[k]){const a=[...S].filter(n=>n&&n!==key[k]&&!P0.has(n));let done=false;for(let w=0;w<24&&a.length;w++){const n=a[rnd()*a.length|0];if(conn(S,n)){S.delete(n);done=true;break}}if(!done){bad=true;break}}
    if(bad)continue;P[k]=S;const q=score(arr()),T_=(o.t||.005)*(1-i/N)*(1-i%bl/bl);if(q>=cur||rnd()<Math.exp((q/cur-1)/Math.max(1e-6,T_))){cur=q;if(q>best){best=q;bp=arr()}}else P[k]=S0;
    if(i%bl>=bl-20&&cur<best){for(const k in P)P[k]=new Set(bp[k]);cur=best}}}
   return{i,n:N,done:i>=N,best,plan:bp}}}}
@@ -197,33 +202,36 @@ const drawAtlas=(()=>{
     el.innerHTML=`<div><b>${big(now)}</b><small>all skills, one hit each</small></div><div><b class="${c>=0?"up":"dn"}">${pc(c)}</b><small>against the export (${big(was)})</small></div>`+
       (run?`<button data-b="stop">Stop and keep it</button><span class="muted"><span>Searching…</span> <span id="atPr">0 %</span>${queue.length?`<span> · ${queue.length} more to go</span>`:""}</span>`:`<button class="go" data-b="best">${tab==="b"&&BEST.test(v.n)?"Search again":"Find the best trees"}</button>`+(tab==="s"?`<label class="muted"><input type="checkbox" id="atKeep"${v.l&&v.l[cur]?" checked":""}> <span>Do not change ${esc(NM.get(cur))}</span></label>`:""));
   }
-  /* Best DPS: the found trees of the character, one card per skill; "Keep mine" puts the tree of the export back and the search leaves it alone */
+  /* Best DPS: the found trees of the character, one card per skill; "Keep mine" puts the tree of the export back and the search leaves it alone;
+     a keystone picked there (v.q) is fixed: the search starts again and fits the trees to it */
+  const keyNo=(k,n)=>way(new Set([0]),n).length>pts(k);   // too few points to reach it
   const ownOf=(v,q,k)=>AtlasEng.evalPlan(A.T,q,{...v.c,K:{[k]:{[k]:{v:1,c:5,g:Array(12).fill(0)}}}}).w[k];   // an extra skill's own damage, as a factor
   function bestHtml(){
     const v=V0(),e=calc(v);
     if(!v.c)return'<div class="ate"><b>Load a character export</b><p class="muted">The search for the trees with the most damage starts by itself. It takes about half a minute for each character.</p><p class="muted">Only the Black Magic Sura works for now. The export is a file like character_2027….json in the "exports" folder of the game.</p></div>';
     if(!e)return'<p class="sub" style="margin-top:12px">Loading…</p>';
-    const q=planOf(v),b=calc(v,v.c.plan),keep=v.l||{};
+    const q=planOf(v),b=calc(v,v.c.plan),keep=v.l||{},want=v.q||{};
     return`<div class="atc">`+ALL.filter(([k])=>v.c.plan[k]).map(([k,n])=>{
       const a=new Set(v.c.plan[k]),t=new Set(q[k]),add=[...t].filter(x=>!a.has(x)).length,key=[...t].find(isK),K=v.c.K[k];
       let g="",c=0;
       if(K){let x=0,y=0;for(const i in K){x+=b.w[i];y+=e.w[i]}c=y/x-1;g=`${pc(c)}<small>${big(x)} → ${big(y)}</small>`}
       else if(k!==79){c=ownOf(v,q,k)/ownOf(v,v.c.plan,k)-1;g=`${pc(c)}<small>own damage, not in the total</small>`}
       else g="<small>buff for all skills</small>";
-      return`<div class="atk"${key?` style="--e:${EL[kind(key).e][1]}"`:""}><h3>${esc(n)}</h3><div class="${g[0]==="<"?"":c>=0?"up":"dn"}">${g}</div><p>${key?`<i></i>${esc(text(k,key)[0])} (${EL[kind(key).e][0]})`:"No keystone"}<br><span class="muted">${t.size-1} points · ${add?add+" new node"+(add===1?"":"s"):"same as now"}</span></p><button data-open="${k}">Show tree</button><label><input type="checkbox" data-keep="${k}"${keep[k]?" checked":""}${run?" disabled":""}> Keep mine</label></div>`}).join("")+
-      `</div><p class="sub">The total is one hit of every skill on one boss; it does not know how often you cast. Skills that are unticked under Damage do not count. Tick "Keep mine" for a tree you do not want changed, then search again. The next exports you load keep the same choices.</p>`;
+      return`<div class="atk"${key?` style="--e:${EL[kind(key).e][1]}"`:""}><h3>${esc(n)}</h3><div class="${g[0]==="<"?"":c>=0?"up":"dn"}">${g}</div><p>${key?`<i></i>${esc(text(k,key)[0])} (${EL[kind(key).e][0]})`:"No keystone"}<br><span class="muted">${t.size-1} points · ${add?add+" new node"+(add===1?"":"s"):"same as now"}</span>${key?`<small class="atn">${esc(text(k,key)[1])}${text(k,key)[2]?` · <em>${esc(text(k,key)[2])}</em>`:""}</small>`:""}</p><select data-ks="${k}" aria-label="Keystone of ${esc(n)}"><option value="">Keystone: the best one</option>${EL.map(([m],i)=>{const x=id(i,12);return`<option value="${x}"${want[k]===x?" selected":""}${keyNo(k,x)?" disabled":""}>${esc(text(k,x)[0])} (${m})</option>`}).join("")}</select><button data-open="${k}">Show tree</button><label><input type="checkbox" data-keep="${k}"${keep[k]?" checked":""}${run?" disabled":""}> Keep mine</label></div>`}).join("")+
+      `</div><p class="sub">The total is one hit of every skill on one boss; it does not know how often you cast. Skills that are unticked under Damage do not count. Tick "Keep mine" for a tree you do not want changed, then search again. Pick a keystone and the trees are fitted to it. The next exports you load keep the same choices.</p>`;
   }
   /* the search works in short steps on the page; its result becomes a new variant */
   let queue=[];   // loaded characters still to be searched
   const next=()=>{const v=queue.shift();if(!v)return;const i=D.v.indexOf(v);if(i<0)return next();D.i=i;find()};
   function find(){
     const v=V0(),p={};for(const [k] of ALL)p[k]=pts(k);
-    const was=sum(v,calc(v).w),s=AtlasEng.best(A.T,adj,planOf(v),p,v.c,{lock:v.l||{},skip:v.x||{}});
+    const was=sum(v,calc(v).w),s=AtlasEng.best(A.T,adj,planOf(v),p,v.c,{lock:v.l||{},skip:v.x||{},key:v.q||{}});
+    const fix=Object.entries(v.q||{}).some(([k,n])=>n&&v.t[k]&&!v.t[k].includes(n)&&!keyNo(+k,n));   // a wanted keystone is not there yet: the new trees count even with less damage
     const me=run={stop:false};say("");draw();
     const end=q=>{run=null;const n=JSON.parse(JSON.stringify(v));for(const k in q)n.t[k]=q[k].slice().sort((a,b)=>a-b);
-      const now=sum(n,calc(n).w);if(now<=was*1.0001){say("No better trees found this time.");draw();next();return}
-      n.n=(v.n.replace(BEST,"").slice(0,33)+T_(" · best"));if(BEST.test(v.n)&&D.v.includes(v))D.v[D.v.indexOf(v)]=n;else D.v.push(n);D.i=D.v.indexOf(n);save();pv=null;draw();say(`${pc(now/was-1)} found. Search again to go on from here.`);next()};
-    (function go(){const r=s.step(35);if(r.done||me.stop)return end(r.plan);const t=$("atPr");if(t)t.textContent=Math.floor(r.p*100)+" %";setTimeout(go,0)})();
+      const now=sum(n,calc(n).w);if(!fix&&now<=was*1.0001){say("No better trees found this time.");draw();next();return}
+      n.n=(v.n.replace(BEST,"").slice(0,33)+T_(" · best"));if(BEST.test(v.n)&&D.v.includes(v))D.v[D.v.indexOf(v)]=n;else D.v.push(n);D.i=D.v.indexOf(n);save();pv=null;draw();say(fix?`Trees fitted to your keystones: ${pc(now/was-1)}. Search again to go on from here.`:`${pc(now/was-1)} found. Search again to go on from here.`);next()};
+    (function go(){if(me.drop)return;const r=s.step(35);if(r.done||me.stop)return end(r.plan);const t=$("atPr");if(t)t.textContent=Math.floor(r.p*100)+" %";setTimeout(go,0)})();
   }
   function draw(){
     if(!$("atSvg").childElementCount){build();view()}
@@ -296,7 +304,9 @@ const drawAtlas=(()=>{
   $("atRes").onclick=e=>{const k=e.target.dataset.open;if(k){cur=+k;tab="s";draw()}};
   $("atRes").onchange=e=>{
     const k=e.target.dataset.keep;
-    if(k&&!run){const v=V0(),on=e.target.checked;(v.l??={})[k]=on;if(on){v.t[k]=[...linked(clean(v.c.plan[k]))].sort((a,b)=>a-b);say(`Your ${NM.get(+k)} tree is back. Search again to fit the others to it.`)}save();draw();return}
+    if(k&&!run){const v=V0(),on=e.target.checked;(v.l??={})[k]=on;if(on){if(v.q)delete v.q[k];v.t[k]=[...linked(clean(v.c.plan[k]))].sort((a,b)=>a-b);say(`Your ${NM.get(+k)} tree is back. Search again to fit the others to it.`)}save();draw();return}
+    const ks=e.target.dataset.ks;
+    if(ks){const v=V0(),n=+e.target.value;if(n)(v.q??={})[ks]=n;else if(v.q)delete v.q[ks];if(n&&v.l)delete v.l[ks];save();if(run)run.drop=true;find();const f=$("atRes").querySelector(`[data-ks="${ks}"]`);if(f)f.focus({preventScroll:true});return}
     const x=e.target.dataset.x;if(x&&!run){(V0().x??={})[x]=!e.target.checked;save();draw()}};
   $("atNote").oninput=()=>{V0().note=$("atNote").value;save()};
   /* character exports of the game: the atlas of each becomes a new variant, with the few numbers the formula needs; nothing is sent */
@@ -313,7 +323,7 @@ const drawAtlas=(()=>{
         v.t[t.owner]=[...g].sort((x,y)=>x-y);v.p[t.owner]=Math.max(g.size-1,Math.min(PMAX,Math.round(+t.points)||PT));
       }
       if(!n){bad.push(fl.name+": "+T_("only the Black Magic Sura works for now"));continue}
-      if(A)try{j.build.skill_atlas=a.filter(t=>NM.has(t.owner));const c=AtlasEng.setup(A.T,j);if(Object.keys(c.K).length){v.c=c;if(old){v.l={...old.l};v.x={...old.x}}got.push(v)}}catch(e){}
+      if(A)try{j.build.skill_atlas=a.filter(t=>NM.has(t.owner));const c=AtlasEng.setup(A.T,j);if(Object.keys(c.K).length){v.c=c;if(old){v.l={...old.l};v.x={...old.x};v.q={...old.q}}got.push(v)}}catch(e){}
       D.v.push(v);D.i=D.v.length-1;ok++;
     }
     if(ok)save();pv=null;draw();say((ok?T_(`${ok} character${ok===1?"":"s"} loaded.`):"")+(bad.length?" "+bad.join(" · "):""),!ok);
