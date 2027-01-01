@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2027-01-01T13:55:43Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2027-01-01T14:03:24Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2362,9 +2362,10 @@ const CHESTS=[
  [/^bounty chest (normal)$/i,"Normal Bounty","Bounty Chest (Normal)"],
  [/^map of etelascil (normal)$/i,"Normal Etelascil","Map of Etelascil (Normal)"],[/^map of etelascil (heroic)$/i,"Heroic Etelascil","Map of Etelascil (Heroic)"],
  [/^map of etelascil (mythic)$/i,"Mythic Etelascil","Map of Etelascil (Mythic)"],[/^map of etelascil (deadly)$/i,"Deadly Etelascil","Map of Etelascil (Deadly)"]];
-/* one finished map (Mapping): the last boss gives a Winter Token together with a Map (Tier N); the token also drops elsewhere, but never with a map */
-const MAPT=/^map \(tier \d+\)$/i,WTOK=/^winter token$/i,MAPI="Map (Tier 1-17)";
-const isMap=it=>it.some(([n])=>WTOK.test(n))&&it.some(([n])=>MAPT.test(n));
+/* one finished map (Mapping): a drop with a Map (Tier N) and Yang, then nothing for MAPGAP seconds or more (the way into the next map).
+   gap: seconds until the next drop, Infinity for the last one of the file */
+const MAPT=/^map \(tier \d+\)$/i,MAPGAP=15,MAPI="Mapping";
+const isMap=(it,gap)=>gap>=MAPGAP&&it.some(([n])=>n==="Yang")&&it.some(([n])=>MAPT.test(n));
 const SPL_G=/^greater splinter$/i, SPL_E=/^elite splinter$/i;
 const JOR=/^jewel of retribution$/i, JOR_MAX=100;   // every Jewel of Retribution is one Tower stage (cleared stages can pay out together: 10-30 at once); more than JOR_MAX in one line is a trade or the storage
 
@@ -2648,11 +2649,11 @@ async function loadFile(fs,quiet,adm,sum,at=AS){
     const k=t+"|"+i,r=mp[k]||(mp[k]=[t,i,0,0]);r[2]+=q;r[3]++;
   };
   /* one "drop" = consecutive log lines whose time stays within GAP seconds of the latest line */
-  const flush=()=>{
+  const flush=(gap=Infinity)=>{
     if(!cur.length)return;
     const d=dropInfo(cur.map(x=>[x[1],x[2]]));
     if(d.se)sup.push(cur[0][0]);
-    if(isMap(cur.map(x=>[x[1]])))maps.push(cur[0][0]);
+    if(isMap(cur.map(x=>[x[1]]),gap))maps.push(cur[0][0]);
     for(const [t,n,q] of cur)if(keepDrop(n,q,d.ok)){add(t,n,q);if(JOR.test(n)&&q<=JOR_MAX)for(let j=0;j<q;j++)jor.push(t)}
     cur=[];
   };
@@ -2661,7 +2662,7 @@ async function loadFile(fs,quiet,adm,sum,at=AS){
     const m=RX.exec(l.trim());if(!m)continue;
     const sec=Date.UTC(2000+ +m[3],+m[2]-1,+m[1],+m[4],+m[5],+m[6])/1000,t=Math.floor(sec/60),n=m[8],q=+m[7];
     c++;if(t<from)from=t;if(t>to)to=t;
-    if(cur.length&&sec>cmax+GAP)flush();
+    if(cur.length&&sec>cmax+GAP)flush(sec-cmax);
     cur.push([t,n,q]);cmax=cur.length===1?sec:Math.max(cmax,sec);
   }
   flush();
@@ -2836,11 +2837,11 @@ function wrCalc({names,all}){
   const ys={};
   const of=t=>{const y=new Date(t*MIN).getUTCFullYear();return ys[y]||(ys[y]={y,it:new Map(),mins:new Set(),se:0,jor:0,maps:0,dv:new Map(),mv:Array(12).fill(0)})};
   let cur=[],last=0;
-  const flush=()=>{
+  const flush=(gap=Infinity)=>{
     if(!cur.length)return;
     const d=dropInfo(cur.map(x=>[x[1],x[2]]));
     if(d.se)of(cur[0][0]).se++;
-    if(isMap(cur.map(x=>[x[1]])))of(cur[0][0]).maps++;
+    if(isMap(cur.map(x=>[x[1]]),gap))of(cur[0][0]).maps++;
     for(const [t,n,q] of cur){
       if(!keepDrop(n,q,d.ok))continue;
       const o=of(t),x=o.it.get(n)||[0,0,t],v=q*price(n),dd=Math.floor(t/1440);
@@ -2850,7 +2851,7 @@ function wrCalc({names,all}){
     cur=[];
   };
   for(const s of [...all.keys()].sort((a,b)=>a-b)){
-    if(cur.length&&s>last+GAP)flush();
+    if(cur.length&&s>last+GAP)flush(s-last);
     const a=all.get(s),t=Math.floor(s/60);for(let i=0;i<a.length;i+=2)cur.push([t,names[a[i]],a[i+1]]);
     last=s;
   }
@@ -4123,21 +4124,21 @@ function dlParse(txt,name){
   }
   for(const c of cl){const d=dropInfo(c.it);c.se=d.se;c.it=c.it.filter(([n,q])=>keepDrop(n,q,d.ok))}
   const runs=[];let acc=null,lastE=-Infinity;
-  for(const c of cl){
+  for(const [i,c] of cl.entries()){
     if(!acc||c.s-lastE>DL_BREAK)acc={s:c.s,y:0,it:new Map(),se:false};
     for(const [n,q] of c.it){if(n==="Yang")acc.y+=q;else acc.it.set(n,(acc.it.get(n)||0)+q)}
     acc.se=acc.se||c.se;lastE=c.e;
-    const k=dlKind(c.it);
+    const k=dlKind(c.it,i+1<cl.length?cl[i+1].s-c.e:Infinity);
     if(k){runs.push({...k,s:acc.s,e:c.e,y:acc.y,it:acc.it,se:acc.se});acc=null}
   }
   DL={name,cl,runs,from:cl.length?cl[0].s:0,to:cl.length?cl[cl.length-1].e:0};
 }
 /* what a drop finishes: Elite/Greater Portal (splinter) or one of the CHESTS dungeons (Platun, Nalantir ...) */
-function dlKind(it){
+function dlKind(it,gap){
   if(it.some(([n])=>SPL_E.test(n)))return{k:"e",lb:"Elite Portal",ic:"elite portal"};
   if(it.some(([n])=>SPL_G.test(n)))return{k:"g",lb:"Greater Portal",ic:"greater portal"};
   for(const [n] of it){const c=CHESTS.find(([r])=>r.test(n));if(c)return{k:"c:"+c[1],lb:c[1],ic:c[3]||n}}
-  return isMap(it)?{k:"c:Mapping",lb:"Mapping",ic:MAPI}:null;
+  return isMap(it,gap)?{k:"c:Mapping",lb:"Mapping",ic:MAPI}:null;
 }
 function dlWin(){
   if(!DL||!DL.cl.length)return null;
