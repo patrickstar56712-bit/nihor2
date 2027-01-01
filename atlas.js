@@ -220,6 +220,23 @@ const drawAtlas=(()=>{
       return`<div class="atk"${key?` style="--e:${EL[kind(key).e][1]}"`:""}><h3>${esc(n)}</h3><div class="${g[0]==="<"?"":c>=0?"up":"dn"}">${g}</div><p>${key?`<i></i>${esc(text(k,key)[0])} (${EL[kind(key).e][0]})`:"No keystone"}<br><span class="muted">${t.size-1} points · ${add?add+" new node"+(add===1?"":"s"):"same as now"}</span>${key?`<small class="atn">${esc(text(k,key)[1])}${text(k,key)[2]?` · <em>${esc(text(k,key)[2])}</em>`:""}</small>`:""}</p><select data-ks="${k}" aria-label="Keystone of ${esc(n)}"><option value="">Keystone: the best one</option>${EL.map(([m],i)=>{const x=id(i,12);return`<option value="${x}"${want[k]===x?" selected":""}${keyNo(k,x)?" disabled":""}>${esc(text(k,x)[0])} (${m})</option>`}).join("")}</select><button data-open="${k}">Show tree</button><label><input type="checkbox" data-keep="${k}"${keep[k]?" checked":""}${run?" disabled":""}> Keep mine</label></div>`}).join("")+
       `</div><p class="sub">The total is one hit of every skill on one boss; it does not know how often you cast. Skills that are unticked under Damage do not count. Tick "Keep mine" for a tree you do not want changed, then search again. Pick a keystone and the trees are fitted to it. The next exports you load keep the same choices.</p>`;
   }
+  /* the preset file of the game, configs/skill_atlas_presets.cfg: "skill TAB preset name TAB taken nodes" on each line, the core not listed.
+     A file of the player is read and written byte by byte, so names in any encoding stay as they are. */
+  const cfgName=v=>BEST.test(v.n)?"BEST":"PLAN";
+  const cfgLines=v=>ALL.map(([k])=>[k,[...linked(clean(v.t[k]))].filter(n=>n).sort((a,b)=>a-b)]).filter(x=>x[1].length).map(([k,a])=>`${k}\t${cfgName(v)}\t${a.join(",")}`);
+  function cfgSave(old){
+    const v=V0(),mine=cfgLines(v),has=new Set(mine.map(l=>l.slice(0,l.lastIndexOf("\t")))),l=[...old.filter(x=>!has.has(x.slice(0,x.lastIndexOf("\t")))),...mine];
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([Uint8Array.from(l.join("\r\n")+"\r\n",c=>c.charCodeAt(0))],{type:"application/octet-stream"}));a.download="skill_atlas_presets.cfg";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3);
+    say(old.length?`Your presets and ${mine.length} ${cfgName(v)} trees are in the new file.`:`${mine.length} trees saved as preset ${cfgName(v)}.`);
+  }
+  $("atCfgD").onclick=()=>cfgSave([]);
+  $("atCfgF").onchange=async()=>{
+    const fl=$("atCfgF").files[0];$("atCfgF").value="";if(!fl)return;
+    if(fl.size>1e6){say("This is not a skill_atlas_presets.cfg of the game.",1);return}
+    const l=Array.from(new Uint8Array(await fl.arrayBuffer()),c=>String.fromCharCode(c)).join("").split(/\r?\n/).filter(x=>x.trim());
+    if(!l.length||!l.every(x=>/^\d+\t[^\t]*\t[\d,]*$/.test(x))){say("This is not a skill_atlas_presets.cfg of the game.",1);return}
+    cfgSave(l);
+  };
   /* the search works in short steps on the page; its result becomes a new variant */
   let queue=[];   // loaded characters still to be searched
   const next=()=>{const v=queue.shift();if(!v)return;const i=D.v.indexOf(v);if(i<0)return next();D.i=i;find()};
@@ -239,7 +256,7 @@ const drawAtlas=(()=>{
     $("atTab").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===tab)));
     $("atSk").hidden=$("atHow").hidden=tab!=="s";$("atRes").hidden=tab==="s";
     if(!A&&!load.on){load.on=true;load()}
-    bar();
+    bar();$("atCfg").hidden=!!run||!cfgLines(V0()).length;
     $("atList").innerHTML=SK.map(([g,l])=>`<h2>${g}</h2>`+l.map(([k,n])=>{const u=tree(k).size-1,p=pts(k);return`<button data-k="${k}" aria-pressed="${k===cur}">${esc(n)}<small>${u}/${p}</small><i style="--p:${p?Math.min(100,u/p*100):0}%"></i></button>`}).join("")).join("");
     if(tab!=="s")$("atRes").innerHTML=tab==="b"?bestHtml():tab==="r"?resoHtml():dmgHtml();
     if(document.activeElement!==$("atNote"))$("atNote").value=V0().note||"";
