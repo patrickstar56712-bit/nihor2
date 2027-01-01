@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2026-12-31T15:56:27Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2027-01-01T09:16:36Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2351,6 +2351,7 @@ function fitR(){
 /* the game writes some names with ’ (Nalantir’s Legacy), so the patterns take ' or ’ */
 /* chest drops -> Content label (item name in the log, label shown, picture name, optional picture override). Counts drop events in the range. */
 const CHESTS=[
+ [/^mystic splinter$/i,"Mystic Portal","Mystic Splinter","Mystical Portal Stone"],
  [/^chest of platun$/i,"Platun","Chest of Platun"],[/^taliko['’]?s riches$/i,"Taliko","Taliko's Riches"],[/^nalantir['’]?s legacy$/i,"Nalantir","Nalantir's Legacy","Nalantir's Tooth"],
  [/^chest of the owl king$/i,"Owl","Chest of the Owl King"],[/^heroic chest of nemedere$/i,"Heroic Nemere","Heroic Chest of Nemedere"],
  [/^heroic chest of razadere$/i,"Heroic Razador","Heroic Chest of Razadere"],[/^heroic chest of jatuno$/i,"Heroic Jotun","Heroic Chest of Jatuno"],
