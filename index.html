@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2027-01-01T09:16:36Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2027-01-01T13:55:43Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2215,7 +2215,7 @@ let sbHide=isM()?true:ld("sbHide",false);
 let X=null;                                       // the one loaded log file (not persisted)
 let mode="all",sk=false,pr=false,SK="v",SD=-1;   // sk: "Skill books" on lists only skill books; off hides them (a starred one stays)
 const AGAP=5;   // drop minutes up to 5 min apart belong to the same farming session
-let EV=[],KN=new Set(),T0=0,T1=0,H=0,SUP=[],JORT=[];
+let EV=[],KN=new Set(),T0=0,T1=0,H=0,SUP=[],JORT=[],MAPR=[];
 let calm=false; // true while typing / editing prices so the table doesn't re-animate on every keystroke
 
 /* ---------- formatting ---------- */
@@ -2302,7 +2302,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("setP").hidden){
 
 /* ---------- data ---------- */
 function rebuild(){
-  EV=[];KN=new Set();SUP=X?X.sup:[];JORT=X?X.jor:[];
+  EV=[];KN=new Set();SUP=X?X.sup:[];JORT=X?X.jor:[];MAPR=X?X.maps:[];
   if(X){
     X.rows.forEach(([t,i,q,e])=>{const n=X.items[i];EV.push([t,n,q,e]);KN.add(n)});
     T0=X.from;T1=X.to;H=(X.to-X.from+1)/60;
@@ -2362,6 +2362,9 @@ const CHESTS=[
  [/^bounty chest (normal)$/i,"Normal Bounty","Bounty Chest (Normal)"],
  [/^map of etelascil (normal)$/i,"Normal Etelascil","Map of Etelascil (Normal)"],[/^map of etelascil (heroic)$/i,"Heroic Etelascil","Map of Etelascil (Heroic)"],
  [/^map of etelascil (mythic)$/i,"Mythic Etelascil","Map of Etelascil (Mythic)"],[/^map of etelascil (deadly)$/i,"Deadly Etelascil","Map of Etelascil (Deadly)"]];
+/* one finished map (Mapping): the last boss gives a Winter Token together with a Map (Tier N); the token also drops elsewhere, but never with a map */
+const MAPT=/^map \(tier \d+\)$/i,WTOK=/^winter token$/i,MAPI="Map (Tier 1-17)";
+const isMap=it=>it.some(([n])=>WTOK.test(n))&&it.some(([n])=>MAPT.test(n));
 const SPL_G=/^greater splinter$/i, SPL_E=/^elite splinter$/i;
 const JOR=/^jewel of retribution$/i, JOR_MAX=100;   // every Jewel of Retribution is one Tower stage (cleared stages can pay out together: 10-30 at once); more than JOR_MAX in one line is a trade or the storage
 
@@ -2393,13 +2396,14 @@ function draw(){
   const gName=names.find(n=>SPL_G.test(n)),eName=names.find(n=>SPL_E.test(n));
   const gc=gName?(m[gName]||[0,0])[1]:0,ec=eName?(m[eName]||[0,0])[1]:0;
   const ch=CHESTS.map(([r,l,,ic])=>{const n=names.find(x=>r.test(x));return n?[l,(m[n]||[0,0])[1],n,ic||n]:null}).filter(x=>x&&x[1]>0);
-  const se=SUP.filter(t=>t>=w.a&&t<w.b).length,jr=JORT.filter(t=>t>=w.a&&t<w.b).length;
-  $("ctSec").hidden=!(gc||ec||se||ch.length||jr);
+  const se=SUP.filter(t=>t>=w.a&&t<w.b).length,jr=JORT.filter(t=>t>=w.a&&t<w.b).length,mr=MAPR.filter(t=>t>=w.a&&t<w.b).length;
+  $("ctSec").hidden=!(gc||ec||se||ch.length||jr||mr);
   let ci=0;const si=()=>` style="--i:${ci++}"`;
   const ctHtml=
     (gc?`<div class="cbox g"${si()}>${img("greater portal")}<span>Greater Portal</span><b>${f(gc)}</b></div>`:"")+
     (se?`<div class="cbox s"${si()}>${img("super elite")}<span>Super Elite</span><b>${f(se)}</b></div>`:"")+
     ch.map(([l,c,,ic])=>`<div class="cbox o"${si()}>${img(ic)}<span>${l}</span><b>${f(c)}</b></div>`).join("")+
+    (mr?`<div class="cbox o"${si()}>${img(MAPI)}<span>Mapping</span><b>${f(mr)}</b></div>`:"")+
     (jr?`<div class="cbox j"${si()}>${img("tower sigil")}<span>Tower of Infinity Stages</span><b>${f(jr)}</b></div>`:"")+
     (ec?`<div class="cbox e"${si()}>${img("elite portal")}<span>Elite Portal</span><b>${f(ec)}</b></div>`:"");
   if($("ctList").dataset.h!==ctHtml){$("ctList").dataset.h=ctHtml;$("ctList").innerHTML=ctHtml}
@@ -2638,7 +2642,7 @@ async function loadFile(fs,quiet,adm,sum,at=AS){
   if(!sum){LF=[];lfN=null}
   fs=fs?fs.length===undefined?[fs]:[...fs]:[];if(!fs.length)return;   // one file or a list of them
   const ln=await lfLines(fs),fl={name:lfName(fs)};
-  const items=[],idx=Object.create(null),mp={},sup=[],jor=[];let from=1e12,to=0,c=0,cur=[],cmax=0;
+  const items=[],idx=Object.create(null),mp={},sup=[],jor=[],maps=[];let from=1e12,to=0,c=0,cur=[],cmax=0;
   const add=(t,n,q)=>{
     let i=idx[n];if(i===undefined){i=idx[n]=items.length;items.push(n)}
     const k=t+"|"+i,r=mp[k]||(mp[k]=[t,i,0,0]);r[2]+=q;r[3]++;
@@ -2648,6 +2652,7 @@ async function loadFile(fs,quiet,adm,sum,at=AS){
     if(!cur.length)return;
     const d=dropInfo(cur.map(x=>[x[1],x[2]]));
     if(d.se)sup.push(cur[0][0]);
+    if(isMap(cur.map(x=>[x[1]])))maps.push(cur[0][0]);
     for(const [t,n,q] of cur)if(keepDrop(n,q,d.ok)){add(t,n,q);if(JOR.test(n)&&q<=JOR_MAX)for(let j=0;j<q;j++)jor.push(t)}
     cur=[];
   };
@@ -2663,7 +2668,7 @@ async function loadFile(fs,quiet,adm,sum,at=AS){
   $("pick").value="";$("dPick").value="";
   if(!c){if(!quiet)$("msg").textContent=$("dMsg").textContent=fl.name+": no readable loot lines found.";return}
   const now=AS;slotTo(at);
-  X={name:fl.name,from,to,items,rows:Object.values(mp),sup,jor};
+  X={name:fl.name,from,to,items,rows:Object.values(mp),sup,jor,maps};
   $("msg").textContent=$("dMsg").textContent="";
   dlParse(txt,fl.name);
   rebuild();draw();drawDl();
@@ -2829,12 +2834,13 @@ async function wrRead(fs,say){
 /* the same rules as the Loot Tracker: a drop = lines within GAP seconds, Yang on its own does not count */
 function wrCalc({names,all}){
   const ys={};
-  const of=t=>{const y=new Date(t*MIN).getUTCFullYear();return ys[y]||(ys[y]={y,it:new Map(),mins:new Set(),se:0,jor:0,dv:new Map(),mv:Array(12).fill(0)})};
+  const of=t=>{const y=new Date(t*MIN).getUTCFullYear();return ys[y]||(ys[y]={y,it:new Map(),mins:new Set(),se:0,jor:0,maps:0,dv:new Map(),mv:Array(12).fill(0)})};
   let cur=[],last=0;
   const flush=()=>{
     if(!cur.length)return;
     const d=dropInfo(cur.map(x=>[x[1],x[2]]));
     if(d.se)of(cur[0][0]).se++;
+    if(isMap(cur.map(x=>[x[1]])))of(cur[0][0]).maps++;
     for(const [t,n,q] of cur){
       if(!keepDrop(n,q,d.ok))continue;
       const o=of(t),x=o.it.get(n)||[0,0,t],v=q*price(n),dd=Math.floor(t/1440);
@@ -2869,7 +2875,7 @@ function wrCalc({names,all}){
     o.ones=V.map(([n,x])=>[n,price(n),x[1],x[2],x[0]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);o.one=o.ones[0]||null;
     o.g=ev(SPL_G);o.e=ev(SPL_E);
     /* every Content box of the Loot Tracker, most often first */
-    o.ct=[["Greater Portal",o.g,"greater portal"],["Elite Portal",o.e,"elite portal"],["Super Elite",o.se,"super elite"],["Tower of Infinity Stages",o.jor,"tower sigil"],
+    o.ct=[["Greater Portal",o.g,"greater portal"],["Elite Portal",o.e,"elite portal"],["Super Elite",o.se,"super elite"],["Tower of Infinity Stages",o.jor,"tower sigil"],["Mapping",o.maps,MAPI],
       ...CHESTS.map(([r,l,,ic])=>{const x=V.find(([n])=>r.test(n));return[l,x?x[1][1]:0,ic||(x?x[0]:"")]})].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
     o.best=[...o.dv].reduce((a,b)=>b[1]>a[1]?b:a,[o.from,0]);
     o.ph=o.hr.indexOf(Math.max(...o.hr));
@@ -4131,7 +4137,7 @@ function dlKind(it){
   if(it.some(([n])=>SPL_E.test(n)))return{k:"e",lb:"Elite Portal",ic:"elite portal"};
   if(it.some(([n])=>SPL_G.test(n)))return{k:"g",lb:"Greater Portal",ic:"greater portal"};
   for(const [n] of it){const c=CHESTS.find(([r])=>r.test(n));if(c)return{k:"c:"+c[1],lb:c[1],ic:c[3]||n}}
-  return null;
+  return isMap(it)?{k:"c:Mapping",lb:"Mapping",ic:MAPI}:null;
 }
 function dlWin(){
   if(!DL||!DL.cl.length)return null;
@@ -4150,7 +4156,7 @@ function dlWin(){
 const dlHi=n=>pins.has(n)||SECAT.some(r=>r.test(n));
 /* dungeons a goal can count: a finished run adds 1 (Platun/Nalantir ... finish with their chest) */
 const DL_DUN=[{lb:"Elite Portal",ic:"elite portal",m:r=>r.k==="e"},{lb:"Super Elite Portal",ic:"super elite",m:r=>r.k==="e"&&r.se},
-  {lb:"Greater Portal",ic:"greater portal",m:r=>r.k==="g"},...CHESTS.map(([,l,n,ic])=>({lb:l,ic:ic||n,m:r=>r.k==="c:"+l}))];
+  {lb:"Greater Portal",ic:"greater portal",m:r=>r.k==="g"},...CHESTS.map(([,l,n,ic])=>({lb:l,ic:ic||n,m:r=>r.k==="c:"+l})),{lb:"Mapping",ic:MAPI,m:r=>r.k==="c:Mapping"}];
 const dlDun=n=>DL_DUN.find(d=>d.lb.toLowerCase()===n.trim().toLowerCase());
 const dlSel=new Set();   // dungeon kinds picked in the Dungeon List; Top Drops then shows only their runs
 let dlOpts=[],dlGa=-1;   // goal picker options and the keyboard-active row
