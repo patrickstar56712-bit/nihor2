@@ -124,11 +124,18 @@ const drawAtlas=(()=>{
   const isK=n=>n>12&&n<157&&(n-12)%12===0;
   const clean=a=>{const s=new Set(Array.isArray(a)?a.filter(n=>Number.isInteger(n)&&n>0&&n<169):[]);s.add(0);return s};
   const linked=s=>{const g=new Set([0]),q=[0];while(q.length)for(const y of adj[q.pop()])if(s.has(y)&&!g.has(y)){g.add(y);q.push(y)}return g};
-  /* the variants: {n: name, note, t: {skill: [nodes]}, p: {skill: points}} */
-  const BEST=/ · (best|en iyi)$/,nv=n=>fresh(T_("Variant")+" "+n);   // names are written in the page's language and stay so
-  const fresh=n=>({n,note:"",t:{},p:{}});
-  let D=ld("cpAtlas",null),cur=76,tab="b",pv=null,vb=[-720,-690,1440,1380],asked=-1;
-  if(!D||!Array.isArray(D.v)||!D.v.length)D={v:[nv(1)],i:0};
+  /* the characters: {n: name, t: {skill: [nodes]}, p: {skill: points}, c: numbers of the export, l: trees to keep, x: skills that do not count, q: wanted keystones, b: 1 = trees of the search} */
+  const fresh=n=>({n,t:{},p:{}}),own=()=>fresh(T_("Own plan")),used=v=>Object.values(v.t||{}).some(a=>a.length>1);
+  let D=ld("cpAtlas",null),cur=76,tab="b",pv=null,vb=[-720,-690,1440,1380],cfgO=false;
+  if(!D||!Array.isArray(D.v)||!D.v.length)D={v:[own()],i:0};
+  /* saved by the first version, with a second entry for the found trees: one entry for each character now */
+  if(!D.one){
+    const cu=D.v[D.i],base=v=>v.n.replace(/ · (best|en iyi)$/,""),raw=v=>v.c&&Object.keys(v.c.plan).every(k=>String([...clean(v.t[k])].sort((a,b)=>a-b))===String([...linked(clean(v.c.plan[k]))].sort((a,b)=>a-b)));
+    const best=new Set(D.v.filter(v=>base(v)!==v.n).map(base));
+    D.v=D.v.filter(v=>v===cu&&used(v)||used(v)&&!(best.has(v.n)&&raw(v)));
+    for(const v of D.v)if(base(v)!==v.n){v.n=base(v);v.b=1}
+    if(!D.v.length)D.v=[own()];D.i=Math.max(0,D.v.indexOf(cu));D.one=1;
+  }
   const V0=()=>D.v[D.i]||D.v[D.i=0],save=()=>{if(!sv("cpAtlas",D))say("Could not save: this browser's storage is full.",1)};
   const say=(t,err)=>{$("atMsg").textContent=t;$("atMsg").className=err?"err":"muted"};
   const tree=k=>clean(V0().t[k]),pts=k=>V0().p[k]??PT;
@@ -148,7 +155,7 @@ const drawAtlas=(()=>{
     return{1:[e+" share",b?`While the buff runs, 6 % of every hit additionally as ${e}`:`15 % of the skill damage additionally as ${e}`,""],2:["More "+e,`+4 % on the ${e} share`,""],4:["More "+e,`+4 % on the ${e} share`,""],5:["More "+e,`+4 % on the ${e} share`,""],11:["Depth",`+6 % on the ${e} share`,""],
       7:b?["Endurance","+4 % buff duration",""]:[s+": chance",`+15 % chance of ${s}`,""],8:b?["Potency","+3 % buff power",""]:[s+": duration",`+15 % duration of ${s}`,""],10:[e+" consecration",`The ${e} share counts twice. 3 element points instead of 1.`,""]}[d.o]||["","",""];
   };
-  const put=s=>{V0().t[cur]=[...s].sort((a,b)=>a-b);save()};
+  const put=s=>{delete V0().b;V0().t[cur]=[...s].sort((a,b)=>a-b);save()};
   /* the shortest way from the taken nodes to n */
   function way(s,n){
     const from=new Map([...s].map(x=>[x,-1])),q=[...s];
@@ -194,13 +201,16 @@ const drawAtlas=(()=>{
     return`<p class="sub" style="margin-top:12px">Damage of one hit on a boss, one target. It is not damage per second: how often you cast a skill is only counted where a node changes its cooldown. Untick a skill and it no longer counts for the total and for the search.</p><div style="overflow-x:auto"><table class="atd"><tr><th></th><th>Skill</th><th>As exported</th><th>These trees</th><th>Change</th></tr>`+
       rows.map(([x,n,p,q])=>`<tr${v.x&&v.x[x]?' class="off"':""}><td><input type="checkbox" data-x="${x}" aria-label="Count ${esc(n)}"${v.x&&v.x[x]?"":" checked"}></td><td>${esc(n)}</td><td>${big(p)}</td><td>${big(q)}</td><td class="${q>=p?"up":"dn"}">${pc(q/p-1)}</td></tr>`).join("")+`</table></div><p class="sub">The own damage of Supernova, Mini Supernova, Dark Aura and Black Flame is not in this table: their trees count here through states and resonance, and the search gives their own damage nodes only a small weight.</p>`;
   }
+  const mineT=(v,k)=>[...linked(clean(v.c.plan[k]))].sort((a,b)=>a-b);   // a tree as it is in the export
   function bar(){
-    const v=V0(),e=calc(v),el=$("atBar");
-    if(!v.c){el.innerHTML='<span class="muted">Load a character export to see damage values and to search for its best trees.</span>';return}
-    if(!e){el.innerHTML='<span class="muted">Loading the node effects…</span>';return}
-    const now=sum(v,e.w),was=sum(v,calc(v,v.c.plan).w),c=now/was-1;
+    const v=V0(),e=calc(v),el=$("atBar"),has=!run&&cfgLines(v).length,cfg=has?`<button data-b="cfg" aria-expanded="${cfgO}">Game preset (.cfg)</button>`:"";
+    $("atCfg").hidden=!has||!cfgO;
+    $("atWhoB").innerHTML=D.v.length>1?`<select id="atWho" class="atn" aria-label="Character"${run?" disabled":""}>${D.v.map((x,i)=>`<option value="${i}"${i===D.i?" selected":""}>${esc(x.n)}</option>`).join("")}</select><button data-b="del" title="Remove this character" aria-label="Remove this character"${run?" disabled":""}>×</button>`:"";
+    if(!v.c||!e){el.innerHTML=`<span class="muted">${v.c?"Loading the node effects…":"Load a character export to see damage values and to search for its best trees."}</span><div class="ata">${cfg}</div>`;return}
+    const now=sum(v,e.w),was=sum(v,calc(v,v.c.plan).w),c=now/was-1,same=Object.keys(v.c.plan).every(k=>String([...clean(v.t[k])].sort((a,b)=>a-b))===String(mineT(v,k)));
     el.innerHTML=`<div><b>${big(now)}</b><small>all skills, one hit each</small></div><div><b class="${c>=0?"up":"dn"}">${pc(c)}</b><small>against the export (${big(was)})</small></div>`+
-      (run?`<button data-b="stop">Stop and keep it</button><span class="muted"><span>Searching…</span> <span id="atPr">0 %</span>${queue.length?`<span> · ${queue.length} more to go</span>`:""}</span>`:`<button class="go" data-b="best">${tab==="b"&&BEST.test(v.n)?"Search again":"Find the best trees"}</button>`+(tab==="s"?`<label class="muted"><input type="checkbox" id="atKeep"${v.l&&v.l[cur]?" checked":""}> <span>Do not change ${esc(NM.get(cur))}</span></label>`:""));
+      (tab==="s"&&!run?`<label class="muted"><input type="checkbox" id="atKeep"${v.l&&v.l[cur]?" checked":""}> <span>Do not change ${esc(NM.get(cur))}</span></label>`:"")+`<div class="ata">`+
+      (run?`<span class="muted"><span>Searching…</span> <span id="atPr">0 %</span>${queue.length?`<span> · ${queue.length} more to go</span>`:""}</span><button data-b="stop">Stop and keep it</button>`:`<button class="go" data-b="best">${v.b?"Search again":"Find the best trees"}</button>${same?"":`<button data-b="mine">Back to my trees</button>`}`)+`${cfg}</div>`;
   }
   /* Best DPS: the found trees of the character, one card per skill; "Keep mine" puts the tree of the export back and the search leaves it alone;
      a keystone picked there (v.q) is fixed: the search starts again and fits the trees to it */
@@ -222,7 +232,7 @@ const drawAtlas=(()=>{
   }
   /* the preset file of the game, configs/skill_atlas_presets.cfg: "skill TAB preset name TAB taken nodes" on each line, the core not listed.
      A file of the player is read and written byte by byte, so names in any encoding stay as they are. */
-  const cfgName=v=>BEST.test(v.n)?"BEST":"PLAN";
+  const cfgName=v=>v.b?"BEST":"PLAN";
   const cfgLines=v=>ALL.map(([k])=>[k,[...linked(clean(v.t[k]))].filter(n=>n).sort((a,b)=>a-b)]).filter(x=>x[1].length).map(([k,a])=>`${k}\t${cfgName(v)}\t${a.join(",")}`);
   function cfgSave(old){
     const v=V0(),mine=cfgLines(v),has=new Set(mine.map(l=>l.slice(0,l.lastIndexOf("\t")))),l=[...old.filter(x=>!has.has(x.slice(0,x.lastIndexOf("\t")))),...mine];
@@ -237,7 +247,7 @@ const drawAtlas=(()=>{
     if(!l.length||!l.every(x=>/^\d+\t[^\t]*\t[\d,]*$/.test(x))){say("This is not a skill_atlas_presets.cfg of the game.",1);return}
     cfgSave(l);
   };
-  /* the search works in short steps on the page; its result becomes a new variant */
+  /* the search works in short steps on the page; its result replaces the trees of the character (those of the export stay in v.c.plan) */
   let queue=[];   // loaded characters still to be searched
   const next=()=>{const v=queue.shift();if(!v)return;const i=D.v.indexOf(v);if(i<0)return next();D.i=i;find()};
   function find(){
@@ -245,21 +255,19 @@ const drawAtlas=(()=>{
     const was=sum(v,calc(v).w),s=AtlasEng.best(A.T,adj,planOf(v),p,v.c,{lock:v.l||{},skip:v.x||{},key:v.q||{}});
     const fix=Object.entries(v.q||{}).some(([k,n])=>n&&v.t[k]&&!v.t[k].includes(n)&&!keyNo(+k,n));   // a wanted keystone is not there yet: the new trees count even with less damage
     const me=run={stop:false};say("");draw();
-    const end=q=>{run=null;const n=JSON.parse(JSON.stringify(v));for(const k in q)n.t[k]=q[k].slice().sort((a,b)=>a-b);
+    const end=q=>{run=null;const n={...v,t:{...v.t}};for(const k in q)n.t[k]=q[k].slice().sort((a,b)=>a-b);
       const now=sum(n,calc(n).w);if(!fix&&now<=was*1.0001){say("No better trees found this time.");draw();next();return}
-      n.n=(v.n.replace(BEST,"").slice(0,33)+T_(" · best"));if(BEST.test(v.n)&&D.v.includes(v))D.v[D.v.indexOf(v)]=n;else D.v.push(n);D.i=D.v.indexOf(n);save();pv=null;draw();say(fix?`Trees fitted to your keystones: ${pc(now/was-1)}. Search again to go on from here.`:`${pc(now/was-1)} found. Search again to go on from here.`);next()};
+      v.t=n.t;v.b=1;save();pv=null;draw();say(fix?`Trees fitted to your keystones: ${pc(now/was-1)}. Search again to go on from here.`:`${pc(now/was-1)} found. Search again to go on from here.`);next()};
     (function go(){if(me.drop)return;const r=s.step(35);if(r.done||me.stop)return end(r.plan);const t=$("atPr");if(t)t.textContent=Math.floor(r.p*100)+" %";setTimeout(go,0)})();
   }
   function draw(){
     if(!$("atSvg").childElementCount){build();view()}
-    $("atVar").innerHTML=D.v.map((v,i)=>`<button class="atn" data-i="${i}" aria-pressed="${i===D.i}">${esc(v.n)}</button>`).join("")+`<button data-a="new">+ Variant</button><button data-a="copy">Copy</button><input id="atName" value="${esc(V0().n)}" maxlength="40" aria-label="Name of this variant"><button data-a="del">${asked===D.i?"Click again to delete":"Delete"}</button>`;
     $("atTab").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===tab)));
     $("atSk").hidden=$("atHow").hidden=tab!=="s";$("atRes").hidden=tab==="s";
     if(!A&&!load.on){load.on=true;load()}
-    bar();$("atCfg").hidden=!!run||!cfgLines(V0()).length;
+    bar();
     $("atList").innerHTML=SK.map(([g,l])=>`<h2>${g}</h2>`+l.map(([k,n])=>{const u=tree(k).size-1,p=pts(k);return`<button data-k="${k}" aria-pressed="${k===cur}">${esc(n)}<small>${u}/${p}</small><i style="--p:${p?Math.min(100,u/p*100):0}%"></i></button>`}).join("")).join("");
     if(tab!=="s")$("atRes").innerHTML=tab==="b"?bestHtml():tab==="r"?resoHtml():dmgHtml();
-    if(document.activeElement!==$("atNote"))$("atNote").value=V0().note||"";
     paint();
   }
   async function load(){
@@ -305,28 +313,20 @@ const drawAtlas=(()=>{
   document.querySelector("#v-atlas .atz").onclick=e=>{const z=e.target.dataset.z;if(z==="in")zoom(1/1.3);else if(z==="out")zoom(1.3);else if(z==="fit"){vb=[-720,-690,1440,1380];view()}else if(z==="clr"&&!run){put(new Set([0]));draw()}};
   $("atList").onclick=e=>{const b=e.target.closest("[data-k]");if(b){cur=+b.dataset.k;tipOff();say("");draw()}};
   $("atTab").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;draw()}};
-  $("atVar").onclick=e=>{
-    const b=e.target.closest("button");if(!b||run)return;const a=b.dataset.a;
-    if(a==="del"&&asked!==D.i){asked=D.i;draw();return}
-    asked=-1;
-    if(b.dataset.i!==undefined)D.i=+b.dataset.i;
-    else if(a==="new"){D.v.push(nv(D.v.length+1));D.i=D.v.length-1}
-    else if(a==="copy"){const c=JSON.parse(JSON.stringify(V0()));c.n=(c.n+" "+T_("copy")).slice(0,40);D.v.push(c);D.i=D.v.length-1}
-    else if(a==="del"){D.v.splice(D.i,1);if(!D.v.length)D.v.push(nv(1));D.i=Math.max(0,D.i-1)}
-    save();draw();
-  };
-  $("atVar").addEventListener("change",e=>{if(e.target.id==="atName"){V0().n=e.target.value.trim()||T_("Variant");save();draw()}});
-  $("atBar").onclick=e=>{const b=e.target.dataset.b;if(b==="best"&&!run)find();else if(b==="stop"&&run){queue=[];run.stop=true}};
-  $("atBar").onchange=e=>{if(e.target.id==="atKeep"&&!run){(V0().l??={})[cur]=e.target.checked;save()}};
+  $("atBar").onclick=$("atWhoB").onclick=e=>{const b=e.target.dataset.b;if(b==="best"&&!run)find();else if(b==="stop"&&run){queue=[];run.stop=true}
+    else if(b==="cfg"){cfgO=!cfgO;bar()}
+    else if(b==="mine"&&!run){const v=V0();for(const k in v.c.plan)v.t[k]=mineT(v,k);delete v.b;delete v.q;save();pv=null;say("These are the trees of your export.");draw()}
+    else if(b==="del"&&!run){D.v.splice(D.i,1);D.i=Math.max(0,D.i-1);save();pv=null;say("");draw()}};
+  $("atBar").onchange=$("atWhoB").onchange=e=>{if(e.target.id==="atWho"&&!run){D.i=+e.target.value;save();pv=null;say("");draw();return}
+    if(e.target.id==="atKeep"&&!run){(V0().l??={})[cur]=e.target.checked;save()}};
   $("atRes").onclick=e=>{const k=e.target.dataset.open;if(k){cur=+k;tab="s";draw()}};
   $("atRes").onchange=e=>{
     const k=e.target.dataset.keep;
-    if(k&&!run){const v=V0(),on=e.target.checked;(v.l??={})[k]=on;if(on){if(v.q)delete v.q[k];v.t[k]=[...linked(clean(v.c.plan[k]))].sort((a,b)=>a-b);say(`Your ${NM.get(+k)} tree is back. Search again to fit the others to it.`)}save();draw();return}
+    if(k&&!run){const v=V0(),on=e.target.checked;(v.l??={})[k]=on;if(on){if(v.q)delete v.q[k];v.t[k]=mineT(v,k);say(`Your ${NM.get(+k)} tree is back. Search again to fit the others to it.`)}save();draw();return}
     const ks=e.target.dataset.ks;
     if(ks){const v=V0(),n=+e.target.value;if(n)(v.q??={})[ks]=n;else if(v.q)delete v.q[ks];if(n&&v.l)delete v.l[ks];save();if(run)run.drop=true;find();const f=$("atRes").querySelector(`[data-ks="${ks}"]`);if(f)f.focus({preventScroll:true});return}
     const x=e.target.dataset.x;if(x&&!run){(V0().x??={})[x]=!e.target.checked;save();draw()}};
-  $("atNote").oninput=()=>{V0().note=$("atNote").value;save()};
-  /* character exports of the game: the atlas of each becomes a new variant, with the few numbers the formula needs; nothing is sent */
+  /* character exports of the game: the atlas of each becomes a character here, with the few numbers the formula needs; nothing is sent */
   $("atFile").onchange=async()=>{
     const fs=[...$("atFile").files];$("atFile").value="";if(!fs.length||run)return;
     let ok=0,bad=[];const got=[],old=[V0(),...D.v.slice().reverse()].find(v=>v.c);if(!A)await load();
@@ -341,7 +341,8 @@ const drawAtlas=(()=>{
       }
       if(!n){bad.push(fl.name+": "+T_("only the Black Magic Sura works for now"));continue}
       if(A)try{j.build.skill_atlas=a.filter(t=>NM.has(t.owner));const c=AtlasEng.setup(A.T,j);if(Object.keys(c.K).length){v.c=c;if(old){v.l={...old.l};v.x={...old.x};v.q={...old.q}}got.push(v)}}catch(e){}
-      D.v.push(v);D.i=D.v.length-1;ok++;
+      const i=D.v.findIndex(x=>x.n===v.n||!x.c&&!used(x));   // the same export again, or the empty first plan: replaced
+      if(i<0)D.v.push(v);else D.v[i]=v;D.i=D.v.indexOf(v);ok++;
     }
     if(ok)save();pv=null;draw();say((ok?T_(`${ok} character${ok===1?"":"s"} loaded.`):"")+(bad.length?" "+bad.join(" · "):""),!ok);
     if(got.length){tab="b";queue=got;next()}
