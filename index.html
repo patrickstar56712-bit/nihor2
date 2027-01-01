@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2027-01-01T17:35:29Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2027-01-01T17:40:52Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1415,6 +1415,13 @@ html:root #v-loot .sum>.main{background:radial-gradient(130% 160% at 0 0,color-m
 html:root #v-loot .sum .main b{font-size:25px;line-height:1.15;letter-spacing:-.02em}
 html:root #v-loot .cbox{border-width:1px;border-color:color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 11%,var(--panel));box-shadow:none;padding:6px 11px;border-radius:10px}
 html:root #v-loot .cbox span{font-size:12px}
+/* Content boxes are buttons: a click shows only the drops of that content */
+html:root #v-loot .cbox{cursor:pointer;user-select:none;transition:transform .2s var(--ease),box-shadow .2s,opacity .2s}
+html:root #v-loot .cb.pick .cbox:not([aria-pressed=true]){opacity:.45}
+html:root #v-loot .cb.pick .cbox:not([aria-pressed=true]):hover{opacity:.8}
+html:root #v-loot .cbox[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,var(--panel));box-shadow:0 0 0 1px var(--c)}
+html:root #v-loot .cbox:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+html:root #v-loot #ctAll{margin-left:10px;padding:1px 9px;border-radius:999px;border:1px solid var(--gold);background:none;color:var(--gold);font-size:11px;font-weight:700;line-height:1.5}
 html:root #v-loot .seg{border-radius:10px}
 html:root #v-loot .wrap{border-radius:14px;border-color:color-mix(in srgb,var(--ink) 11%,transparent)}
 html:root #v-loot :is(th,td){border-bottom-color:color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -1738,7 +1745,7 @@ html:root #v-loot td input:placeholder-shown,html:root #v-loot td input:not(:foc
   </details>
 
   <section class="ct" id="ctSec" hidden>
-    <h2 class="ch">Content</h2>
+    <h2 class="ch">Content<button id="ctAll" type="button" hidden>Show all ✕</button></h2>
     <div class="cb" id="ctList"></div>
   </section>
 
@@ -1912,7 +1919,7 @@ const TRX={
 "Add new log file (you can upload multiple files)":"Yeni log dosyası ekle\n(çoklu ekleyebilirsin)","Select File":"Dosya Seç","No file was selected":"Dosya seçilmedi","Clear":"Temizle","Today":"Bugün","All":"Tümü","Custom":"Özel","Start date":"Başlangıç tarihi","Start time":"Başlangıç saati","End date":"Bitiş tarihi","End time":"Bitiş saati","Day":"Gün","Start":"Başlangıç","End":"Bitiş","1H":"1 Saat","24H":"24 Saat","7D":"7 Gün",
 "Export Prices":"Fiyatları Dışa Aktar","Import Prices":"Fiyatları İçe Aktar","Save your unit prices to a file you can send to others":"Birim fiyatlarını başkalarına gönderebileceğin bir dosyaya kaydet","Load unit prices from an exported file":"Dışa aktarılmış bir dosyadan birim fiyatları yükle",
 "Advanced Settings":"Gelişmiş Ayarlar","Show hidden drops":"Gizli drop'ları göster","Show every hidden drop again":"Gizlenen bütün drop'ları tekrar göster","Hidden drops still count in every total. Untick one to show it again.":"Gizli drop'lar toplamlara yine sayılır. Tekrar göstermek için işaretini kaldır.",
-"No hidden drops. Use the eye button next to an item to hide it.":"Gizli drop yok. Gizlemek için eşyanın yanındaki göz butonunu kullan.","Untick to show":"Göstermek için işareti kaldır","Content":"İçerik","Total Value":"Toplam Değer","Yang Drop":"Düşen Yang","Material Values":"Materyal Değeri",
+"No hidden drops. Use the eye button next to an item to hide it.":"Gizli drop yok. Gizlemek için eşyanın yanındaki göz butonunu kullan.","Untick to show":"Göstermek için işareti kaldır","Content":"İçerik","Show all ✕":"Hepsini göster ✕","Show only the drops of this content":"Sadece bu içeriğin drop'larını göster","Click again to remove the filter":"Filtreyi kaldırmak için tekrar tıkla","Total Value":"Toplam Değer","Yang Drop":"Düşen Yang","Material Values":"Materyal Değeri",
 "Active Time":"Aktif Süre","Active Time:":"Aktif Süre:","Time actually spent getting drops":"Gerçekten drop aldığın süre","Time Range":"Zaman Aralığı","Search items":"Eşya ara","kk format: On":"kk: Açık","kk format: Off":"kk: Kapalı","Sort":"Sırala",
 "By value":"Değer","By quantity":"Adet","By per hour":"Saatlik","By unit price":"Birim fiyat","By name":"Ad","Skill books":"Beceri Kitapları","Priced only":"Fiyatlılar","Press and hold 2 seconds":"2 saniye basılı tut",
 "Item":"Eşya","Qty":"Adet","Per hour":"Saatlik","Quantity per hour of Active Time":"Aktif süreye göre saatlik adet","Unit price":"Birim fiyat","Total value":"Toplam değer","Add a log file above to get started.":"Başlamak için yukarıdan bir log dosyası ekle.",
@@ -2376,14 +2383,44 @@ const mapPick=c=>c.filter((d,i)=>{
 const SPL_G=/^greater splinter$/i, SPL_E=/^elite splinter$/i;
 const JOR=/^jewel of retribution$/i, JOR_MAX=100;   // every Jewel of Retribution is one Tower stage (cleared stages can pay out together: 10-30 at once); more than JOR_MAX in one line is a trade or the storage
 
+const ctSel=new Set();   // Content boxes picked: "g", "e", "se", "j" (Tower) or "c:"+label
 function draw(){
-  const w=win(),m=Object.create(null),mins=new Set();   // no prototype: a name such as "constructor" is an item like any other
+  const w=win(),mins=new Set();let m=Object.create(null);   // no prototype: a name such as "constructor" is an item like any other
   EV.forEach(([t,n,q,e])=>{
     if(t>=w.a&&t<w.b){
       const x=m[n]||(m[n]=[0,0]);x[0]+=q;x[1]+=e;mins.add(t);
     }
   });
-  pins.forEach(n=>{if(KN.has(n)&&!m[n])m[n]=[0,0]});
+  /* content counters: each Greater / Elite Splinter drop = +1 portal */
+  const names=[...KN];
+  /* a box shows only when it counted something in the range (no 0 boxes) */
+  const gName=names.find(n=>SPL_G.test(n)),eName=names.find(n=>SPL_E.test(n));
+  const gc=gName?(m[gName]||[0,0])[1]:0,ec=eName?(m[eName]||[0,0])[1]:0;
+  const ch=CHESTS.map(([r,l,,ic])=>{const n=names.find(x=>r.test(x));return n?[l,(m[n]||[0,0])[1],n,ic||n]:null}).filter(x=>x&&x[1]>0);
+  const se=SUP.filter(t=>t>=w.a&&t<w.b).length,jr=JORT.filter(t=>t>=w.a&&t<w.b).length,mr=MAPR.filter(t=>t>=w.a&&t<w.b).length;
+  $("ctSec").hidden=!(gc||ec||se||ch.length||jr||mr);
+  let ci=0;const si=()=>` style="--i:${ci++}"`;
+  const ctHtml=
+    (gc?`<div class="cbox g" data-ck="g"${si()}>${img("greater portal")}<span>Greater Portal</span><b>${f(gc)}</b></div>`:"")+
+    (se?`<div class="cbox s" data-ck="se"${si()}>${img("super elite")}<span>Super Elite</span><b>${f(se)}</b></div>`:"")+
+    ch.map(([l,c,,ic])=>`<div class="cbox o" data-ck="c:${esc(l)}"${si()}>${img(ic)}<span>${l}</span><b>${f(c)}</b></div>`).join("")+
+    (mr?`<div class="cbox o" data-ck="c:Mapping"${si()}>${img(MAPI)}<span>Mapping</span><b>${f(mr)}</b></div>`:"")+
+    (jr?`<div class="cbox j" data-ck="j"${si()}>${img("tower sigil")}<span>Tower of Infinity Stages</span><b>${f(jr)}</b></div>`:"")+
+    (ec?`<div class="cbox e" data-ck="e"${si()}>${img("elite portal")}<span>Elite Portal</span><b>${f(ec)}</b></div>`:"");
+  if($("ctList").dataset.h!==ctHtml){$("ctList").dataset.h=ctHtml;$("ctList").innerHTML=ctHtml}
+  /* picked boxes: the rest of the page then shows only the drops of these contents */
+  const bx=[...$("ctList").children],cks=new Set(bx.map(b=>b.dataset.ck));
+  if($("ctSec").hidden)ctSel.clear();else ctSel.forEach(k=>{if(!cks.has(k))ctSel.delete(k)});
+  bx.forEach(b=>{const on=ctSel.has(b.dataset.ck);b.tabIndex=0;b.setAttribute("role","button");b.setAttribute("aria-pressed",String(on));b.title=on?"Click again to remove the filter":"Show only the drops of this content"});
+  $("ctList").classList.toggle("pick",ctSel.size>0);$("ctAll").hidden=!ctSel.size;
+  if(ctSel.size){
+    m=Object.create(null);mins.clear();
+    for(const c of DL?DL.cl:[]){
+      const t=Math.floor(c.s/60);if(t<w.a||t>=w.b||!(ctSel.has(c.ck)||c.cse&&ctSel.has("se")))continue;
+      mins.add(t);for(const [n,q] of c.it){const x=m[n]||(m[n]=[0,0]);x[0]+=q;x[1]++}
+    }
+  }
+  if(!ctSel.size)pins.forEach(n=>{if(KN.has(n)&&!m[n])m[n]=[0,0]});
 
   let y=0,iv=0;
   for(const n in m){if(n==="Yang")y=m[n][0];else iv+=m[n][0]*price(n)}
@@ -2397,24 +2434,6 @@ function draw(){
   const rate=act>0?(y+iv)/(act/60):0;
   $("totph").textContent=rate>0?fv(rate)+"/h":"";
   FX={w,m,y,iv,act,rate};   // for Flex Drops
-
-  /* content counters: each Greater / Elite Splinter drop = +1 portal */
-  const names=[...KN];
-  /* a box shows only when it counted something in the range (no 0 boxes) */
-  const gName=names.find(n=>SPL_G.test(n)),eName=names.find(n=>SPL_E.test(n));
-  const gc=gName?(m[gName]||[0,0])[1]:0,ec=eName?(m[eName]||[0,0])[1]:0;
-  const ch=CHESTS.map(([r,l,,ic])=>{const n=names.find(x=>r.test(x));return n?[l,(m[n]||[0,0])[1],n,ic||n]:null}).filter(x=>x&&x[1]>0);
-  const se=SUP.filter(t=>t>=w.a&&t<w.b).length,jr=JORT.filter(t=>t>=w.a&&t<w.b).length,mr=MAPR.filter(t=>t>=w.a&&t<w.b).length;
-  $("ctSec").hidden=!(gc||ec||se||ch.length||jr||mr);
-  let ci=0;const si=()=>` style="--i:${ci++}"`;
-  const ctHtml=
-    (gc?`<div class="cbox g"${si()}>${img("greater portal")}<span>Greater Portal</span><b>${f(gc)}</b></div>`:"")+
-    (se?`<div class="cbox s"${si()}>${img("super elite")}<span>Super Elite</span><b>${f(se)}</b></div>`:"")+
-    ch.map(([l,c,,ic])=>`<div class="cbox o"${si()}>${img(ic)}<span>${l}</span><b>${f(c)}</b></div>`).join("")+
-    (mr?`<div class="cbox o"${si()}>${img(MAPI)}<span>Mapping</span><b>${f(mr)}</b></div>`:"")+
-    (jr?`<div class="cbox j"${si()}>${img("tower sigil")}<span>Tower of Infinity Stages</span><b>${f(jr)}</b></div>`:"")+
-    (ec?`<div class="cbox e"${si()}>${img("elite portal")}<span>Elite Portal</span><b>${f(ec)}</b></div>`:"");
-  if($("ctList").dataset.h!==ctHtml){$("ctList").dataset.h=ctHtml;$("ctList").innerHTML=ctHtml}
 
   $("rngph").textContent=w.ok?fd(w.a)+" – "+fd(w.b):(EV.length?(w.none?"No data in this range":"Invalid range"):"");
   fitR();setTimeout(fitR);   // once more when the Turkish texts, put in right after this, have other widths
@@ -2495,6 +2514,10 @@ $("rows").addEventListener("click",e=>{
   const nb=[...$("rows").querySelectorAll(".pb")].find(x=>x.dataset.p===n);
   if(nb){nb.classList.add("just");nb.focus({preventScroll:true});nb.closest("tr").scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})}   // the row moved: follow it
 });
+const ctPick=b=>{const k=b.dataset.ck;ctSel.has(k)?ctSel.delete(k):ctSel.add(k);calm=true;draw()};
+$("ctList").addEventListener("click",e=>{const b=e.target.closest(".cbox");if(b)ctPick(b)});
+$("ctList").addEventListener("keydown",e=>{const b=e.target.closest(".cbox");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();ctPick(b)}});
+$("ctAll").onclick=()=>{ctSel.clear();calm=true;draw()};
 $("seg").onclick=e=>{
   const m=e.target.dataset.m;if(!m)return;
   mode=m;[...$("seg").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
@@ -2550,7 +2573,7 @@ async function flexPng(rows){
   const {w,y,iv,act,rate}=FX,cs=getComputedStyle(document.documentElement),cv=(p,d)=>cs.getPropertyValue(p).trim()||d;
   const C={bg:cv("--bg","#12171f"),pn:cv("--panel","#1a212b"),ink:cv("--ink","#ebe6d8"),mu:cv("--mute","#8d96a3"),ln:cv("--line","#2b3441"),au:cv("--gold","#e5a93d"),jd:cv("--jade","#5fc2a6")};
   const FF=getComputedStyle(document.body).fontFamily,ft=(wt,px)=>`${wt} ${px}px ${FF}`;
-  const ct=[...$("ctList").querySelectorAll(".cbox")].map(b=>{const i=b.querySelector("img");return[b.querySelector("span").textContent,b.querySelector("b").textContent,i&&(i.currentSrc||i.src)]});   // the picture the box itself shows
+  const ct=[...$("ctList").querySelectorAll(ctSel.size?".cbox[aria-pressed=true]":".cbox")].map(b=>{const i=b.querySelector("img");return[b.querySelector("span").textContent,b.querySelector("b").textContent,i&&(i.currentSrc||i.src)]});   // the picture the box itself shows
   const [ri,ci]=await Promise.all([Promise.all(rows.map(x=>fxImg(x[0]))),Promise.all(ct.map(x=>fxSrc(x[2])))]);
   const S=2,W=640,P=24,RH=38,CW=(W-2*P-16)/3,ctH=ct.length?Math.ceil(ct.length/3)*44+6:0;
   const SH=96,H=P+40+SH+14+ctH+rows.length*RH+P+18;
@@ -4124,6 +4147,19 @@ let dlMode=ld("dlMode","today"),dlF=ld("dlFc",15),dlN=ld("dlN",10),dlGoals=ld("d
 const dlV=Object.assign({goals:true,fc:true,sum:true,top:true,runs:true},ld("dlView",{}));
 const DL_FC=[15,30,60],DL_NS=[10,25,50];
 const fdur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+":"+p2(m):m)+":"+p2(s%60)};
+/* which content every drop belongs to (ck; cse: its run had a Super Elite), for the Content boxes of the Loot Tracker: a finished dungeon takes the drops of
+   the CTBACK seconds before its end, what is older belongs to none. A Tower drop always holds a Jewel of Retribution: without one it is not from the Tower */
+const CTBACK=300;
+function ctMark(cl,me){
+  let p=[];
+  for(const c of cl){
+    const k=(dlKind(c.it,me.has(c))||{}).k;
+    if(!k&&c.it.some(([n,q])=>JOR.test(n)&&q<=JOR_MAX)){c.ck="j";c.cse=c.se;continue}
+    p.push(c);if(!k)continue;
+    p=p.filter(x=>c.e-x.e<=CTBACK);
+    const se=p.some(x=>x.se);p.forEach(x=>{x.ck=k;x.cse=se});p=[];
+  }
+}
 function dlParse(txt,name){
   const cl=[];let cur=null;
   for(const l of txt.split(/\r?\n/)){
@@ -4135,6 +4171,7 @@ function dlParse(txt,name){
   for(const c of cl){const d=dropInfo(c.it);c.se=d.se;c.it=c.it.filter(([n,q])=>keepDrop(n,q,d.ok))}
   const runs=[];let acc=null,lastE=-Infinity;
   const me=new Set(mapPick(cl.map(c=>mapDrop(c.it,c.s,c.e,c)).filter(Boolean)));
+  ctMark(cl,me);
   for(const c of cl){
     if(!acc||c.s-lastE>DL_BREAK)acc={s:c.s,y:0,it:new Map(),se:false};
     for(const [n,q] of c.it){if(n==="Yang")acc.y+=q;else acc.it.set(n,(acc.it.get(n)||0)+q)}
