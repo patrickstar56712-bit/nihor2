@@ -5,7 +5,7 @@
    POST /api/stats  {id: visitor id, name} + admin cookie -> names a visitor; an empty name removes it */
 import { client, isAdmin, missing, setupNames, rateLimit, ipOf } from "./_db.js";
 
-const PAGES = new Set(["home", "tools", "loot", "dloot", "screen", "wrapped", "upgrade", "weapons", "jewellery", "armour", "helmets", "shields", "shoes", "rings", "sigils", "talismans", "dews", "petart", "progress", "skills", "divine"]);
+const PAGES = new Set(["home", "tools", "loot", "dloot", "screen", "wrapped", "atlas", "upgrade", "weapons", "jewellery", "armour", "helmets", "shields", "shoes", "rings", "sigils", "talismans", "dews", "petart", "progress", "skills", "divine"]);
 const TOOLS = new Set(["loot", "dloot", "screen"]);
 const DAY = "date('now', '+3 hours')";
 const BOT = /bot|crawl|spider|slurp|preview|headless|monitor|lighthouse|curl|wget|python|node-fetch/i;

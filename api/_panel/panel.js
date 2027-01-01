@@ -1,8 +1,8 @@
 /* Control Panel: sent by /api/admin to a logged-in browser only, then run on top of index.html (it uses the page's functions and data).
    Its pages are in panel.html, its styles stay in index.html. */
 "use strict";
-Object.assign(V,{admin:"admin","admin/items":"items","admin/upgrade":"cpup","admin/skills":"cpsk","admin/stats":"cpst","admin/screen":"cpsc","admin/keys":"cpdk","admin/loot":"cplt","admin/drops":"cpdr","admin/prices":"cppr","admin/divine":"cpdv","admin/atlas":"cpat"});
-GROUPS.push(["admin","Control Panel",[["admin/items","Items"],["admin/upgrade","Upgrade Cost"],["admin/skills","Skill Booster"],["admin/stats","Statistics"],["admin/screen","Screen Tracker"],["admin/keys","Dungeon Keys"],["admin/loot","Loot Tracker"],["admin/drops","Drops"],["admin/prices","Prices"],["admin/divine","Divine Simulator"],["admin/atlas","Skill Atlas"]]]);
+Object.assign(V,{admin:"admin","admin/items":"items","admin/upgrade":"cpup","admin/skills":"cpsk","admin/stats":"cpst","admin/screen":"cpsc","admin/keys":"cpdk","admin/loot":"cplt","admin/drops":"cpdr","admin/prices":"cppr","admin/divine":"cpdv"});
+GROUPS.push(["admin","Control Panel",[["admin/items","Items"],["admin/upgrade","Upgrade Cost"],["admin/skills","Skill Booster"],["admin/stats","Statistics"],["admin/screen","Screen Tracker"],["admin/keys","Dungeon Keys"],["admin/loot","Loot Tracker"],["admin/drops","Drops"],["admin/prices","Prices"],["admin/divine","Divine Simulator"]]]);
 /* called by route() for every page */
 function cpRoute(c,quiet){
   if(c.v==="admin")drawDb();
@@ -14,7 +14,6 @@ function cpRoute(c,quiet){
   if(c.v==="cpdk"&&!quiet)drawDk();
   if(c.v==="cplt"&&!quiet)drawLt();
   if(c.v==="cpdr"&&!quiet)drawDrops();
-  if(c.v==="cpat")drawAtlas();
   if(c.v==="cppr"&&!quiet)prLoad();
   if(c.v==="cpdv")dvLoad().then(drawCpDv,()=>{$("cdvBody").innerHTML=`<tr><td colspan="4" class="err">The bonus list could not be loaded.</td></tr>`});
 }
@@ -184,7 +183,7 @@ $("ltBody").addEventListener("click",e=>{
   ltPost({clear:true},"All logs cleared.");
 });
 
-const PNAME={home:"Main Page",tools:"Tools",loot:"Loot Tracker",dloot:"Loot Tracker (Detailed)",screen:"Screen Tracker",wrapped:"Nihor Wrapped",upgrade:"Upgrade Cost",weapons:"Weapons",
+const PNAME={home:"Main Page",tools:"Tools",loot:"Loot Tracker",dloot:"Loot Tracker (Detailed)",screen:"Screen Tracker",wrapped:"Nihor Wrapped",atlas:"Skill Atlas",upgrade:"Upgrade Cost",weapons:"Weapons",
   jewellery:"Jewellery",armour:"Armour",helmets:"Helmets",shields:"Shields",shoes:"Shoes",rings:"Rings",sigils:"Sigils",talismans:"Talismans",dews:"Dew Upgrade",petart:"Pet Artifact",progress:"Progress List",skills:"Skill Booster",divine:"Divine Simulator"};
 const stDay=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
 /* the four counters: the boxes on top, and what the chart shows (a click on a box) */
@@ -700,228 +699,3 @@ $("dbUp").onclick=()=>{
   const cur=CAT;for(const c of Object.keys(CATS))loadCat(c);loadCat(cur);   // every category gets its saved list (with the built-in items)
   dbPush([...Object.keys(CATS),"skills","chars","dvOff","dvChaos"]);
 };
-
-/* ---------- Skill Atlas: a planner for the 12 atlas trees (only here, kept in this browser) ----------
-   Nodes: 0 the core, 1-12 the ring (one per element, clockwise from the top), then 12 per element: 1 2 the way in, 3 the gate, 4 5 6 the left side,
-   7 8 9 the right side, 10 the consecration, 11 the last step, 12 the keystone; 157-168 the bridges between two neighbours.
-   The links were worked out from the allocations in the character exports. */
-const drawAtlas=(()=>{
-  const EL=[["Physical","#c9ced8"],["Burn","#f0793a"],["Earth","#c79a5c"],["Poison","#86cf4a"],["Water","#4f97ee"],["Ice","#8fd3ea"],["Thunder","#ecca3e"],["Holy","#efe0a0"],["Soul","#3fcfa6"],["Shadow","#8d8cf0"],["Curse","#b072ee"],["Magic","#ec6ccb"]];
-  const SK=[["Skills",[[76,"Dark Strike"],[77,"Flame Strike"],[78,"Flame Spirit"],[80,"Spirit Strike"],[81,"Dark Orb"]]],["Buffs",[[79,"Dark Protection"]]],["V2 Skills",[[322,"Shadow Host"],[323,"Damnation"]]],["Extra Skills",[[253,"Supernova"],[254,"Mini Supernova"],[255,"Dark Aura"],[271,"Black Flame"]]]];
-  const ALL=SK.flatMap(x=>x[1]),NM=new Map(ALL),PT=40,PMAX=168;
-  const id=(e,o)=>12+12*e+o,br=e=>157+e,adj=Array.from({length:169},()=>[]),ED=[],P=[[0,0]];
-  const ln=(a,b)=>{adj[a].push(b);adj[b].push(a);ED.push([a,b])};
-  const at=(e,x,r)=>{const t=e*Math.PI/6,c=Math.cos(t),s=Math.sin(t);return[x*c+r*s,x*s-r*c]};   // x sideways, r outwards
-  const GEO=[0,[0,168],[0,219],[0,273],[-46,324],[-52,374],[-60,427],[46,324],[52,374],[60,427],[0,489],[0,540],[0,597]];
-  for(let e=0;e<12;e++){
-    P[1+e]=at(e,0,111);for(let o=1;o<13;o++)P[id(e,o)]=at(e,...GEO[o]);
-    P[br(e)]=at(e+.5,0,390);
-    ln(1+e,1+(e+1)%12);if(e%3===0)ln(0,1+e);ln(1+e,id(e,1));
-    for(const [a,b] of [[1,2],[2,3],[3,4],[3,7],[4,5],[5,6],[7,8],[8,9],[6,10],[9,10],[10,11],[11,12]])ln(id(e,a),id(e,b));
-    ln(id(e,8),br(e));ln(br(e),id((e+1)%12,5));
-  }
-  const kind=n=>n===0?{t:"Core"}:n<13?{t:"Ring",e:n-1}:n>156?{t:"Bridge",e:n-157,e2:(n-156)%12}:{e:Math.floor((n-13)/12),o:(n-13)%12+1,t:{3:"Gate",6:"Large node",9:"Large node",10:"Consecration",12:"Keystone"}[(n-13)%12+1]||"Small node"};
-  const isK=n=>n>12&&n<157&&(n-12)%12===0;
-  const clean=a=>{const s=new Set(Array.isArray(a)?a.filter(n=>Number.isInteger(n)&&n>0&&n<169):[]);s.add(0);return s};
-  const linked=s=>{const g=new Set([0]),q=[0];while(q.length)for(const y of adj[q.pop()])if(s.has(y)&&!g.has(y)){g.add(y);q.push(y)}return g};
-  /* the variants: {n: name, note, t: {skill: [nodes]}, p: {skill: points}} */
-  const fresh=n=>({n,note:"",t:{},p:{}});
-  let D=ld("cpAtlas",null),cur=76,tab="b",pv=null,vb=[-720,-690,1440,1380],asked=-1;
-  if(!D||!Array.isArray(D.v)||!D.v.length)D={v:[fresh("Variant 1")],i:0};
-  const V0=()=>D.v[D.i]||D.v[D.i=0],save=()=>{if(!sv("cpAtlas",D))say("Could not save: this browser's storage is full.",1)};
-  const say=(t,err)=>{$("atMsg").textContent=t;$("atMsg").className=err?"err":"muted"};
-  const tree=k=>clean(V0().t[k]),pts=k=>V0().p[k]??PT;
-  /* node effects and texts (api/_panel/atlas.json) and the formula (api/_panel/atlas.js); v.c = the numbers of the loaded character */
-  let A=null,run=null;
-  const ST=["bleeding","burning","stagger","poison","wet","chill","shock","judged","mark","blind","curse","arcane seal"],LV=["I","II","III","IV"];
-  const big=v=>v>=1e9?(v/1e9).toFixed(2)+" B":v>=1e6?(v/1e6).toFixed(1)+" M":v>=1e3?(v/1e3).toFixed(1)+" K":String(Math.round(v));
-  const pc=x=>(x>=0?"+":"−")+Math.abs(x*100).toFixed(Math.abs(x)<.0995?2:1)+" %";
-  const planOf=v=>{const q={};for(const [k] of ALL)q[k]=[...clean(v.t[k])];return q};
-  const sum=(v,w)=>{let t=0;for(const k in v.c.K)for(const x in v.c.K[k])if(!(v.x&&v.x[x]))t+=w[x];return t};
-  const calc=(v,q)=>A&&v.c?AtlasEng.evalPlan(A.T,q||planOf(v),v.c):null;
-  const text=(k,n)=>{
-    const d=kind(n),b=k===79,x=A&&A.X[k]&&A.X[k][n],e=d.e===undefined?"":EL[d.e][0],s=d.e===undefined?"":ST[d.e];
-    if(n===0)return["The skill itself","Always taken.",""];
-    if(x)return x;
-    if(d.t==="Bridge")return[`Fusion ${e} × ${EL[d.e2][0]}`,`+${b?2:5} % ${b?"buff power":"skill damage"} while the ${e} and ${EL[d.e2][0]} shares are both active`,""];
-    return{1:[e+" share",b?`While the buff runs, 6 % of every hit additionally as ${e}`:`15 % of the skill damage additionally as ${e}`,""],2:["More "+e,`+4 % on the ${e} share`,""],4:["More "+e,`+4 % on the ${e} share`,""],5:["More "+e,`+4 % on the ${e} share`,""],11:["Depth",`+6 % on the ${e} share`,""],
-      7:b?["Endurance","+4 % buff duration",""]:[s+": chance",`+15 % chance of ${s}`,""],8:b?["Potency","+3 % buff power",""]:[s+": duration",`+15 % duration of ${s}`,""],10:[e+" consecration",`The ${e} share counts twice. 3 element points instead of 1.`,""]}[d.o]||["","",""];
-  };
-  const put=s=>{V0().t[cur]=[...s].sort((a,b)=>a-b);save()};
-  /* the shortest way from the taken nodes to n */
-  function way(s,n){
-    const from=new Map([...s].map(x=>[x,-1])),q=[...s];
-    for(let i=0;i<q.length;i++){const x=q[i];if(x===n){const w=[];for(let y=n;!s.has(y);y=from.get(y))w.push(y);return w}
-      for(const y of adj[x])if(!from.has(y)&&(!isK(y)||y===n)){from.set(y,x);q.push(y)}}
-    return[];
-  }
-  /* what a click on n does: {add} or {rm}, no: why not */
-  function plan(n){
-    const s=tree(cur);
-    if(n===0)return{};
-    if(s.has(n)){const t=new Set(s);t.delete(n);const g=linked(t);return{rm:[...s].filter(x=>!g.has(x))}}
-    const add=way(s,n),left=pts(cur)-(s.size-1);
-    return{add,no:isK(n)&&[...s].some(isK)?"Only one keystone per tree: give the other one back first.":add.length>left?`Needs ${add.length} point${add.length===1?"":"s"}, ${Math.max(0,left)} left.`:""};
-  }
-  const R=n=>{const k=kind(n).t;return n===0?24:k==="Keystone"?17:k==="Consecration"?16:k==="Gate"||k==="Large node"?13:k==="Ring"?(n%3===1?13:8):8};
-  const shape=n=>{
-    const [x,y]=P[n],r=R(n),k=kind(n),c=k.e===undefined?"#f3ead2":EL[k.e][1],a=`class="nd" data-n="${n}" style="--e:${c}"`,poly=(m,o)=>Array.from({length:m},(_,i)=>{const t=o+i*2*Math.PI/m;return(x+r*Math.cos(t)).toFixed(1)+","+(y+r*Math.sin(t)).toFixed(1)}).join(" ");
-    return k.t==="Keystone"?`<polygon ${a} points="${poly(4,0)}"/>`:k.t==="Consecration"?`<polygon ${a} points="${poly(6,Math.PI/2)}"/>`:`<circle ${a} cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`;
-  };
-  function build(){
-    $("atSvg").innerHTML=ED.map(([a,b])=>`<line class="ed" data-a="${a}" data-b="${b}" x1="${P[a][0].toFixed(1)}" y1="${P[a][1].toFixed(1)}" x2="${P[b][0].toFixed(1)}" y2="${P[b][1].toFixed(1)}"/>`).join("")+
-      EL.map(([n,c],e)=>{const [x,y]=at(e,0,645+26*Math.abs(Math.sin(e*Math.PI/6)));return`<text class="el" style="--e:${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${n.toUpperCase()}</text>`}).join("")+P.map((_,n)=>shape(n)).join("");
-  }
-  function view(){$("atSvg").setAttribute("viewBox",vb.map(x=>x.toFixed(1)).join(" "))}
-  function paint(){
-    const s=tree(cur),w=new Set(pv&&!pv.no?pv.add||[]:[]),x=new Set(pv?pv.rm||[]:[]);
-    $("atSvg").querySelectorAll(".nd").forEach(e=>{const n=+e.dataset.n;e.classList.toggle("on",s.has(n));e.classList.toggle("pv",w.has(n));e.classList.toggle("rm",x.has(n))});
-    $("atSvg").querySelectorAll(".ed").forEach(e=>{const a=+e.dataset.a,b=+e.dataset.b,on=s.has(a)&&s.has(b);e.classList.toggle("on",on);e.classList.toggle("pv",!on&&(w.has(a)||w.has(b))&&(w.has(a)||s.has(a))&&(w.has(b)||s.has(b)))});
-    $("atPts").innerHTML=`${s.size-1} / ${pts(cur)}<small>${esc(NM.get(cur))}</small>`;
-  }
-  /* element points of all trees together and what the levels give */
-  function resoHtml(){
-    if(!A)return'<p class="sub" style="margin-top:12px">Loading…</p>';
-    const v=V0(),R=AtlasEng.resonance(A.T,planOf(v),v.c?v.c.refs:5),e=calc(v);
-    return`<p class="sub" style="margin-top:12px">Element points of all trees together (Dark Protection does not count); levels at ${R.th.join(", ")}. ${R.tier.filter(t=>t).length} elements have a level: +${R.poly} % to every element. ${R.stars} of 3 crown stars from keystones${e&&e.lead?`. Lead skill (most points): ${esc(NM.get(e.lead))}`:""}.</p><div class="atr">`+
-      R.sum.map((n,e)=>[n,e]).sort((a,b)=>b[0]-a[0]).map(([n,e])=>{const t=R.tier[e],nx=R.th[t];return`<div style="--e:${EL[e][1]};--p:${Math.min(100,n/R.th[3]*100)}%"><b>${EL[e][0]}</b><span>${n}</span><i></i><small class="muted">${t?"Level "+LV[t-1]:"No level"}${nx?` · ${nx-n} to ${LV[t]}`:""} · ${EL[e][0]} damage +${+R.pct[e].toFixed(1)} %</small></div>`}).join("")+`</div>`;
-  }
-  /* the damage of every skill: as exported, with these trees */
-  function dmgHtml(){
-    const v=V0(),e=calc(v);if(!e)return'<p class="sub" style="margin-top:12px">Load a character export to see the damage of its skills.</p>';
-    const b=calc(v,v.c.plan),rows=[];for(const k in v.c.K)for(const x in v.c.K[k])rows.push([x,v.c.K[k][x].n||NM.get(+k),b.w[x],e.w[x]]);rows.sort((p,q)=>q[3]-p[3]);
-    return`<p class="sub" style="margin-top:12px">Damage of one hit on a boss, one target. It is not damage per second: how often you cast a skill is only counted where a node changes its cooldown. Untick a skill and it no longer counts for the total and for the search.</p><div style="overflow-x:auto"><table class="atd"><tr><th></th><th>Skill</th><th>As exported</th><th>These trees</th><th>Change</th></tr>`+
-      rows.map(([x,n,p,q])=>`<tr${v.x&&v.x[x]?' class="off"':""}><td><input type="checkbox" data-x="${x}" aria-label="Count ${esc(n)}"${v.x&&v.x[x]?"":" checked"}></td><td>${esc(n)}</td><td>${big(p)}</td><td>${big(q)}</td><td class="${q>=p?"up":"dn"}">${pc(q/p-1)}</td></tr>`).join("")+`</table></div><p class="sub">The own damage of Supernova, Mini Supernova, Dark Aura and Black Flame is not in this table: their trees count here through states and resonance, and the search gives their own damage nodes only a small weight.</p>`;
-  }
-  function bar(){
-    const v=V0(),e=calc(v),el=$("atBar");
-    if(!v.c){el.innerHTML='<span class="muted">Load a character export to see damage values and to search for its best trees.</span>';return}
-    if(!e){el.innerHTML='<span class="muted">Loading the node effects…</span>';return}
-    const now=sum(v,e.w),was=sum(v,calc(v,v.c.plan).w),c=now/was-1;
-    el.innerHTML=`<div><b>${big(now)}</b><small>all skills, one hit each</small></div><div><b class="${c>=0?"up":"dn"}">${pc(c)}</b><small>against the export (${big(was)})</small></div>`+
-      (run?`<button data-b="stop">Stop and keep it</button><span class="muted">Searching… <span id="atPr">0 %</span>${queue.length?` · ${queue.length} more to go`:""}</span>`:`<button class="go" data-b="best">${tab==="b"&&/ · best$/.test(v.n)?"Search again":"Find the best trees"}</button>`+(tab==="s"?`<label class="muted"><input type="checkbox" id="atKeep"${v.l&&v.l[cur]?" checked":""}> Do not change ${esc(NM.get(cur))}</label>`:""));
-  }
-  /* Best DPS: the found trees of the character, one card per skill; "Keep mine" puts the tree of the export back and the search leaves it alone */
-  const ownOf=(v,q,k)=>AtlasEng.evalPlan(A.T,q,{...v.c,K:{[k]:{[k]:{v:1,c:5,g:Array(12).fill(0)}}}}).w[k];   // an extra skill's own damage, as a factor
-  function bestHtml(){
-    const v=V0(),e=calc(v);
-    if(!v.c)return'<div class="ate"><b>Load a character export</b><p class="muted">The search for the trees with the most damage starts by itself. It takes about half a minute for each character.</p></div>';
-    if(!e)return'<p class="sub" style="margin-top:12px">Loading…</p>';
-    const q=planOf(v),b=calc(v,v.c.plan),keep=v.l||{};
-    return`<div class="atc">`+ALL.filter(([k])=>v.c.plan[k]).map(([k,n])=>{
-      const a=new Set(v.c.plan[k]),t=new Set(q[k]),add=[...t].filter(x=>!a.has(x)).length,key=[...t].find(isK),K=v.c.K[k];
-      let g="",c=0;
-      if(K){let x=0,y=0;for(const i in K){x+=b.w[i];y+=e.w[i]}c=y/x-1;g=`${pc(c)}<small>${big(x)} → ${big(y)}</small>`}
-      else if(k!==79){c=ownOf(v,q,k)/ownOf(v,v.c.plan,k)-1;g=`${pc(c)}<small>own damage, not in the total</small>`}
-      else g="<small>buff for all skills</small>";
-      return`<div class="atk"${key?` style="--e:${EL[kind(key).e][1]}"`:""}><h3>${esc(n)}</h3><div class="${g[0]==="<"?"":c>=0?"up":"dn"}">${g}</div><p>${key?`<i></i>${esc(text(k,key)[0])} (${EL[kind(key).e][0]})`:"No keystone"}<br><span class="muted">${t.size-1} points · ${add?add+" new nodes":"same as now"}</span></p><button data-open="${k}">Show tree</button><label><input type="checkbox" data-keep="${k}"${keep[k]?" checked":""}${run?" disabled":""}> Keep mine</label></div>`}).join("")+
-      `</div><p class="sub">The total is one hit of every skill on one boss, as in Path of Jinteia; it does not know how often you cast. Skills that are unticked under Damage do not count. Tick "Keep mine" for a tree you do not want changed, then search again. The next exports you load keep the same choices.</p>`;
-  }
-  /* the search works in short steps on the page; its result becomes a new variant */
-  let queue=[];   // loaded characters still to be searched
-  const next=()=>{const v=queue.shift();if(!v)return;const i=D.v.indexOf(v);if(i<0)return next();D.i=i;find()};
-  function find(){
-    const v=V0(),p={};for(const [k] of ALL)p[k]=pts(k);
-    const was=sum(v,calc(v).w),s=AtlasEng.best(A.T,adj,planOf(v),p,v.c,{lock:v.l||{},skip:v.x||{}});
-    const me=run={stop:false};say("");draw();
-    const end=q=>{run=null;const n=JSON.parse(JSON.stringify(v));for(const k in q)n.t[k]=q[k].slice().sort((a,b)=>a-b);
-      const now=sum(n,calc(n).w);if(now<=was*1.0001){say("No better trees found this time.");draw();next();return}
-      n.n=(v.n.replace(/ · best$/,"").slice(0,33)+" · best");if(/ · best$/.test(v.n)&&D.v.includes(v))D.v[D.v.indexOf(v)]=n;else D.v.push(n);D.i=D.v.indexOf(n);save();pv=null;draw();say(`${pc(now/was-1)} found. Search again to go on from here.`);next()};
-    (function go(){const r=s.step(35);if(r.done||me.stop)return end(r.plan);const t=$("atPr");if(t)t.textContent=Math.floor(r.p*100)+" %";setTimeout(go,0)})();
-  }
-  function draw(){
-    if(!$("atSvg").childElementCount){build();view()}
-    $("atVar").innerHTML=D.v.map((v,i)=>`<button data-i="${i}" aria-pressed="${i===D.i}">${esc(v.n)}</button>`).join("")+`<button data-a="new">+ Variant</button><button data-a="copy">Copy</button><input id="atName" value="${esc(V0().n)}" maxlength="40" aria-label="Name of this variant"><button data-a="del">${asked===D.i?"Click again to delete":"Delete"}</button>`;
-    $("atTab").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===tab)));
-    $("atSk").hidden=tab!=="s";$("atRes").hidden=tab==="s";
-    if(!A&&!load.on){load.on=true;load()}
-    bar();
-    $("atList").innerHTML=SK.map(([g,l])=>`<h2>${g}</h2>`+l.map(([k,n])=>{const u=tree(k).size-1,p=pts(k);return`<button data-k="${k}" aria-pressed="${k===cur}">${esc(n)}<small>${u}/${p}</small><i style="--p:${p?Math.min(100,u/p*100):0}%"></i></button>`}).join("")).join("");
-    if(tab!=="s")$("atRes").innerHTML=tab==="b"?bestHtml():tab==="r"?resoHtml():dmgHtml();
-    if(document.activeElement!==$("atNote"))$("atNote").value=V0().note||"";
-    paint();
-  }
-  async function load(){
-    try{const r=await fetch(CPAPI+"?atlas=1",{cache:"no-store"});if(!r.ok)throw 0;A=await r.json();draw()}catch(e){load.on=false;say("Could not load the node effects. Open the page again.",1)}
-  }
-  const tipOff=()=>{$("atTip").hidden=true;if(pv){pv=null;paint()}};
-  function tip(n,ev){
-    const d=kind(n),p=plan(n),t=$("atTip"),m=$("atMap").getBoundingClientRect();pv=p;paint();
-    t.style.setProperty("--e",d.e===undefined?"#f3ead2":EL[d.e][1]);
-    t.innerHTML=`<b>${n===0?esc(NM.get(cur)):d.t==="Bridge"?EL[d.e][0]+" – "+EL[d.e2][0]+" bridge":d.t==="Ring"?EL[d.e][0]+" ring":EL[d.e][0]+" · "+d.t}</b><br>`+(()=>{const [a,f,c]=text(cur,n);return(a?`<strong>${esc(a)}</strong><br>`:"")+(f?esc(f)+"<br>":"")+(c?`<em>${esc(c)}</em><br>`:"")})()+gain(p)+(n===0?"":p.no?esc(p.no):p.rm?`Taken. A click gives back ${p.rm.length} point${p.rm.length===1?"":"s"}.`:`A click takes ${p.add.length} node${p.add.length===1?"":"s"}.`);
-    t.hidden=false;
-    const x=ev.clientX-m.left,y=ev.clientY-m.top;t.style.left=Math.max(6,Math.min(x+16,m.width-t.offsetWidth-6))+"px";t.style.top=Math.max(6,y+18+t.offsetHeight>m.height?y-t.offsetHeight-14:y+18)+"px";
-  }
-  /* what a click would change in the total damage */
-  function gain(p){
-    const v=V0();if(!A||!v.c||p.no||!(p.add||p.rm))return"";
-    const q=planOf(v),s=new Set(q[cur]);(p.add||[]).forEach(x=>s.add(x));(p.rm||[]).forEach(x=>s.delete(x));
-    const a=sum(v,calc(v,q).w);q[cur]=[...s];const c=sum(v,calc(v,q).w)/a-1;
-    return`<span class="${c>=0?"up":"dn"}">${pc(c)} total damage</span><br>`;
-  }
-  function click(n){
-    if(run)return;
-    const p=plan(n),s=tree(cur);if(p.no){say(p.no,1);return}
-    (p.add||[]).forEach(x=>s.add(x));(p.rm||[]).forEach(x=>s.delete(x));
-    if(p.add||p.rm){put(s);say("");pv=null;draw()}
-  }
-  const zoom=(k,cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2)=>{const w=Math.min(1800,Math.max(260,vb[2]*k));k=w/vb[2];vb=[cx-(cx-vb[0])*k,cy-(cy-vb[1])*k,w,vb[3]*k];view()};
-  const pos=ev=>{const g=$("atSvg").getScreenCTM().inverse(),q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(g);return[q.x,q.y]};
-  let dr=null;   // the pointer held down: {x, y, moved}
-  const sg=$("atSvg");
-  sg.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15,...pos(e))},{passive:false});
-  sg.addEventListener("pointerdown",e=>{if(e.button)return;dr={x:e.clientX,y:e.clientY,n:e.target.dataset.n,moved:false};sg.setPointerCapture(e.pointerId)});
-  sg.addEventListener("pointermove",e=>{
-    if(dr){
-      const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.moved&&Math.hypot(dx,dy)<5)return;
-      const k=1/sg.getScreenCTM().a;dr.moved=true;tipOff();sg.classList.add("drag");vb[0]-=dx*k;vb[1]-=dy*k;dr.x=e.clientX;dr.y=e.clientY;view();return;
-    }
-    const n=e.target.dataset.n;if(n===undefined)tipOff();else tip(+n,e);
-  });
-  sg.addEventListener("pointerup",e=>{const d=dr;dr=null;sg.classList.remove("drag");if(d&&!d.moved&&d.n!==undefined){click(+d.n);if(e.pointerType==="mouse")tip(+d.n,e)}});
-  sg.addEventListener("pointercancel",()=>{dr=null;sg.classList.remove("drag")});
-  sg.addEventListener("pointerleave",()=>{if(!dr)tipOff()});
-  document.querySelector("#v-cpat .atz").onclick=e=>{const z=e.target.dataset.z;if(z==="in")zoom(1/1.3);else if(z==="out")zoom(1.3);else if(z==="fit"){vb=[-720,-690,1440,1380];view()}else if(z==="clr"&&!run){put(new Set([0]));draw()}};
-  $("atList").onclick=e=>{const b=e.target.closest("[data-k]");if(b){cur=+b.dataset.k;tipOff();say("");draw()}};
-  $("atTab").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;draw()}};
-  $("atVar").onclick=e=>{
-    const b=e.target.closest("button");if(!b||run)return;const a=b.dataset.a;
-    if(a==="del"&&asked!==D.i){asked=D.i;draw();return}
-    asked=-1;
-    if(b.dataset.i!==undefined)D.i=+b.dataset.i;
-    else if(a==="new"){D.v.push(fresh("Variant "+(D.v.length+1)));D.i=D.v.length-1}
-    else if(a==="copy"){const c=JSON.parse(JSON.stringify(V0()));c.n=(c.n+" copy").slice(0,40);D.v.push(c);D.i=D.v.length-1}
-    else if(a==="del"){D.v.splice(D.i,1);if(!D.v.length)D.v.push(fresh("Variant 1"));D.i=Math.max(0,D.i-1)}
-    save();draw();
-  };
-  $("atVar").addEventListener("change",e=>{if(e.target.id==="atName"){V0().n=e.target.value.trim()||"Variant";save();draw()}});
-  $("atBar").onclick=e=>{const b=e.target.dataset.b;if(b==="best"&&!run)find();else if(b==="stop"&&run){queue=[];run.stop=true}};
-  $("atBar").onchange=e=>{if(e.target.id==="atKeep"&&!run){(V0().l??={})[cur]=e.target.checked;save()}};
-  $("atRes").onclick=e=>{const k=e.target.dataset.open;if(k){cur=+k;tab="s";draw()}};
-  $("atRes").onchange=e=>{
-    const k=e.target.dataset.keep;
-    if(k&&!run){const v=V0(),on=e.target.checked;(v.l??={})[k]=on;if(on){v.t[k]=[...linked(clean(v.c.plan[k]))].sort((a,b)=>a-b);say(`Your ${NM.get(+k)} tree is back. Search again to fit the others to it.`)}save();draw();return}
-    const x=e.target.dataset.x;if(x&&!run){(V0().x??={})[x]=!e.target.checked;save();draw()}};
-  $("atNote").oninput=()=>{V0().note=$("atNote").value;save()};
-  /* character exports of the game: the atlas of each becomes a new variant, with the few numbers the formula needs; nothing is sent */
-  $("atFile").onchange=async()=>{
-    const fs=[...$("atFile").files];$("atFile").value="";if(!fs.length||run)return;
-    let ok=0,bad=[];const got=[],old=[V0(),...D.v.slice().reverse()].find(v=>v.c);if(!A)await load();
-    for(const fl of fs){
-      let a,j;try{j=JSON.parse(await fl.text());a=j.build.skill_atlas}catch(e){}
-      if(!Array.isArray(a)||!a.length){bad.push(fl.name+": no skill atlas in it");continue}
-      const m=/(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)/.exec(fl.name),v=fresh("Character "+(m?`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`:String(j.exported_at||"").slice(0,10)));let n=0;
-      for(const t of a){
-        if(!NM.has(t.owner))continue;
-        const g=linked(clean(t.nodes));n++;
-        v.t[t.owner]=[...g].sort((x,y)=>x-y);v.p[t.owner]=Math.max(g.size-1,Math.min(PMAX,Math.round(+t.points)||PT));
-      }
-      if(!n){bad.push(fl.name+": only the Black Magic Sura is in the atlas yet");continue}
-      if(A)try{j.build.skill_atlas=a.filter(t=>NM.has(t.owner));const c=AtlasEng.setup(A.T,j);if(Object.keys(c.K).length){v.c=c;if(old){v.l={...old.l};v.x={...old.x}}got.push(v)}}catch(e){}
-      D.v.push(v);D.i=D.v.length-1;ok++;
-    }
-    if(ok)save();pv=null;draw();say((ok?`${ok} character${ok===1?"":"s"} loaded.`:"")+(bad.length?" "+bad.join(" · "):""),!ok);
-    if(got.length){tab="b";queue=got;next()}
-  };
-  return draw;
-})();

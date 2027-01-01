@@ -36,6 +36,12 @@ for (const f of HTML) {
   fs.writeFileSync(p, out);
   before += src.length; after += out.length;
 }
+/* the Skill Atlas: loaded by index.html when its page is opened */
+{
+  const p = path.join(OUT, "atlas.js"), src = fs.readFileSync(p, "utf8"), r = await minJs(src, { compress: true, mangle: true });
+  fs.writeFileSync(p, r.code);
+  before += src.length; after += r.code.length;
+}
 /* ARAM's ES modules */
 const walk = d => !fs.existsSync(d) ? [] : fs.readdirSync(d, { withFileTypes: true }).flatMap(x => x.isDirectory() ? walk(path.join(d, x.name)) : [path.join(d, x.name)]);
 for (const p of walk(path.join(OUT, "aram")).filter(p => p.endsWith(".js"))) {
