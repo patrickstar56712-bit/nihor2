@@ -1,8 +1,8 @@
 /* Control Panel: sent by /api/admin to a logged-in browser only, then run on top of index.html (it uses the page's functions and data).
    Its pages are in panel.html, its styles stay in index.html. */
 "use strict";
-Object.assign(V,{admin:"admin","admin/items":"items","admin/upgrade":"cpup","admin/skills":"cpsk","admin/stats":"cpst","admin/screen":"cpsc","admin/keys":"cpdk","admin/loot":"cplt","admin/drops":"cpdr","admin/prices":"cppr","admin/divine":"cpdv"});
-GROUPS.push(["admin","Control Panel",[["admin/items","Items"],["admin/upgrade","Upgrade Cost"],["admin/skills","Skill Booster"],["admin/stats","Statistics"],["admin/screen","Screen Tracker"],["admin/keys","Dungeon Keys"],["admin/loot","Loot Tracker"],["admin/drops","Drops"],["admin/prices","Prices"],["admin/divine","Divine Simulator"]]]);
+Object.assign(V,{admin:"admin","admin/items":"items","admin/upgrade":"cpup","admin/skills":"cpsk","admin/stats":"cpst","admin/screen":"cpsc","admin/keys":"cpdk","admin/loot":"cplt","admin/drops":"cpdr","admin/prices":"cppr","admin/divine":"cpdv","admin/atlas":"cpat"});
+GROUPS.push(["admin","Control Panel",[["admin/items","Items"],["admin/upgrade","Upgrade Cost"],["admin/skills","Skill Booster"],["admin/stats","Statistics"],["admin/screen","Screen Tracker"],["admin/keys","Dungeon Keys"],["admin/loot","Loot Tracker"],["admin/drops","Drops"],["admin/prices","Prices"],["admin/divine","Divine Simulator"],["admin/atlas","Skill Atlas"]]]);
 /* called by route() for every page */
 function cpRoute(c,quiet){
   if(c.v==="admin")drawDb();
@@ -14,6 +14,7 @@ function cpRoute(c,quiet){
   if(c.v==="cpdk"&&!quiet)drawDk();
   if(c.v==="cplt"&&!quiet)drawLt();
   if(c.v==="cpdr"&&!quiet)drawDrops();
+  if(c.v==="cpat")drawAtlas();
   if(c.v==="cppr"&&!quiet)prLoad();
   if(c.v==="cpdv")dvLoad().then(drawCpDv,()=>{$("cdvBody").innerHTML=`<tr><td colspan="4" class="err">The bonus list could not be loaded.</td></tr>`});
 }
@@ -699,3 +700,144 @@ $("dbUp").onclick=()=>{
   const cur=CAT;for(const c of Object.keys(CATS))loadCat(c);loadCat(cur);   // every category gets its saved list (with the built-in items)
   dbPush([...Object.keys(CATS),"skills","chars","dvOff","dvChaos"]);
 };
+
+/* ---------- Skill Atlas: a planner for the 12 atlas trees (only here, kept in this browser) ----------
+   Nodes: 0 the core, 1-12 the ring (one per element, clockwise from the top), then 12 per element: 1 2 the way in, 3 the gate, 4 5 6 the left side,
+   7 8 9 the right side, 10 the consecration, 11 the last step, 12 the keystone; 157-168 the bridges between two neighbours.
+   The links were worked out from the allocations in the character exports. */
+const drawAtlas=(()=>{
+  const EL=[["Physical","#c9ced8"],["Burn","#f0793a"],["Earth","#c79a5c"],["Poison","#86cf4a"],["Water","#4f97ee"],["Ice","#8fd3ea"],["Thunder","#ecca3e"],["Holy","#efe0a0"],["Soul","#3fcfa6"],["Shadow","#8d8cf0"],["Curse","#b072ee"],["Magic","#ec6ccb"]];
+  const SK=[["Skills",[[76,"Dark Strike"],[77,"Flame Strike"],[78,"Flame Spirit"],[80,"Spirit Strike"],[81,"Dark Orb"]]],["Buffs",[[79,"Dark Protection"]]],["V2 Skills",[[322,"Shadow Host"],[323,"Damnation"]]],["Extra Skills",[[253,"Supernova"],[254,"Mini Supernova"],[255,"Dark Aura"],[271,"Black Flame"]]]];
+  const ALL=SK.flatMap(x=>x[1]),NM=new Map(ALL),PT=40,PMAX=168,TIER=[25,50,75,106];
+  const id=(e,o)=>12+12*e+o,br=e=>157+e,adj=Array.from({length:169},()=>[]),ED=[],P=[[0,0]];
+  const ln=(a,b)=>{adj[a].push(b);adj[b].push(a);ED.push([a,b])};
+  const at=(e,x,r)=>{const t=e*Math.PI/6,c=Math.cos(t),s=Math.sin(t);return[x*c+r*s,x*s-r*c]};   // x sideways, r outwards
+  const GEO=[0,[0,168],[0,219],[0,273],[-46,324],[-52,374],[-60,427],[46,324],[52,374],[60,427],[0,489],[0,540],[0,597]];
+  for(let e=0;e<12;e++){
+    P[1+e]=at(e,0,111);for(let o=1;o<13;o++)P[id(e,o)]=at(e,...GEO[o]);
+    P[br(e)]=at(e+.5,0,390);
+    ln(1+e,1+(e+1)%12);if(e%3===0)ln(0,1+e);ln(1+e,id(e,1));
+    for(const [a,b] of [[1,2],[2,3],[3,4],[3,7],[4,5],[5,6],[7,8],[8,9],[6,10],[9,10],[10,11],[11,12]])ln(id(e,a),id(e,b));
+    ln(id(e,8),br(e));ln(br(e),id((e+1)%12,5));
+  }
+  const kind=n=>n===0?{t:"Core"}:n<13?{t:"Ring",e:n-1}:n>156?{t:"Bridge",e:n-157,e2:(n-156)%12}:{e:Math.floor((n-13)/12),o:(n-13)%12+1,t:{3:"Gate",6:"Large node",9:"Large node",10:"Consecration",12:"Keystone"}[(n-13)%12+1]||"Small node"};
+  const isK=n=>n>12&&n<157&&(n-12)%12===0;
+  const clean=a=>{const s=new Set(Array.isArray(a)?a.filter(n=>Number.isInteger(n)&&n>0&&n<169):[]);s.add(0);return s};
+  const linked=s=>{const g=new Set([0]),q=[0];while(q.length)for(const y of adj[q.pop()])if(s.has(y)&&!g.has(y)){g.add(y);q.push(y)}return g};
+  /* the variants: {n: name, note, t: {skill: [nodes]}, p: {skill: points}} */
+  const fresh=n=>({n,note:"",t:{},p:{}});
+  let D=ld("cpAtlas",null),cur=76,tab="s",pv=null,vb=[-720,-690,1440,1380],asked=-1;
+  if(!D||!Array.isArray(D.v)||!D.v.length)D={v:[fresh("Variant 1")],i:0};
+  const V0=()=>D.v[D.i]||D.v[D.i=0],save=()=>{if(!sv("cpAtlas",D))say("Could not save: this browser's storage is full.",1)};
+  const say=(t,err)=>{$("atMsg").textContent=t;$("atMsg").className=err?"err":"muted"};
+  const tree=k=>clean(V0().t[k]),pts=k=>V0().p[k]??PT;
+  const put=s=>{V0().t[cur]=[...s].sort((a,b)=>a-b);save()};
+  /* the shortest way from the taken nodes to n */
+  function way(s,n){
+    const from=new Map([...s].map(x=>[x,-1])),q=[...s];
+    for(let i=0;i<q.length;i++){const x=q[i];if(x===n){const w=[];for(let y=n;!s.has(y);y=from.get(y))w.push(y);return w}
+      for(const y of adj[x])if(!from.has(y)&&(!isK(y)||y===n)){from.set(y,x);q.push(y)}}
+    return[];
+  }
+  /* what a click on n does: {add} or {rm}, no: why not */
+  function plan(n){
+    const s=tree(cur);
+    if(n===0)return{};
+    if(s.has(n)){const t=new Set(s);t.delete(n);const g=linked(t);return{rm:[...s].filter(x=>!g.has(x))}}
+    const add=way(s,n),left=pts(cur)-(s.size-1);
+    return{add,no:isK(n)&&[...s].some(isK)?"Only one keystone per tree: give the other one back first.":add.length>left?`Needs ${add.length} points, ${Math.max(0,left)} left.`:""};
+  }
+  const R=n=>{const k=kind(n).t;return n===0?24:k==="Keystone"?17:k==="Consecration"?16:k==="Gate"||k==="Large node"?13:k==="Ring"?(n%3===1?13:8):8};
+  const shape=n=>{
+    const [x,y]=P[n],r=R(n),k=kind(n),c=k.e===undefined?"#f3ead2":EL[k.e][1],a=`class="nd" data-n="${n}" style="--e:${c}"`,poly=(m,o)=>Array.from({length:m},(_,i)=>{const t=o+i*2*Math.PI/m;return(x+r*Math.cos(t)).toFixed(1)+","+(y+r*Math.sin(t)).toFixed(1)}).join(" ");
+    return k.t==="Keystone"?`<polygon ${a} points="${poly(4,0)}"/>`:k.t==="Consecration"?`<polygon ${a} points="${poly(6,Math.PI/2)}"/>`:`<circle ${a} cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`;
+  };
+  function build(){
+    $("atSvg").innerHTML=ED.map(([a,b])=>`<line class="ed" data-a="${a}" data-b="${b}" x1="${P[a][0].toFixed(1)}" y1="${P[a][1].toFixed(1)}" x2="${P[b][0].toFixed(1)}" y2="${P[b][1].toFixed(1)}"/>`).join("")+
+      EL.map(([n,c],e)=>{const [x,y]=at(e,0,645+26*Math.abs(Math.sin(e*Math.PI/6)));return`<text class="el" style="--e:${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${n.toUpperCase()}</text>`}).join("")+P.map((_,n)=>shape(n)).join("");
+  }
+  function view(){$("atSvg").setAttribute("viewBox",vb.map(x=>x.toFixed(1)).join(" "))}
+  function paint(){
+    const s=tree(cur),w=new Set(pv&&!pv.no?pv.add||[]:[]),x=new Set(pv?pv.rm||[]:[]);
+    $("atSvg").querySelectorAll(".nd").forEach(e=>{const n=+e.dataset.n;e.classList.toggle("on",s.has(n));e.classList.toggle("pv",w.has(n));e.classList.toggle("rm",x.has(n))});
+    $("atSvg").querySelectorAll(".ed").forEach(e=>{const a=+e.dataset.a,b=+e.dataset.b,on=s.has(a)&&s.has(b);e.classList.toggle("on",on);e.classList.toggle("pv",!on&&(w.has(a)||w.has(b))&&(w.has(a)||s.has(a))&&(w.has(b)||s.has(b)))});
+    $("atPts").innerHTML=`${s.size-1} / ${pts(cur)}<small>${esc(NM.get(cur))}</small>`;
+  }
+  /* element points of all trees together: a node 1, a consecration 3, a bridge 1 to both neighbours, a keystone 5 more */
+  function reson(){
+    const r=Array(12).fill(0);
+    for(const [k] of ALL)for(const n of tree(k)){const d=kind(n);if(d.t==="Core"||d.t==="Ring")continue;
+      if(d.t==="Bridge"){r[d.e]++;r[d.e2]++}else r[d.e]+=d.t==="Consecration"?3:d.t==="Keystone"?6:1}
+    return r;
+  }
+  function draw(){
+    if(!$("atSvg").childElementCount){build();view()}
+    $("atVar").innerHTML=D.v.map((v,i)=>`<button data-i="${i}" aria-pressed="${i===D.i}">${esc(v.n)}</button>`).join("")+`<button data-a="new">+ Variant</button><button data-a="copy">Copy</button><input id="atName" value="${esc(V0().n)}" maxlength="40" aria-label="Name of this variant"><button data-a="del">${asked===D.i?"Click again to delete":"Delete"}</button>`;
+    $("atTab").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===tab)));
+    $("atSk").hidden=tab!=="s";$("atRes").hidden=tab!=="r";
+    $("atList").innerHTML=SK.map(([g,l])=>`<h2>${g}</h2>`+l.map(([k,n])=>{const u=tree(k).size-1,p=pts(k);return`<button data-k="${k}" aria-pressed="${k===cur}">${esc(n)}<small>${u}/${p}</small><i style="--p:${p?Math.min(100,u/p*100):0}%"></i></button>`}).join("")).join("");
+    if(tab==="r")$("atRes").innerHTML=`<p class="sub" style="margin-top:12px">Element points of all 12 trees together, levels at ${TIER.join(", ")}. This is an estimate: the game also limits how much one tree can give, and that limit is not counted here.</p><div class="atr">`+
+      reson().map((v,e)=>[v,e]).sort((a,b)=>b[0]-a[0]).map(([v,e])=>{const t=TIER.filter(x=>v>=x).length,nx=TIER[t];return`<div style="--e:${EL[e][1]};--p:${Math.min(100,v/TIER[3]*100)}%"><b>${EL[e][0]}</b><span>${v}</span><i></i><small class="muted">${t?"Level "+["I","II","III","IV"][t-1]:"No level"}${nx?` · ${nx-v} to ${["I","II","III","IV"][t]}`:""}</small></div>`}).join("")+`</div>`;
+    if(document.activeElement!==$("atNote"))$("atNote").value=V0().note||"";
+    paint();
+  }
+  const tipOff=()=>{$("atTip").hidden=true;if(pv){pv=null;paint()}};
+  function tip(n,ev){
+    const d=kind(n),p=plan(n),t=$("atTip"),m=$("atMap").getBoundingClientRect();pv=p;paint();
+    t.style.setProperty("--e",d.e===undefined?"#f3ead2":EL[d.e][1]);
+    t.innerHTML=`<b>${n===0?esc(NM.get(cur)):d.t==="Bridge"?EL[d.e][0]+" – "+EL[d.e2][0]+" bridge":d.t==="Ring"?EL[d.e][0]+" ring":EL[d.e][0]+" · "+d.t}</b><br>`+(n===0?"The core of this tree.":p.no?esc(p.no):p.rm?`Taken. A click gives back ${p.rm.length} point${p.rm.length===1?"":"s"}.`:`A click takes ${p.add.length} node${p.add.length===1?"":"s"}.`);
+    t.hidden=false;
+    const x=ev.clientX-m.left,y=ev.clientY-m.top;t.style.left=Math.max(6,Math.min(x+16,m.width-t.offsetWidth-6))+"px";t.style.top=Math.max(6,y+18+t.offsetHeight>m.height?y-t.offsetHeight-14:y+18)+"px";
+  }
+  function click(n){
+    const p=plan(n),s=tree(cur);if(p.no){say(p.no,1);return}
+    (p.add||[]).forEach(x=>s.add(x));(p.rm||[]).forEach(x=>s.delete(x));
+    if(p.add||p.rm){put(s);say("");pv=null;draw()}
+  }
+  const zoom=(k,cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2)=>{const w=Math.min(1800,Math.max(260,vb[2]*k));k=w/vb[2];vb=[cx-(cx-vb[0])*k,cy-(cy-vb[1])*k,w,vb[3]*k];view()};
+  const pos=ev=>{const g=$("atSvg").getScreenCTM().inverse(),q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(g);return[q.x,q.y]};
+  let dr=null;   // the pointer held down: {x, y, moved}
+  const sg=$("atSvg");
+  sg.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15,...pos(e))},{passive:false});
+  sg.addEventListener("pointerdown",e=>{if(e.button)return;dr={x:e.clientX,y:e.clientY,n:e.target.dataset.n,moved:false};sg.setPointerCapture(e.pointerId)});
+  sg.addEventListener("pointermove",e=>{
+    if(dr){
+      const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.moved&&Math.hypot(dx,dy)<5)return;
+      const k=1/sg.getScreenCTM().a;dr.moved=true;tipOff();sg.classList.add("drag");vb[0]-=dx*k;vb[1]-=dy*k;dr.x=e.clientX;dr.y=e.clientY;view();return;
+    }
+    const n=e.target.dataset.n;if(n===undefined)tipOff();else tip(+n,e);
+  });
+  sg.addEventListener("pointerup",e=>{const d=dr;dr=null;sg.classList.remove("drag");if(d&&!d.moved&&d.n!==undefined){click(+d.n);if(e.pointerType==="mouse")tip(+d.n,e)}});
+  sg.addEventListener("pointercancel",()=>{dr=null;sg.classList.remove("drag")});
+  sg.addEventListener("pointerleave",()=>{if(!dr)tipOff()});
+  document.querySelector("#v-cpat .atz").onclick=e=>{const z=e.target.dataset.z;if(z==="in")zoom(1/1.3);else if(z==="out")zoom(1.3);else if(z==="fit"){vb=[-720,-690,1440,1380];view()}else if(z==="clr"){put(new Set([0]));draw()}};
+  $("atList").onclick=e=>{const b=e.target.closest("[data-k]");if(b){cur=+b.dataset.k;tipOff();say("");draw()}};
+  $("atTab").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;draw()}};
+  $("atVar").onclick=e=>{
+    const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;
+    if(a==="del"&&asked!==D.i){asked=D.i;draw();return}
+    asked=-1;
+    if(b.dataset.i!==undefined)D.i=+b.dataset.i;
+    else if(a==="new"){D.v.push(fresh("Variant "+(D.v.length+1)));D.i=D.v.length-1}
+    else if(a==="copy"){const c=JSON.parse(JSON.stringify(V0()));c.n=(c.n+" copy").slice(0,40);D.v.push(c);D.i=D.v.length-1}
+    else if(a==="del"){D.v.splice(D.i,1);if(!D.v.length)D.v.push(fresh("Variant 1"));D.i=Math.max(0,D.i-1)}
+    save();draw();
+  };
+  $("atVar").addEventListener("change",e=>{if(e.target.id==="atName"){V0().n=e.target.value.trim()||"Variant";save();draw()}});
+  $("atNote").oninput=()=>{V0().note=$("atNote").value;save()};
+  /* a character export of the game: its atlas becomes a new variant; nothing else of the file is kept or sent */
+  $("atFile").onchange=async()=>{
+    const fl=$("atFile").files[0];$("atFile").value="";if(!fl)return;
+    let a,j;try{j=JSON.parse(await fl.text());a=j.build.skill_atlas}catch(e){}
+    if(!Array.isArray(a)||!a.length){say("No skill atlas in this file. Pick the character export (.json) of the game.",1);return}
+    const v=fresh("Character "+String(j.exported_at||"").slice(0,10)),odd=[];let n=0;
+    for(const t of a){
+      if(!NM.has(t.owner)){odd.push(t.owner);continue}
+      const s=clean(t.nodes),g=linked(s);n++;
+      v.t[t.owner]=[...g].sort((x,y)=>x-y);v.p[t.owner]=Math.max(g.size-1,Math.min(PMAX,Math.round(+t.points)||PT));
+    }
+    if(!n){say("This character's skills are not in the atlas yet (only the Black Magic Sura is).",1);return}
+    D.v.push(v);D.i=D.v.length-1;save();pv=null;draw();say(`${n} trees loaded${odd.length?`, ${odd.length} unknown skill${odd.length===1?"":"s"} left out`:""}.`);
+  };
+  return draw;
+})();
