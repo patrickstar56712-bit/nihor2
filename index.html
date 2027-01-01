@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nihor Tools</title>
-<meta name="site-updated" content="2027-01-01T17:20:30Z"><!-- the time of the last site change; bump it in every commit -->
+<meta name="site-updated" content="2027-01-01T17:23:12Z"><!-- the time of the last site change; bump it in every commit -->
 <meta name="description" content="Loot Tracker: turn game loot logs into drop values and hourly income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2352,7 +2352,7 @@ function fitR(){
 /* chest drops -> Content label (item name in the log, label shown, picture name, optional picture override). Counts drop events in the range. */
 const CHESTS=[
  [/^mystic splinter$/i,"Mystic Portal","Mystic Splinter","Mystical Portal Stone"],
- [/^core fragment$/i,"Map of Etelascil","Core Fragment","Map of Etelascil (Normal)"],   // one drop = one dungeon, however many pieces it holds
+ [/^core fragment$/i,"Xetass","Core Fragment"],   // one drop = one dungeon, however many pieces it holds
  [/^chest of platun$/i,"Platun","Chest of Platun"],[/^taliko['’]?s riches$/i,"Taliko","Taliko's Riches"],[/^nalantir['’]?s legacy$/i,"Nalantir","Nalantir's Legacy","Nalantir's Tooth"],
  [/^chest of the owl king$/i,"Owl","Chest of the Owl King"],[/^heroic chest of nemedere$/i,"Heroic Nemere","Heroic Chest of Nemedere"],
  [/^heroic chest of razadere$/i,"Heroic Razador","Heroic Chest of Razadere"],[/^heroic chest of jatuno$/i,"Heroic Jotun","Heroic Chest of Jatuno"],
@@ -2360,9 +2360,7 @@ const CHESTS=[
  [/^razador['’]?s chest$/i,"Razador","Razador's Chest"],[/^nemere['’]?s chest$/i,"Nemere","Nemere's Chest"],[/^jotun thyrm['’]?s chest$/i,"Jotun","Jotun Thyrm's Chest"],
  [/^hardened bounty chest( (heroic))?$/i,"Hardened Bounty","Hardened Bounty Chest (Heroic)"],[/^frosthain bounty chest$/i,"Frosthain Bounty","Frosthain Bounty Chest"],
  [/^echidna['’]?s treasure (heroic)$/i,"Heroic Echidna","Echidna's Treasure (Heroic)"],[/^echidna['’]?s treasure (mythic)$/i,"Mythic Echidna","Echidna's Treasure (Mythic)"],
- [/^bounty chest (normal)$/i,"Normal Bounty","Bounty Chest (Normal)"],
- [/^map of etelascil (normal)$/i,"Normal Etelascil","Map of Etelascil (Normal)"],[/^map of etelascil (heroic)$/i,"Heroic Etelascil","Map of Etelascil (Heroic)"],
- [/^map of etelascil (mythic)$/i,"Mythic Etelascil","Map of Etelascil (Mythic)"],[/^map of etelascil (deadly)$/i,"Deadly Etelascil","Map of Etelascil (Deadly)"]];
+ [/^bounty chest (normal)$/i,"Normal Bounty","Bounty Chest (Normal)"]];
 /* one finished map (Mapping): a drop with a Map (Tier N) and Yang, then nothing for MAPGAP seconds or more (the way into the next map).
    gap: seconds until the next drop, Infinity for the last one of the file. Two ends less than MAPMIN seconds apart are one map: the longer pause wins.
    Checked against the Winter Token of 11 farming days (277 maps): 262 found, 15 missed, 24 too many */
