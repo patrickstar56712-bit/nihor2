@@ -1,17 +1,21 @@
 "use strict";
 /* Skill Atlas: the damage of every skill for a set of trees (one boss, per hit), read from the node effects and the resonance.
-   Checked against the Path of Jinteia program for the Black Magic Sura: 380 random plans, at most 0.2 % off. The other classes use the same rules, not compared yet. */
+   Checked against the Path of Jinteia program with random plans: Black Magic Sura 380, at most 0.2 % off; Archery Ninja 170, at most 1 % off.
+   The other classes use the same rules, not compared yet. */
 (function(G){
 const EN=['phys','burn','earth','poison','water','ice','thunder','holy','soul','shadow','curse','magic'],ST=['bleed','burn','stagger','poison','wet','chill','shock','judged','mark','blind','curse','arcane'];
 const BASE=[.94,.94,.94,.94,.9,.9,.9,.94,.94,.94,.9,.9],RES=[.48,.48,.48,.5175,.48,.48,.48,.48,.46,.46,.4822,.4843];
 /* T[owner] = {r: base|buff|extra|v2, f: {node: effects}, i: cooldown in seconds, m: the emblem skills that share the tree} */
 const buffs=(T,o)=>!!T[o]&&T[o].r==='buff',ivl=(T,o,f)=>buffs(T,o)?.5:T[o].i?T[o].i*(f||.171):1;   // seconds between two hits; f: how much the casting speed shortens the cooldown
-const COND={boss:1,nonboss:0,not_aggro:0,charged:.25,main_target:1,stealth:0,single:1,in_zone:1,weapon:1,buff:1,part:.5};
-let EM={};   // the emblems the character wears
+const COND={boss:1,nonboss:0,not_aggro:0,main_target:1,stealth:0,single:1,in_zone:1,weapon:1,buff:1,part:.5};
+let EM={},MANY={},HI=1,CHG=.25;   // the emblems the character wears, the hits of a volley, how often a skill is charged (by each of the other base skills); MANY: how far a state stacks up, when a skill gives two or more at once
 const C=(a,b,c)=>Math.max(b,Math.min(c,a));
 function cond(s,up){return s.split('+').reduce((p,x)=>{let n=x[0]==='!';if(n)x=x.slice(1);const a=x.split(':');let v;
- switch(a[0]){case'state':v=up[a[1]]||0;break;case'hp_below':v=a[1]/100;break;case'hp_above':v=1-a[1]/100;break;case'nth':case'nth_cast':case'hit_index':case'nth_tick':v=1/a[1];break;case'stacks':case'stacks_max':v=up[a[1]]||0;break;case'emblem':v=EM[a[1]]?1:0;break;case'dist_lt':v=+a[1]>3?1:0;break;case'dist_gt':case'hits_ge':v=0;break;default:v=COND[a[0]]||0}
+ switch(a[0]){case'state':v=up[a[1]]||0;break;case'hp_below':v=a[1]/100;break;case'hp_above':v=1-a[1]/100;break;case'nth':case'nth_cast':case'nth_tick':v=1/a[1];break;case'hit_index':v=1/Math.max(a[1],HI);break;case'charged':v=CHG;break;case'stacks_max':v=up[a[1]]||0;break;case'stacks':v=(MANY[a[1]]||0)>=a[2]?up[a[1]]||0:0;break;case'emblem':v=EM[a[1]]?1:0;break;case'dist_lt':v=+a[1]>3?1:0;break;case'dist_gt':case'hits_ge':v=0;break;default:v=COND[a[0]]||0}
  return p*(n?1-v:v)},1)}
+const still=p=>!p.if||/^!?emblem:[^+]*$/.test(p.if);   // no condition that changes in the fight
+/* hits of a volley: the highest hit that the taken nodes name */
+const volley=ef=>ef.reduce((a,[,p])=>Math.max(a,+((/hit_index:(\d+)/.exec(p.if||'')||[])[1]||1)),1);
 const PC={};function parse(r){if(PC[r])return PC[r];const i=r.indexOf(':'),o={k:i<0?r:r.slice(0,i)};if(i>0)for(const q of r.slice(i+1).split(',')){const j=q.indexOf('=');o[q.slice(0,j)]=isNaN(q.slice(j+1))?q.slice(j+1):+q.slice(j+1)}return PC[r]=o}
 function shares(nodes,buff){const S=new Set(nodes),w=[],u=buff?6:15,cap=12;let t=0;for(let e=0;e<12;e++){const b=12+12*e;w[e]=(S.has(b+1)?1:0)+(S.has(b+10)?1:0);t+=w[e]*u}return w.map(x=>t>cap?Math.round(x*u*cap/t):x*u)}
 const roleOf=(T,o)=>T[o]&&T[o].r;
@@ -21,19 +25,21 @@ function resonance(T,plan,refs){const sum=Array(12).fill(0);let stars=0;const tr
  const f=(ref||5)/4,th=[20,40,60,85].map(x=>Math.floor(x*f)),tier=sum.map(x=>th.filter(t=>x>=t).length),pc=tier.filter(t=>t>0).length,poly=pc>=5?6:pc>=4?5:pc>=3?3:0;
  for(const o in tr)if(tr[o].k>=0&&tier[tr[o].k]>0)stars++;stars=Math.min(3,stars);
  const all=pc>=4?10:0;
- return{sum,th,tier,poly,stars,tr,pct:sum.map((x,e)=>Math.min(12,poly+(tier[e]?4:0)+Math.max(0,Math.min(x,Math.floor(120*f))-th[3])*.1)),pow:tier.map(t=>t>=2?1.15:1),dur:tier.map(t=>1+(t>=2?.15:0)+all/100)}}
+ return{sum,th,tier,poly,stars,tr,all,pct:sum.map((x,e)=>Math.min(12,poly+(tier[e]?4:0)+Math.max(0,Math.min(x,Math.floor(120*f))-th[3])*.1)),pow:tier.map(t=>t>=2?1.15:1),dur:tier.map(t=>1+(t>=2?.15:0)+all/100)}}
 function evalPlan(T,plan,ch){
- EM=ch.em||{};const R=resonance(T,plan,ch.refs),up={},src={},dbl={},Z=()=>Array(12).fill(0),pre={};
- // states
- for(const o in plan){const S=new Set(plan[o]),t=T[o];if(!t)continue;const ef=[];for(const n of plan[o])for(const r of t.f[n]||[])ef.push([n,parse(r)]);pre[o]={S,ef};
-  for(const[n,p]of ef)if(p.k==='ailment'||p.k==='imbue'||(p.k==='zone'&&p.state)){const i=ST.indexOf(p.state),b=12+12*i,ch_=(p.chance||100)*(i>=0&&S.has(b+7)?1.15:1);
-   let d=p.dur;let du=(i>=0?R.dur[i]-1:R.pow&&0)+(i>=0&&S.has(b+8)?.15:0);for(const[,q]of ef)if(q.k==='ail_dur'&&q.state===p.state)du+=q.pct/100;if(p.state==='poison')d=Math.max(d,16);d*=1+du;
-   const iv=p.k==='imbue'?p.icd:ivl(T,o,ch.f),x=Math.min(1,ch_/100),m=d/iv,fl=Math.floor(m),fr=m-fl;let u=x>=1?Math.min(1,m):1-Math.pow(1-x,fl)*(1-fr*x);if(p.if)u*=cond(p.if,{});
-   (src[p.state]=src[p.state]||[]).push({p,u,pw:(i>=0?R.pow[i]:1)*(p.boss_pct?p.boss_pct/100:1)*(1+ef.reduce((a,[,q])=>a+(q.k==='ail_power'&&q.state===p.state?q.pct/100:0),0))})}}
- for(const s in src)up[s]=s==='chill'||s==='stagger'||s==='slow'||s==='stun'?0:1-src[s].reduce((a,x)=>a*(1-x.u),1);
- const mx=(s,k)=>src[s]?up[s]*src[s].reduce((a,x)=>Math.max(a,(x.p[k]||0)*x.pw),0):0;
+ EM=ch.em||{};MANY={};CHG=1/Math.max(1,(ch.refs||5)-1);const R=resonance(T,plan,ch.refs),up={},src={},dbl={},Z=()=>Array(12).fill(0),pre={};
+ // states: first those that need no other state, then those that do
+ const upd=()=>{for(const s in src)up[s]=s==='chill'||s==='stagger'||s==='slow'||s==='stun'?0:1-src[s].reduce((a,x)=>a*(1-x.u),1)},dep=p=>/stat|stacks/.test(p.if||'');
+ for(const late of[false,true]){for(const o in plan){const t=T[o];if(!t)continue;if(!late){const ef=[];for(const n of plan[o])for(const r of t.f[n]||[])ef.push([n,parse(r)]);pre[o]={S:new Set(plan[o]),ef}}const{S,ef}=pre[o];HI=volley(ef);const cdu=ef.reduce((a,[,q])=>a+(q.k==='cd'&&still(q)?q.pct*(q.if?cond(q.if,{}):1):0),0);
+  for(const[n,p]of ef)if((p.k==='ailment'||p.k==='imbue'||(p.k==='zone'&&p.state))&&dep(p)===late){const i=ST.indexOf(p.state),b=12+12*i,own=i>=0&&!buffs(T,o),ch_=(p.chance||100)*(own&&S.has(b+7)?1.15:1);   // in a buff tree these two nodes are buff duration and strength
+   let d=p.dur||3;let du=(i>=0?R.dur[i]-1:R.all/100)+(own&&S.has(b+8)?.15:0);for(const[,q]of ef)if(q.k==='ail_dur'&&q.state===p.state)du+=q.pct/100;if(p.state==='poison')d=Math.max(d,20);d*=1+du;
+   const iv=p.k==='imbue'?p.icd+.25:ivl(T,o,ch.f)*(1+cdu/100),x=Math.min(1,ch_/100),m=d/iv,fl=Math.floor(m),fr=m-fl;let u=x>=1?(p.state==='poison'&&!(p.stacks>1)&&m>1?d/((fl+1)*iv):Math.min(1,m)):1-Math.pow(1-x,fl)*(1-fr*x);if(p.if)u*=cond(p.if,up);
+   (src[p.state]=src[p.state]||[]).push({p,u,pw:((i>=0?R.pow[i]:1)+ef.reduce((a,[,q])=>a+(q.k==='ail_power'&&q.state===p.state?q.pct/100:0),0))*(p.boss_pct?p.boss_pct/100:1)});if(p.stacks>1&&u&&p.k!=='imbue')MANY[p.state]=Math.max(MANY[p.state]||5,...ef.filter(([,q])=>q.k==='stack'&&q.state===p.state).map(([,q])=>q.max))}}
+ upd()}
+ /* the strongest source counts, for the time that any source with this effect is on */
+ const mx=(s,k,ok)=>{let m=0,no=1;for(const x of src[s]||[])if(x.u&&x.p[k]&&(!ok||ok(x))){m=Math.max(m,x.p[k]*x.pw);no*=1-x.u}return m*(1-no)};
  const shock=C(mx('shock','taken'),0,15),curse=C(mx('curse','taken_skill'),0,15),weak=mx('weaken','def'),et=Z();
- for(const s of['wet','arcane'])for(let e=0;e<12;e++){let m=0;for(const x of src[s]||[]){const els=x.p.els?x.p.els.split('+'):s==='arcane'?['magic']:[];if(els.includes(EN[e]))m=Math.max(m,(x.p.taken||0)*x.pw)}et[e]+=Math.min(15,m*(up[s]||0))}
+ for(const s in src)if(s!=='shock'&&s!=='curse')for(let e=0;e<12;e++)et[e]+=Math.min(15,mx(s,'taken',x=>(x.p.els?x.p.els.split('+'):[EN[ST.indexOf(s)]]).includes(EN[e])));
  const shred=Z();for(const x of src.shred||[]){const e=EN.indexOf(x.p.el);if(e>=0)shred[e]=Math.max(shred[e],x.p.resist*x.pw*up.shred)}
  // buff trees: what they add to every hit, at most 12 % together
  const B=[];for(const o in plan)if(pre[o]&&buffs(T,o)&&plan[o].length>1){let sh=shares(plan[o],1);const{S,ef}=pre[o],el=Z();for(let e=0;e<12;e++){const b=12+12*e;el[e]=(S.has(b+2)?4:0)+(S.has(b+4)?4:0)+(S.has(b+5)?4:0)+(S.has(b+11)?6:0)}let ri=0;for(const[,p]of ef)if(p.k==='buff_eld')el[EN.indexOf(p.el)]+=p.pct;for(const n of plan[o])if(n>12&&n<157&&!(n%12))ri=25;
@@ -41,16 +47,20 @@ function evalPlan(T,plan,ch){
   const ex=Z();for(const[,p]of ef)if(p.k==='buff_share')ex[EN.indexOf(p.el)]+=p.pct;if(ex.some(x=>x)){const raw=Z();for(let e=0;e<12;e++){const b=12+12*e;raw[e]=(S.has(b+1)?6:0)+(S.has(b+10)?6:0)+ex[e]}const t=raw.reduce((a,x)=>a+x,0);sh=raw.map(x=>t>12?Math.round(x*12/t):x)}
   B.push({sh,el,ri})}
  if(B.length>1){const t=B.reduce((a,b)=>a+b.sh.reduce((x,y)=>x+y,0),0);if(t>12)for(const b of B)b.sh=b.sh.map(x=>x*12/t)}
+ /* Feather Walk also gives a bonus against monsters (about 14 % at a full level): its nodes make that larger */
+ let mon=0;if(pre[49]&&plan[49].length>1){const{S,ef}=pre[49],w=shares(plan[49],1);for(const[,p]of ef)if(p.k==='buff_power'||p.k==='buff_power_point'&&p.point==='ATTBONUS_MONSTER')mon+=p.pct;for(let e=0;e<12;e++)mon+=(S.has(20+12*e)?3:0)+(S.has(157+e)&&w[e]&&w[(e+1)%12]?2:0)}
  const out={},info={};let lead=0,lu=1;
  /* lead skill: most points, then V2 before base, then the higher grade; the grades of the other base skills make it stronger */
  const gr=o=>ch.gr?ch.gr[o]||3:+o===77||+o===78?4:3,ks=Object.keys(ch.K),bs=ks.filter(o=>T[o].r==='base');
  for(const o of[...ks.filter(o=>T[o].r==='v2'),...bs.slice().sort((a,b)=>gr(b)-gr(a))])if(plan[o]&&plan[o].length>lu){lu=plan[o].length;lead=+o}
+ /* crown stars: keystones of the other skills */
+ R.stars=Math.min(3,Object.keys(R.tr).filter(o=>+o!==lead&&R.tr[o].k>=0&&R.tier[R.tr[o].k]>0).length);
  const lpm=10*Math.min(12.5,bs.reduce((a,o)=>a+(+o===lead?0:gr(o)),0)),rk=bs.filter(o=>gr(o)>3).length>1?30:0;
- for(const o in ch.K){const main=+o,t=pre[o]||{S:new Set,ef:[]},S=t.S,act=S.size>1;let dmg=0,cd=0,cr=0,df=0,pf=0,pa=0,ud=0,cdw=0,cv0=-1;const el=Z(),ri=Z();let key=0;
+ for(const o in ch.K){const main=+o,t=pre[o]||{S:new Set,ef:[]},S=t.S,act=S.size>1;HI=volley(t.ef);let dmg=0,cd=0,cr=0,df=0,pf=0,pa=0,ud=0,cdw=0,cv0=-1;const el=Z(),ri=Z();let key=0;
   const sh=act?shares(plan[o],0):Z();
   for(const[,p]of t.ef){const c=p.if?cond(p.if,up):1;if(!c)continue;
-   switch(p.k){case'dmg':dmg+=p.pct*c;if(!p.if)ud+=p.pct;break;case'critdmg':cd+=p.pct*c;break;case'crit':cr+=p.pct*c;break;case'def_ignore':df+=p.pct*c;break;case'eld':el[EN.indexOf(p.el)]+=p.pct*c;break;case'resist_ignore':ri[EN.indexOf(p.el)]+=p.pct*c;break;case'cd':cdw+=p.pct;break;case'convert':cv0=EN.indexOf(p.el);break;case'share':sh[EN.indexOf(p.el)]+=p.pct*c;break;case'ramp':dmg+=Math.min(15,p.pct*p.max);break;
-    case'echo':case'burst':case'nova':pf+=p.pct/100*c;break;case'zone':pf+=p.pct/100*Math.max(1,Math.floor((p.dur||1)/(p.tick||1)))*c;break;case'ailment':if(p.pct&&p.r)pa+=Math.min(.3,p.pct/100*R.pow[11])*c;break}}
+   switch(p.k){case'dmg':{const x=still(p)?p.pct:C(p.pct,-30,30);dmg+=x*c;if(still(p))ud+=x*c;break}case'critdmg':cd+=p.pct*c;break;case'crit':cr+=p.pct*c;break;case'def_ignore':df+=p.pct*c;break;case'eld':el[EN.indexOf(p.el)]+=p.pct*c;break;case'resist_ignore':ri[EN.indexOf(p.el)]+=p.pct*c;break;case'cd':cdw+=p.pct*c;break;case'convert':cv0=EN.indexOf(p.el);break;case'share':sh[EN.indexOf(p.el)]+=p.pct*c;break;case'ramp':dmg+=Math.min(15,p.pct*p.max);break;
+    case'echo':case'burst':case'nova':pf+=p.pct/100*c*(HI>1&&!/hit_index/.test(p.if||'')?1/HI:1);break;case'zone':pf+=p.pct/100*Math.max(1,Math.floor((p.dur||1)/(p.tick||1)))*c;break;case'ailment':if(p.pct&&p.r)pa+=Math.min(.3,p.pct/100*R.pow[11])*c;break}}
   for(let e=0;e<12;e++){const b=12+12*e;el[e]+=(S.has(b+2)?4:0)+(S.has(b+4)?4:0)+(S.has(b+5)?4:0)+(S.has(b+11)?6:0);if(S.has(b+12))key=25;if(S.has(157+e)&&sh[e]&&sh[(e+1)%12]){dmg+=5;ud+=5}}
   const L=+o===lead;let pm=rk+(act&&L?lpm:0);
   pf=pf*(1+ud/100)+pa;dmg=Math.min(60,dmg);cd=C(cd,0,40);df=Math.min(30,df)+key+weak;
@@ -63,7 +73,7 @@ function evalPlan(T,plan,ch){
   for(let e=0;e<12;e++){if(sh[e])s+=sh[e]/100*(1+el[e]/100)*q(e,Math.min(35,key+ri[e])+ria+shred[e])*(1+et[e]/100);for(const b of B)if(b.sh[e])s+=b.sh[e]/100*(1+b.el[e]/100)*q(e,b.ri+ria+shred[e])*(1+et[e]/100)}
   if(cv0>=0)s+=(1+el[cv0]/100)*q(cv0,Math.min(35,key+ri[cv0])+ria+shred[cv0])*(1+et[cv0]/100)/q(0,0)-1;   // the hit itself counts as another element
   info[o]={cvs,fm,pf,cd,df,s,sh,el,dmg,et,ri};
-  for(const v in ch.K[o]){const k=ch.K[o][v];let nat=1;for(let e=0;e<12;e++)if(k.g[e]){const d=(R.pct[e]-ch.pct0[e])*10;nat+=k.g[e][0]*d+k.g[e][1]*d*d}nat=Math.max(.05,nat);
+  for(const v in ch.K[o]){const k=ch.K[o][v];let nat=1;for(let e=0;e<12;e++)if(k.g[e]){const d=(R.pct[e]-ch.pct0[e])*10;nat+=k.g[e][0]*d+k.g[e][1]*d*d}nat=Math.max(.05,cv0>=0?1:nat)*(1+.14*mon*(k.m||0));
    out[v]=k.v*(fm*(1+s)+pf)*(1+cd/100/k.c)*(1+.0058568*df)*nat/(+v===main?1+cdw/100:1)}}
  return{w:out,R,up,info,lead,total:Object.values(out).reduce((a,x)=>a+x,0),pre}}
 
@@ -77,9 +87,9 @@ function setup(T,x){const P=Array(12).fill(0);for(const p of x.build.points||[])
  for(const o in T)for(const n in T[o].f)for(const r of T[o].f[n])for(const m of r.matchAll(/emblem:([A-Z0-9_]+)/g)){const w=m[1].split('_EMBLEM_').pop().toLowerCase().split('_');if(worn.some(k=>w.length>1?low(k,3)===low(w,3):k[k.length-1]===w[0]))ch.em[m[1]]=1}
  const sh={},gw={};for(const s of x.skill_sheets||[])sh[s.skill_vnum]=s;for(const s of(x.stat_weights||{}).skills||[])gw[s.skill_vnum]=s;
  for(const o in plan){if(!T[o]||buffs(T,o))continue;const vs=[+o,...(T[o].m||[])].filter(v=>sh[v]&&sh[v].kind==='damage'&&sh[v].value_max>0);if(!vs.length||T[o].r==='extra')continue;ch.K[o]={};
-  for(const v of vs){const g=gw[v]&&gw[v].value>0?gw[v]:null;ch.K[o][v]={v:1,n:sh[v].skill_name,c:((sh[v].situational||[]).find(q=>q.step==='critical')||{factor:1}).factor,g:GK.map(k=>{const q=g&&g.gains[k];if(!q||q.length<2)return 0;const a=q[0]/10/g.value,b=q[1]/100/g.value,B=(b-a)/90;return[a-10*B,B]})}}}
+  for(const v of vs){const g=gw[v]&&gw[v].value>0?gw[v]:null;ch.K[o][v]={v:1,n:sh[v].skill_name,c:((sh[v].situational||[]).find(q=>q.step==='critical')||{factor:1}).factor,m:((sh[v].scales||[]).find(q=>q.stat==='att_bonus')||{gain:0}).gain/10/sh[v].value_max,g:GK.map(k=>{const q=g&&g.gains[k];if(!q||q.length<2)return 0;const a=q[0]/10/g.value,b=q[1]/100/g.value,B=(b-a)/90;return[a-10*B,B]})}}}
  /* the Black Magic Sura keeps the value of its comparison with the program */
- const cs=(x.build.points||[]).find(p=>p.point===21);if(cs&&!T[77])ch.f=110.5/(100+Math.max(0,cs.value));
+ const cs=(x.build.points||[]).find(p=>p.point===21);if(cs&&!T[77])ch.f=.95*Math.floor(1e4/Math.max(100,cs.value))/100;
  ch.refs=Math.max(4,Object.keys(plan).filter(o=>T[o]&&T[o].r==='base').length);
  ch.pct0=resonance(T,plan,ch.refs).pct;const w=evalPlan(T,plan,ch).w;
  for(const o in ch.K)for(const v in ch.K[o])ch.K[o][v].v=sh[v].value_max/w[v];
@@ -222,7 +232,7 @@ const drawAtlas=(()=>{
     return`<p class="sub" style="margin-top:12px">Element points of all trees together (buffs do not count); levels at ${R.th.join(", ")}.</p><p class="sub">${R.tier.filter(t=>t).length} elements have a level: +${R.poly} % to every element. ${R.stars} of 3 crown stars from keystones.${e&&e.lead?` <span>Lead skill (most points): ${esc(NM.get(e.lead))}.</span>`:""}</p><div class="atr">`+
       R.sum.map((n,e)=>[n,e]).sort((a,b)=>b[0]-a[0]).map(([n,e])=>{const t=R.tier[e],nx=R.th[t];return`<div style="--e:${EL[e][1]};--p:${Math.min(100,n/R.th[3]*100)}%"><b>${EL[e][0]}</b><span>${n}</span><i></i><small class="muted">${t?"Level "+LV[t-1]:"No level"}${nx?` · ${nx-n} to ${LV[t]}`:""} · ${EL[e][0]} damage +${+R.pct[e].toFixed(1)} %</small></div>`}).join("")+`</div>`;
   }
-  const rough=v=>gOf(v)==="sura2"?"":'<p class="sub">The formula was compared with a damage program for the Black Magic Sura only. For this class the numbers are an estimate by the same rules.</p>';
+  const rough=v=>["sura2","ninja2"].includes(gOf(v))?"":'<p class="sub">The formula was compared with a damage program for the Black Magic Sura and the Archery Ninja only. For this class the numbers are an estimate by the same rules.</p>';
   /* the damage of every skill: as exported, with these trees */
   function dmgHtml(){
     const v=V0(),e=calc(v);if(!e)return'<p class="sub" style="margin-top:12px">Load a character export to see the damage of its skills.</p>';
