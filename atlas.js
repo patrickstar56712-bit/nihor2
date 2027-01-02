@@ -1,50 +1,58 @@
 "use strict";
 /* Skill Atlas: the damage of every skill for a set of trees (one boss, per hit), read from the node effects and the resonance.
-   Checked against the Path of Jinteia program: 380 random plans, at most 0.2 % off. */
+   Checked against the Path of Jinteia program for the Black Magic Sura: 380 random plans, at most 0.2 % off. The other classes use the same rules, not compared yet. */
 (function(G){
 const EN=['phys','burn','earth','poison','water','ice','thunder','holy','soul','shadow','curse','magic'],ST=['bleed','burn','stagger','poison','wet','chill','shock','judged','mark','blind','curse','arcane'];
 const BASE=[.94,.94,.94,.94,.9,.9,.9,.94,.94,.94,.9,.9],RES=[.48,.48,.48,.5175,.48,.48,.48,.48,.46,.46,.4822,.4843];
-const MEM={76:[192],77:[214],78:[194],80:[196],81:[190]},IVL={77:2.052,76:1.197,80:2.052,81:4.104,78:1,79:.5};
-const COND={boss:1,nonboss:0,not_aggro:0,charged:.25,main_target:1,stealth:0};
+/* T[owner] = {r: base|buff|extra|v2, f: {node: effects}, i: cooldown in seconds, m: the emblem skills that share the tree} */
+const buffs=(T,o)=>!!T[o]&&T[o].r==='buff',ivl=(T,o,f)=>buffs(T,o)?.5:T[o].i?T[o].i*(f||.171):1;   // seconds between two hits; f: how much the casting speed shortens the cooldown
+const COND={boss:1,nonboss:0,not_aggro:0,charged:.25,main_target:1,stealth:0,single:1,in_zone:1,weapon:1,buff:1,part:.5};
+let EM={};   // the emblems the character wears
 const C=(a,b,c)=>Math.max(b,Math.min(c,a));
 function cond(s,up){return s.split('+').reduce((p,x)=>{let n=x[0]==='!';if(n)x=x.slice(1);const a=x.split(':');let v;
- switch(a[0]){case'state':v=up[a[1]]||0;break;case'hp_below':v=a[1]/100;break;case'hp_above':v=1-a[1]/100;break;case'nth':case'nth_cast':v=1/a[1];break;case'dist_lt':v=+a[1]>3?1:0;break;case'dist_gt':case'hits_ge':v=0;break;default:v=COND[a[0]]||0}
+ switch(a[0]){case'state':v=up[a[1]]||0;break;case'hp_below':v=a[1]/100;break;case'hp_above':v=1-a[1]/100;break;case'nth':case'nth_cast':case'hit_index':case'nth_tick':v=1/a[1];break;case'stacks':case'stacks_max':v=up[a[1]]||0;break;case'emblem':v=EM[a[1]]?1:0;break;case'dist_lt':v=+a[1]>3?1:0;break;case'dist_gt':case'hits_ge':v=0;break;default:v=COND[a[0]]||0}
  return p*(n?1-v:v)},1)}
 const PC={};function parse(r){if(PC[r])return PC[r];const i=r.indexOf(':'),o={k:i<0?r:r.slice(0,i)};if(i>0)for(const q of r.slice(i+1).split(',')){const j=q.indexOf('=');o[q.slice(0,j)]=isNaN(q.slice(j+1))?q.slice(j+1):+q.slice(j+1)}return PC[r]=o}
 function shares(nodes,buff){const S=new Set(nodes),w=[],u=buff?6:15,cap=12;let t=0;for(let e=0;e<12;e++){const b=12+12*e;w[e]=(S.has(b+1)?1:0)+(S.has(b+10)?1:0);t+=w[e]*u}return w.map(x=>t>cap?Math.round(x*u*cap/t):x*u)}
 const roleOf=(T,o)=>T[o]&&T[o].r;
 function resonance(T,plan,refs){const sum=Array(12).fill(0);let stars=0;const tr={};let ref=refs||0;
- for(const o in plan){if(+o===79)continue;const c=Array(12).fill(0);let k=-1;for(const n of plan[o]){if(n>156){if(n<167){c[n-157]++;c[n-156]++}}else if(n>12){const e=(n-13)/12|0,f=(n-13)%12;c[e]+=f===9?3:1;if(f===11){c[e]+=5;k=e}}}
+ for(const o in plan){if(buffs(T,o))continue;const c=Array(12).fill(0);let k=-1;for(const n of plan[o]){if(n>156){if(n<167){c[n-157]++;c[n-156]++}}else if(n>12){const e=(n-13)/12|0,f=(n-13)%12;c[e]+=f===9?3:1;if(f===11){c[e]+=5;k=e}}}
   for(let e=0;e<12;e++){sum[e]+=c[e]}tr[o]={c,k}}
  const f=(ref||5)/4,th=[20,40,60,85].map(x=>Math.floor(x*f)),tier=sum.map(x=>th.filter(t=>x>=t).length),pc=tier.filter(t=>t>0).length,poly=pc>=5?6:pc>=4?5:pc>=3?3:0;
  for(const o in tr)if(tr[o].k>=0&&tier[tr[o].k]>0)stars++;stars=Math.min(3,stars);
  const all=pc>=4?10:0;
  return{sum,th,tier,poly,stars,tr,pct:sum.map((x,e)=>Math.min(12,poly+(tier[e]?4:0)+Math.max(0,Math.min(x,Math.floor(120*f))-th[3])*.1)),pow:tier.map(t=>t>=2?1.15:1),dur:tier.map(t=>1+(t>=2?.15:0)+all/100)}}
 function evalPlan(T,plan,ch){
- const R=resonance(T,plan,ch.refs),up={},src={},dbl={},Z=()=>Array(12).fill(0),pre={};
+ EM=ch.em||{};const R=resonance(T,plan,ch.refs),up={},src={},dbl={},Z=()=>Array(12).fill(0),pre={};
  // states
  for(const o in plan){const S=new Set(plan[o]),t=T[o];if(!t)continue;const ef=[];for(const n of plan[o])for(const r of t.f[n]||[])ef.push([n,parse(r)]);pre[o]={S,ef};
   for(const[n,p]of ef)if(p.k==='ailment'||p.k==='imbue'||(p.k==='zone'&&p.state)){const i=ST.indexOf(p.state),b=12+12*i,ch_=(p.chance||100)*(i>=0&&S.has(b+7)?1.15:1);
    let d=p.dur;let du=(i>=0?R.dur[i]-1:R.pow&&0)+(i>=0&&S.has(b+8)?.15:0);for(const[,q]of ef)if(q.k==='ail_dur'&&q.state===p.state)du+=q.pct/100;if(p.state==='poison')d=Math.max(d,16);d*=1+du;
-   const iv=p.k==='imbue'?p.icd:(IVL[o]||1),x=Math.min(1,ch_/100),m=d/iv,fl=Math.floor(m),fr=m-fl;let u=x>=1?Math.min(1,m):1-Math.pow(1-x,fl)*(1-fr*x);if(p.if)u*=cond(p.if,{});
+   const iv=p.k==='imbue'?p.icd:ivl(T,o,ch.f),x=Math.min(1,ch_/100),m=d/iv,fl=Math.floor(m),fr=m-fl;let u=x>=1?Math.min(1,m):1-Math.pow(1-x,fl)*(1-fr*x);if(p.if)u*=cond(p.if,{});
    (src[p.state]=src[p.state]||[]).push({p,u,pw:(i>=0?R.pow[i]:1)*(p.boss_pct?p.boss_pct/100:1)*(1+ef.reduce((a,[,q])=>a+(q.k==='ail_power'&&q.state===p.state?q.pct/100:0),0))})}}
  for(const s in src)up[s]=s==='chill'||s==='stagger'||s==='slow'||s==='stun'?0:1-src[s].reduce((a,x)=>a*(1-x.u),1);
  const mx=(s,k)=>src[s]?up[s]*src[s].reduce((a,x)=>Math.max(a,(x.p[k]||0)*x.pw),0):0;
  const shock=C(mx('shock','taken'),0,15),curse=C(mx('curse','taken_skill'),0,15),weak=mx('weaken','def'),et=Z();
  for(const s of['wet','arcane'])for(let e=0;e<12;e++){let m=0;for(const x of src[s]||[]){const els=x.p.els?x.p.els.split('+'):s==='arcane'?['magic']:[];if(els.includes(EN[e]))m=Math.max(m,(x.p.taken||0)*x.pw)}et[e]+=Math.min(15,m*(up[s]||0))}
  const shred=Z();for(const x of src.shred||[]){const e=EN.indexOf(x.p.el);if(e>=0)shred[e]=Math.max(shred[e],x.p.resist*x.pw*up.shred)}
- // buff tree
- let B=null;if(plan[79]&&plan[79].length>1){const sh=shares(plan[79],1),{S,ef}=pre[79],el=Z();for(let e=0;e<12;e++){const b=12+12*e;el[e]=(S.has(b+2)?4:0)+(S.has(b+4)?4:0)+(S.has(b+5)?4:0)+(S.has(b+11)?6:0)}let ri=0;for(const[,p]of ef)if(p.k==='buff_eld')el[EN.indexOf(p.el)]+=p.pct;for(const n of plan[79])if(n>12&&n<157&&!(n%12))ri=25;B={sh,el,ri};
+ // buff trees: what they add to every hit, at most 12 % together
+ const B=[];for(const o in plan)if(pre[o]&&buffs(T,o)&&plan[o].length>1){let sh=shares(plan[o],1);const{S,ef}=pre[o],el=Z();for(let e=0;e<12;e++){const b=12+12*e;el[e]=(S.has(b+2)?4:0)+(S.has(b+4)?4:0)+(S.has(b+5)?4:0)+(S.has(b+11)?6:0)}let ri=0;for(const[,p]of ef)if(p.k==='buff_eld')el[EN.indexOf(p.el)]+=p.pct;for(const n of plan[o])if(n>12&&n<157&&!(n%12))ri=25;
   // extra buff shares
-  const ex=Z();for(const[,p]of ef)if(p.k==='buff_share')ex[EN.indexOf(p.el)]+=p.pct;if(ex.some(x=>x)){const raw=Z();for(let e=0;e<12;e++){const b=12+12*e;raw[e]=(S.has(b+1)?6:0)+(S.has(b+10)?6:0)+ex[e]}const t=raw.reduce((a,x)=>a+x,0);B.sh=raw.map(x=>t>12?Math.round(x*12/t):x)}}
- const out={},info={};let lead=0,lu=1;for(const o of[322,323,77,78,76,80,81].filter(o=>ch.K[o]))if(plan[o]&&plan[o].length>lu){lu=plan[o].length;lead=+o}
- for(const o in ch.K){const main=+o,t=pre[o]||{S:new Set,ef:[]},S=t.S,act=S.size>1;let dmg=0,cd=0,cr=0,df=0,pf=0,pa=0,ud=0,cdw=0;const el=Z(),ri=Z();let key=0;
+  const ex=Z();for(const[,p]of ef)if(p.k==='buff_share')ex[EN.indexOf(p.el)]+=p.pct;if(ex.some(x=>x)){const raw=Z();for(let e=0;e<12;e++){const b=12+12*e;raw[e]=(S.has(b+1)?6:0)+(S.has(b+10)?6:0)+ex[e]}const t=raw.reduce((a,x)=>a+x,0);sh=raw.map(x=>t>12?Math.round(x*12/t):x)}
+  B.push({sh,el,ri})}
+ if(B.length>1){const t=B.reduce((a,b)=>a+b.sh.reduce((x,y)=>x+y,0),0);if(t>12)for(const b of B)b.sh=b.sh.map(x=>x*12/t)}
+ const out={},info={};let lead=0,lu=1;
+ /* lead skill: most points, then V2 before base, then the higher grade; the grades of the other base skills make it stronger */
+ const gr=o=>ch.gr?ch.gr[o]||3:+o===77||+o===78?4:3,ks=Object.keys(ch.K),bs=ks.filter(o=>T[o].r==='base');
+ for(const o of[...ks.filter(o=>T[o].r==='v2'),...bs.slice().sort((a,b)=>gr(b)-gr(a))])if(plan[o]&&plan[o].length>lu){lu=plan[o].length;lead=+o}
+ const lpm=10*Math.min(12.5,bs.reduce((a,o)=>a+(+o===lead?0:gr(o)),0)),rk=bs.filter(o=>gr(o)>3).length>1?30:0;
+ for(const o in ch.K){const main=+o,t=pre[o]||{S:new Set,ef:[]},S=t.S,act=S.size>1;let dmg=0,cd=0,cr=0,df=0,pf=0,pa=0,ud=0,cdw=0,cv0=-1;const el=Z(),ri=Z();let key=0;
   const sh=act?shares(plan[o],0):Z();
   for(const[,p]of t.ef){const c=p.if?cond(p.if,up):1;if(!c)continue;
-   switch(p.k){case'dmg':dmg+=p.pct*c;if(!p.if)ud+=p.pct;break;case'critdmg':cd+=p.pct*c;break;case'crit':cr+=p.pct*c;break;case'def_ignore':df+=p.pct*c;break;case'eld':el[EN.indexOf(p.el)]+=p.pct*c;break;case'resist_ignore':ri[EN.indexOf(p.el)]+=p.pct*c;break;case'cd':cdw+=p.pct;break;case'ramp':dmg+=Math.min(15,p.pct*p.max);break;
+   switch(p.k){case'dmg':dmg+=p.pct*c;if(!p.if)ud+=p.pct;break;case'critdmg':cd+=p.pct*c;break;case'crit':cr+=p.pct*c;break;case'def_ignore':df+=p.pct*c;break;case'eld':el[EN.indexOf(p.el)]+=p.pct*c;break;case'resist_ignore':ri[EN.indexOf(p.el)]+=p.pct*c;break;case'cd':cdw+=p.pct;break;case'convert':cv0=EN.indexOf(p.el);break;case'share':sh[EN.indexOf(p.el)]+=p.pct*c;break;case'ramp':dmg+=Math.min(15,p.pct*p.max);break;
     case'echo':case'burst':case'nova':pf+=p.pct/100*c;break;case'zone':pf+=p.pct/100*Math.max(1,Math.floor((p.dur||1)/(p.tick||1)))*c;break;case'ailment':if(p.pct&&p.r)pa+=Math.min(.3,p.pct/100*R.pow[11])*c;break}}
   for(let e=0;e<12;e++){const b=12+12*e;el[e]+=(S.has(b+2)?4:0)+(S.has(b+4)?4:0)+(S.has(b+5)?4:0)+(S.has(b+11)?6:0);if(S.has(b+12))key=25;if(S.has(157+e)&&sh[e]&&sh[(e+1)%12]){dmg+=5;ud+=5}}
-  const L=+o===lead,rk=30;let pm=rk+(act&&L?ch.lpm||125:0);
+  const L=+o===lead;let pm=rk+(act&&L?lpm:0);
   pf=pf*(1+ud/100)+pa;dmg=Math.min(60,dmg);cd=C(cd,0,40);df=Math.min(30,df)+key+weak;
   const ria=L?3*R.stars:0;
   const fm=(1+dmg/100+(ch.base||0)+pm/1000)*(1+shock/100)*(1+curse/100);
@@ -52,20 +60,26 @@ function evalPlan(T,plan,ch){
   let s=0;const q=(e,r)=>{const a=BASE[e]+((ch.pts[e]||0)+10*R.pct[e])/1000;return a<=1?a:1+(a-1)*(1-RES[e]*(1-Math.min(100,r)/100))};
   let cv=0,cvs=0;const cmax=2;for(let e=0;e<12&&cv<cmax;e++)if(R.tier[e]>=3&&!sh[e]){cv++;cvs+=.06*(q(e,Math.min(35,key+ri[e])+ria+shred[e])*(1+et[e]/100)-1)}
   s+=cvs;
-  for(let e=0;e<12;e++){if(sh[e])s+=sh[e]/100*(1+el[e]/100)*q(e,Math.min(35,key+ri[e])+ria+shred[e])*(1+et[e]/100);if(B&&B.sh[e])s+=B.sh[e]/100*(1+B.el[e]/100)*q(e,B.ri+ria+shred[e])*(1+et[e]/100)}
+  for(let e=0;e<12;e++){if(sh[e])s+=sh[e]/100*(1+el[e]/100)*q(e,Math.min(35,key+ri[e])+ria+shred[e])*(1+et[e]/100);for(const b of B)if(b.sh[e])s+=b.sh[e]/100*(1+b.el[e]/100)*q(e,b.ri+ria+shred[e])*(1+et[e]/100)}
+  if(cv0>=0)s+=(1+el[cv0]/100)*q(cv0,Math.min(35,key+ri[cv0])+ria+shred[cv0])*(1+et[cv0]/100)/q(0,0)-1;   // the hit itself counts as another element
   info[o]={cvs,fm,pf,cd,df,s,sh,el,dmg,et,ri};
   for(const v in ch.K[o]){const k=ch.K[o][v];let nat=1;for(let e=0;e<12;e++)if(k.g[e]){const d=(R.pct[e]-ch.pct0[e])*10;nat+=k.g[e][0]*d+k.g[e][1]*d*d}nat=Math.max(.05,nat);
    out[v]=k.v*(fm*(1+s)+pf)*(1+cd/100/k.c)*(1+.0058568*df)*nat/(+v===main?1+cdw/100:1)}}
- return{w:out,R,up,info,buf:B,lead,total:Object.values(out).reduce((a,x)=>a+x,0),pre}}
+ return{w:out,R,up,info,lead,total:Object.values(out).reduce((a,x)=>a+x,0),pre}}
 
 /* everything the formula needs, read from a character export */
 const GK=['physical_damage','burn_damage','earth_damage','poison_damage','water_damage','ice_damage','thunder_damage','light_damage','soul_damage','shadow_damage','curse_damage','magic_power'],PI=[685,532,681,372,680,679,491,684,683,682,417,508];
 function setup(T,x){const P=Array(12).fill(0);for(const p of x.build.points||[]){const i=PI.indexOf(p.point);if(i>=0)P[i]=p.value}
  const plan={};for(const t of x.build.skill_atlas||[])plan[t.owner]=t.nodes.slice();
- const ch={K:{},pts:P,pct0:Array(12).fill(0),refs:0,plan,pv:{}};
+ const ch={K:{},pts:P,pct0:Array(12).fill(0),refs:0,plan,pv:{},gr:{},em:{}};for(const t of x.build.skill_atlas||[])ch.gr[t.owner]=Math.max(1,Math.floor((+t.points||30)/10));
+ /* worn emblems: the names in the effects (ARCHER_CHAIN_EMBLEM_MASTER_OF_CHAINS) against the item names, by the first letters of each word */
+ const worn=(x.build.equipment||[]).filter(e=>e.item_type==='EMBLEM').map(e=>String(e.item_name||'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w)),low=(a,n)=>a.map(w=>w.slice(0,n)).join(' ');
+ for(const o in T)for(const n in T[o].f)for(const r of T[o].f[n])for(const m of r.matchAll(/emblem:([A-Z0-9_]+)/g)){const w=m[1].split('_EMBLEM_').pop().toLowerCase().split('_');if(worn.some(k=>w.length>1?low(k,3)===low(w,3):k[k.length-1]===w[0]))ch.em[m[1]]=1}
  const sh={},gw={};for(const s of x.skill_sheets||[])sh[s.skill_vnum]=s;for(const s of(x.stat_weights||{}).skills||[])gw[s.skill_vnum]=s;
- for(const o in plan){if(+o===79)continue;const vs=[+o,...(MEM[o]||[])].filter(v=>sh[v]&&sh[v].kind==='damage'&&sh[v].value_max>0);if(!vs.length||T[o].r==='extra')continue;ch.K[o]={};
+ for(const o in plan){if(!T[o]||buffs(T,o))continue;const vs=[+o,...(T[o].m||[])].filter(v=>sh[v]&&sh[v].kind==='damage'&&sh[v].value_max>0);if(!vs.length||T[o].r==='extra')continue;ch.K[o]={};
   for(const v of vs){const g=gw[v]&&gw[v].value>0?gw[v]:null;ch.K[o][v]={v:1,n:sh[v].skill_name,c:((sh[v].situational||[]).find(q=>q.step==='critical')||{factor:1}).factor,g:GK.map(k=>{const q=g&&g.gains[k];if(!q||q.length<2)return 0;const a=q[0]/10/g.value,b=q[1]/100/g.value,B=(b-a)/90;return[a-10*B,B]})}}}
+ /* the Black Magic Sura keeps the value of its comparison with the program */
+ const cs=(x.build.points||[]).find(p=>p.point===21);if(cs&&!T[77])ch.f=110.5/(100+Math.max(0,cs.value));
  ch.refs=Math.max(4,Object.keys(plan).filter(o=>T[o]&&T[o].r==='base').length);
  ch.pct0=resonance(T,plan,ch.refs).pct;const w=evalPlan(T,plan,ch).w;
  for(const o in ch.K)for(const v in ch.K[o])ch.K[o][v].v=sh[v].value_max/w[v];
@@ -101,14 +115,27 @@ function best(T,L,plan,pts,ch,o){o=o||{};const sd=o.seed||Date.now()%1e6,n=o.n||
   return{p:did/A,done:false,plan:top.plan}}}}
 G.AtlasEng={setup,best,search,evalPlan,resonance,cond,parse,shares,EN,ST}})(typeof window!=='undefined'?window:globalThis);
 
-/* ---------- Skill Atlas: a planner for the 12 atlas trees (Tools > Skill Atlas; loaded by atlasPage() in index.html, uses its helpers) ----------
+/* ---------- Skill Atlas: a planner for the atlas trees of every class (Tools > Skill Atlas; loaded by atlasPage() in index.html, uses its helpers) ----------
    Nodes: 0 the core, 1-12 the ring (one per element, clockwise from the top), then 12 per element: 1 2 the way in, 3 the gate, 4 5 6 the left side,
    7 8 9 the right side, 10 the consecration, 11 the last step, 12 the keystone; 157-168 the bridges between two neighbours.
    The links were worked out from the allocations in the character exports. */
 const drawAtlas=(()=>{
   const EL=[["Physical","#c9ced8"],["Burn","#f0793a"],["Earth","#c79a5c"],["Poison","#86cf4a"],["Water","#4f97ee"],["Ice","#8fd3ea"],["Thunder","#ecca3e"],["Holy","#efe0a0"],["Soul","#3fcfa6"],["Shadow","#8d8cf0"],["Curse","#b072ee"],["Magic","#ec6ccb"]];
-  const SK=[["Skills",[[76,"Dark Strike"],[77,"Flame Strike"],[78,"Flame Spirit"],[80,"Spirit Strike"],[81,"Dark Orb"]]],["Buffs",[[79,"Dark Protection"]]],["V2 Skills",[[322,"Shadow Host"],[323,"Damnation"]]],["Extra Skills",[[253,"Supernova"],[254,"Mini Supernova"],[255,"Dark Aura"],[271,"Black Flame"]]]];
-  const ALL=SK.flatMap(x=>x[1]),NM=new Map(ALL),PT=40,PMAX=168;
+  /* the classes: [name, base skills, buffs, V2 skills, extra skills]; the effects of their nodes are in atlas/<class>.json */
+  const GR={
+    warrior1:["Body Warrior",{1:"Three-Way Cut",2:"Sword Spin",5:"Dash"},{3:"Berserk",4:"Aura of the Sword"},{320:"Earth Breaker",321:"World Breaker",334:"Tidal Palm",335:"Tsunami"},{}],
+    warrior2:["Mental Warrior",{16:"Spirit Slash",17:"Bash",18:"Stump",20:"Sword Strike"},{19:"Strong Body"},{305:"Heaven Sword",306:"Heaven Blade",316:"Thunder Spear",317:"Thunder Judgement"},{243:"Thorns"}],
+    sura1:["Weaponry Sura",{61:"Finger Strike",62:"Dragon Swirl",66:"Dispel"},{63:"Enchanted Blade",64:"Fear",65:"Enchanted Armour"},{311:"Soul Harvest",312:"Soul Rupture",313:"Soul Scythe",324:"Void Rift",325:"Shattered Space"},{250:"Dark Curse"}],
+    sura2:["Black Magic Sura",{76:"Dark Strike",77:"Flame Strike",78:"Flame Spirit",80:"Spirit Strike",81:"Dark Orb"},{79:"Dark Protection"},{322:"Shadow Host",323:"Damnation"},{253:"Supernova",254:"Mini Supernova",255:"Dark Aura",271:"Black Flame"}],
+    ninja1:["Blade Ninja",{31:"Ambush",32:"Fast Attack",33:"Rolling Dagger",35:"Poisonous Cloud"},{34:"Stealth"},{307:"Shadow Cut",308:"Shadow Execution",314:"Shuriken Storm",315:"Thousand Blades"},{247:"Poison",270:"Bleeding",300:"Poison Dart"}],
+    ninja2:["Archery Ninja",{46:"Repetitive Shot",47:"Arrow Shower",48:"Fire Arrow",50:"Poison Arrow"},{49:"Feather Walk"},{318:"Lightning Arrow",319:"Zeus Arrow",332:"Poison Fog",333:"Rot Gas Ignition"},{245:"Burn",248:"Rain of Arrows",249:"Poison Explosion"}],
+    shaman1:["Dragon Shaman",{91:"Flying Talisman",92:"Shooting Dragon",93:"Dragon's Roar"},{94:"Blessing",95:"Reflect",96:"Dragon's Aid"},{309:"Sky Dragon",310:"Dragon's Wrath",326:"Fire Lotus",327:"Nirvana"},{246:"Burning Crater",252:"Starfall"}],
+    shaman2:["Healing Shaman",{106:"Lightning Throw",107:"Summon Lightning",108:"Lightning Claw"},{109:"Cure",110:"Swiftness",111:"Attack Up"},{302:"Ball Lightning Spark",303:"Ball Lightning Chain",304:"Ball Lightning Arc",328:"Frost Bloom",329:"Ice Tomb"},{244:"Thunder Curse"}]};
+  const SK={};for(const g in GR)SK[g]=["Skills","Buffs","V2 Skills","Extra Skills"].map((n,i)=>[n,Object.entries(GR[g][i+1]).map(([k,x])=>[+k,x])]).filter(x=>x[1].length);
+  const gOf=v=>GR[v.g]?v.g:"sura2",all=v=>SK[gOf(v)].flatMap(x=>x[1]),NM=new Map(Object.values(SK).flat().flatMap(x=>x[1])),buff=k=>Object.values(GR).some(x=>x[2][k]);
+  /* the class of an export: by its job and skill group, else by the skills it has damage for */
+  const clsOf=j=>{const g=["warrior","ninja","sura","shaman"][j.build.job]+j.build.skill_group,n=x=>(j.skill_sheets||[]).filter(s=>NM.has(s.skill_vnum)&&all({g:x}).some(([k])=>k===s.skill_vnum)).length;return GR[g]?g:Object.keys(GR).sort((a,b)=>n(b)-n(a))[0]};
+  const PT=40,PMAX=168;
   const id=(e,o)=>12+12*e+o,br=e=>157+e,adj=Array.from({length:169},()=>[]),ED=[],P=[[0,0]];
   const ln=(a,b)=>{adj[a].push(b);adj[b].push(a);ED.push([a,b])};
   const at=(e,x,r)=>{const t=e*Math.PI/6,c=Math.cos(t),s=Math.sin(t);return[x*c+r*s,x*s-r*c]};   // x sideways, r outwards
@@ -124,7 +151,7 @@ const drawAtlas=(()=>{
   const isK=n=>n>12&&n<157&&(n-12)%12===0;
   const clean=a=>{const s=new Set(Array.isArray(a)?a.filter(n=>Number.isInteger(n)&&n>0&&n<169):[]);s.add(0);return s};
   const linked=s=>{const g=new Set([0]),q=[0];while(q.length)for(const y of adj[q.pop()])if(s.has(y)&&!g.has(y)){g.add(y);q.push(y)}return g};
-  /* the characters: {n: name, t: {skill: [nodes]}, p: {skill: points}, c: numbers of the export, l: trees to keep, x: skills that do not count, q: wanted keystones, b: 1 = trees of the search} */
+  /* the characters: {n: name, g: class, t: {skill: [nodes]}, p: {skill: points}, c: numbers of the export, l: trees to keep, x: skills that do not count, q: wanted keystones, b: 1 = trees of the search} */
   const fresh=n=>({n,t:{},p:{}}),own=()=>fresh(T_("Own plan")),used=v=>Object.values(v.t||{}).some(a=>a.length>1);
   let D=ld("cpAtlas",null),cur=76,tab="b",pv=null,vb=[-720,-690,1440,1380],cfgO=false;
   if(!D||!Array.isArray(D.v)||!D.v.length)D={v:[own()],i:0};
@@ -139,16 +166,17 @@ const drawAtlas=(()=>{
   const V0=()=>D.v[D.i]||D.v[D.i=0],save=()=>{if(!sv("cpAtlas",D))say("Could not save: this browser's storage is full.",1)};
   const say=(t,err)=>{$("atMsg").textContent=t;$("atMsg").className=err?"err":"muted"};
   const tree=k=>clean(V0().t[k]),pts=k=>V0().p[k]??PT;
-  /* node effects and texts (atlas.json) and the formula (above); v.c = the numbers of the loaded character */
-  let A=null,run=null;
+  /* node effects and texts of the class shown (atlas/<class>.json) and the formula (above); v.c = the numbers of the loaded character */
+  const AS={},LD={};let A=null,run=null;
+  const use=()=>A=AS[gOf(V0())]||null;
   const ST=["bleeding","burning","stagger","poison","wet","chill","shock","judged","mark","blind","curse","arcane seal"],LV=["I","II","III","IV"];
   const big=v=>v>=1e9?(v/1e9).toFixed(2)+" B":v>=1e6?(v/1e6).toFixed(1)+" M":v>=1e3?(v/1e3).toFixed(1)+" K":String(Math.round(v));
   const pc=x=>(x>=0?"+":"−")+Math.abs(x*100).toFixed(Math.abs(x)<.0995?2:1)+" %";
-  const planOf=v=>{const q={};for(const [k] of ALL)q[k]=[...clean(v.t[k])];return q};
+  const planOf=v=>{const q={};for(const [k] of all(v))q[k]=[...clean(v.t[k])];return q};
   const sum=(v,w)=>{let t=0;for(const k in v.c.K)for(const x in v.c.K[k])if(!(v.x&&v.x[x]))t+=w[x];return t};
-  const calc=(v,q)=>A&&v.c?AtlasEng.evalPlan(A.T,q||planOf(v),v.c):null;
+  const calc=(v,q)=>AS[gOf(v)]&&v.c?AtlasEng.evalPlan(AS[gOf(v)].T,q||planOf(v),v.c):null;
   const text=(k,n)=>{
-    const d=kind(n),b=k===79,x=A&&A.X[k]&&A.X[k][n],e=d.e===undefined?"":EL[d.e][0],s=d.e===undefined?"":ST[d.e];
+    const d=kind(n),b=buff(k),x=A&&A.X[k]&&A.X[k][n],e=d.e===undefined?"":EL[d.e][0],s=d.e===undefined?"":ST[d.e];
     if(n===0)return["The skill itself","Always taken.",""];
     if(x)return x;
     if(d.t==="Bridge")return[`Fusion ${e} × ${EL[d.e2][0]}`,`+${b?2:5} % ${b?"buff power":"skill damage"} while the ${e} and ${EL[d.e2][0]} shares are both active`,""];
@@ -190,25 +218,26 @@ const drawAtlas=(()=>{
   /* element points of all trees together and what the levels give */
   function resoHtml(){
     if(!A)return'<p class="sub" style="margin-top:12px">Loading…</p>';
-    const v=V0(),R=AtlasEng.resonance(A.T,planOf(v),v.c?v.c.refs:5),e=calc(v);
-    return`<p class="sub" style="margin-top:12px">Element points of all trees together (Dark Protection does not count); levels at ${R.th.join(", ")}.</p><p class="sub">${R.tier.filter(t=>t).length} elements have a level: +${R.poly} % to every element. ${R.stars} of 3 crown stars from keystones.${e&&e.lead?` <span>Lead skill (most points): ${esc(NM.get(e.lead))}.</span>`:""}</p><div class="atr">`+
+    const v=V0(),R=AtlasEng.resonance(A.T,planOf(v),v.c?v.c.refs:Math.max(4,Object.keys(GR[gOf(v)][1]).length)),e=calc(v);
+    return`<p class="sub" style="margin-top:12px">Element points of all trees together (buffs do not count); levels at ${R.th.join(", ")}.</p><p class="sub">${R.tier.filter(t=>t).length} elements have a level: +${R.poly} % to every element. ${R.stars} of 3 crown stars from keystones.${e&&e.lead?` <span>Lead skill (most points): ${esc(NM.get(e.lead))}.</span>`:""}</p><div class="atr">`+
       R.sum.map((n,e)=>[n,e]).sort((a,b)=>b[0]-a[0]).map(([n,e])=>{const t=R.tier[e],nx=R.th[t];return`<div style="--e:${EL[e][1]};--p:${Math.min(100,n/R.th[3]*100)}%"><b>${EL[e][0]}</b><span>${n}</span><i></i><small class="muted">${t?"Level "+LV[t-1]:"No level"}${nx?` · ${nx-n} to ${LV[t]}`:""} · ${EL[e][0]} damage +${+R.pct[e].toFixed(1)} %</small></div>`}).join("")+`</div>`;
   }
+  const rough=v=>gOf(v)==="sura2"?"":'<p class="sub">The formula was compared with a damage program for the Black Magic Sura only. For this class the numbers are an estimate by the same rules.</p>';
   /* the damage of every skill: as exported, with these trees */
   function dmgHtml(){
     const v=V0(),e=calc(v);if(!e)return'<p class="sub" style="margin-top:12px">Load a character export to see the damage of its skills.</p>';
-    const b=calc(v,v.c.plan),rows=[];for(const k in v.c.K)for(const x in v.c.K[k])rows.push([x,v.c.K[k][x].n||NM.get(+k),b.w[x],e.w[x]]);rows.sort((p,q)=>q[3]-p[3]);
+    const b=calc(v,v.c.plan),ex=Object.values(GR[gOf(v)][4]),rows=[];for(const k in v.c.K)for(const x in v.c.K[k])rows.push([x,v.c.K[k][x].n||NM.get(+k),b.w[x],e.w[x]]);rows.sort((p,q)=>q[3]-p[3]);
     return`<p class="sub" style="margin-top:12px">Damage of one hit on a boss, one target. It is not damage per second: how often you cast a skill is only counted where a node changes its cooldown. Untick a skill and it no longer counts for the total and for the search.</p><div style="overflow-x:auto"><table class="atd"><tr><th></th><th>Skill</th><th>As exported</th><th>These trees</th><th>Change</th></tr>`+
-      rows.map(([x,n,p,q])=>`<tr${v.x&&v.x[x]?' class="off"':""}><td><input type="checkbox" data-x="${x}" aria-label="Count ${esc(n)}"${v.x&&v.x[x]?"":" checked"}></td><td>${esc(n)}</td><td>${big(p)}</td><td>${big(q)}</td><td class="${q>=p?"up":"dn"}">${pc(q/p-1)}</td></tr>`).join("")+`</table></div><p class="sub">The own damage of Supernova, Mini Supernova, Dark Aura and Black Flame is not in this table: their trees count here through states and resonance, and the search gives their own damage nodes only a small weight.</p>`;
+      rows.map(([x,n,p,q])=>`<tr${v.x&&v.x[x]?' class="off"':""}><td><input type="checkbox" data-x="${x}" aria-label="Count ${esc(n)}"${v.x&&v.x[x]?"":" checked"}></td><td>${esc(n)}</td><td>${big(p)}</td><td>${big(q)}</td><td class="${q>=p?"up":"dn"}">${pc(q/p-1)}</td></tr>`).join("")+`</table></div>${ex.length?`<p class="sub">Not in this table: the own damage of ${ex.map(esc).join(", ")}. These trees count here through states and resonance, and the search gives their own damage nodes only a small weight.</p>`:""}${rough(v)}`;
   }
   const mineT=(v,k)=>[...linked(clean(v.c.plan[k]))].sort((a,b)=>a-b);   // a tree as it is in the export
   function bar(){
     const v=V0(),e=calc(v),el=$("atBar"),has=!run&&cfgLines(v).length,cfg=has?`<button data-b="cfg" aria-expanded="${cfgO}">Game preset (.cfg)</button>`:"";
     $("atCfg").hidden=!has||!cfgO;
-    $("atWhoB").innerHTML=D.v.length>1?`<select id="atWho" class="atn" aria-label="Character"${run?" disabled":""}>${D.v.map((x,i)=>`<option value="${i}"${i===D.i?" selected":""}>${esc(x.n)}</option>`).join("")}</select><button data-b="del" title="Remove this character" aria-label="Remove this character"${run?" disabled":""}>×</button>`:"";
-    if(!v.c||!e){el.innerHTML=`<span class="muted">${v.c?"Loading the node effects…":"Load a character export to see damage values and to search for its best trees."}</span><div class="ata">${cfg}</div>`;return}
+    $("atWhoB").innerHTML=D.v.length>1?`<select id="atWho" class="atn" aria-label="Character"${run?" disabled":""}>${D.v.map((x,i)=>`<option value="${i}"${i===D.i?" selected":""}>${esc(x.n)} · ${esc(T_(GR[gOf(x)][0]))}</option>`).join("")}</select><button data-b="del" title="Remove this character" aria-label="Remove this character"${run?" disabled":""}>×</button>`:"";
+    if(!v.c||!e){el.innerHTML=`<span class="muted">${v.c?"Loading the node effects…":"Load a character export to see damage values and to search for its best trees."}</span><div class="ata">${v.c?"":`<select id="atCls" aria-label="Class">${Object.keys(GR).map(g=>`<option value="${g}"${g===gOf(v)?" selected":""}>${GR[g][0]}</option>`).join("")}</select>`}${cfg}</div>`;return}
     const now=sum(v,e.w),was=sum(v,calc(v,v.c.plan).w),c=now/was-1,same=Object.keys(v.c.plan).every(k=>String([...clean(v.t[k])].sort((a,b)=>a-b))===String(mineT(v,k)));
-    el.innerHTML=`<div><b>${big(now)}</b><small>all skills, one hit each</small></div><div><b class="${c>=0?"up":"dn"}">${pc(c)}</b><small>against the export (${big(was)})</small></div>`+
+    el.innerHTML=`<div><b>${big(now)}</b><small>all skills, one hit each</small></div><div><b>${GR[gOf(v)][0]}</b><small>class</small></div><div><b class="${c>=0?"up":"dn"}">${pc(c)}</b><small>against the export (${big(was)})</small></div>`+
       (tab==="s"&&!run?`<label class="muted"><input type="checkbox" id="atKeep"${v.l&&v.l[cur]?" checked":""}> <span>Do not change ${esc(NM.get(cur))}</span></label>`:"")+`<div class="ata">`+
       (run?`<span class="muted"><span>Searching…</span> <span id="atPr">0 %</span>${queue.length?`<span> · ${queue.length} more to go</span>`:""}</span><button data-b="stop">Stop and keep it</button>`:`<button class="go" data-b="best">${v.b?"Search again":"Find the best trees"}</button>${same?"":`<button data-b="mine">Back to my trees</button>`}`)+`${cfg}</div>`;
   }
@@ -218,22 +247,22 @@ const drawAtlas=(()=>{
   const ownOf=(v,q,k)=>AtlasEng.evalPlan(A.T,q,{...v.c,K:{[k]:{[k]:{v:1,c:5,g:Array(12).fill(0)}}}}).w[k];   // an extra skill's own damage, as a factor
   function bestHtml(){
     const v=V0(),e=calc(v);
-    if(!v.c)return'<div class="ate"><b>Load a character export</b><p class="muted">The search for the trees with the most damage starts by itself. It takes about half a minute for each character.</p><p class="muted">Only the Black Magic Sura works for now. The export is a file like character_2027….json in the "exports" folder of the game.</p></div>';
+    if(!v.c)return'<div class="ate"><b>Load a character export</b><p class="muted">The search for the trees with the most damage starts by itself. It takes about half a minute for each character.</p><p class="muted">Every class works. The export is a file like character_2027….json in the "exports" folder of the game.</p></div>';
     if(!e)return'<p class="sub" style="margin-top:12px">Loading…</p>';
     const q=planOf(v),b=calc(v,v.c.plan),keep=v.l||{},want=v.q||{};
-    return`<div class="atc">`+ALL.filter(([k])=>v.c.plan[k]).map(([k,n])=>{
+    return`<div class="atc">`+all(v).filter(([k])=>v.c.plan[k]).map(([k,n])=>{
       const a=new Set(v.c.plan[k]),t=new Set(q[k]),add=[...t].filter(x=>!a.has(x)).length,key=[...t].find(isK),K=v.c.K[k];
       let g="",c=0;
       if(K){let x=0,y=0;for(const i in K){x+=b.w[i];y+=e.w[i]}c=y/x-1;g=`${pc(c)}<small>${big(x)} → ${big(y)}</small>`}
-      else if(k!==79){c=ownOf(v,q,k)/ownOf(v,v.c.plan,k)-1;g=`${pc(c)}<small>own damage, not in the total</small>`}
+      else if(!buff(k)){c=ownOf(v,q,k)/ownOf(v,v.c.plan,k)-1;g=`${pc(c)}<small>own damage, not in the total</small>`}
       else g="<small>buff for all skills</small>";
       return`<div class="atk"${key?` style="--e:${EL[kind(key).e][1]}"`:""}><h3>${esc(n)}</h3><div class="${g[0]==="<"?"":c>=0?"up":"dn"}">${g}</div><p>${key?`<i></i>${esc(text(k,key)[0])} (${EL[kind(key).e][0]})`:"No keystone"}<br><span class="muted">${t.size-1} points · ${add?add+" new node"+(add===1?"":"s"):"same as now"}</span>${key?`<small class="atn">${esc(text(k,key)[1])}${text(k,key)[2]?` · <em>${esc(text(k,key)[2])}</em>`:""}</small>`:""}</p><select data-ks="${k}" aria-label="Keystone of ${esc(n)}"><option value="">Keystone: the best one</option>${EL.map(([m],i)=>{const x=id(i,12);return`<option value="${x}"${want[k]===x?" selected":""}${keyNo(k,x)?" disabled":""}>${esc(text(k,x)[0])} (${m})</option>`}).join("")}</select><button data-open="${k}">Show tree</button><label><input type="checkbox" data-keep="${k}"${keep[k]?" checked":""}${run?" disabled":""}> Keep mine</label></div>`}).join("")+
-      `</div><p class="sub">The total is one hit of every skill on one boss; it does not know how often you cast. Skills that are unticked under Damage do not count. Tick "Keep mine" for a tree you do not want changed, then search again. Pick a keystone and the trees are fitted to it. The next exports you load keep the same choices.</p>`;
+      `</div><p class="sub">The total is one hit of every skill on one boss; it does not know how often you cast. Skills that are unticked under Damage do not count. Tick "Keep mine" for a tree you do not want changed, then search again. Pick a keystone and the trees are fitted to it. The next exports you load keep the same choices.</p>${rough(v)}`;
   }
   /* the preset file of the game, configs/skill_atlas_presets.cfg: "skill TAB preset name TAB taken nodes" on each line, the core not listed.
      A file of the player is read and written byte by byte, so names in any encoding stay as they are. */
   const cfgName=v=>v.b?"BEST":"PLAN";
-  const cfgLines=v=>ALL.map(([k])=>[k,[...linked(clean(v.t[k]))].filter(n=>n).sort((a,b)=>a-b)]).filter(x=>x[1].length).map(([k,a])=>`${k}\t${cfgName(v)}\t${a.join(",")}`);
+  const cfgLines=v=>all(v).map(([k])=>[k,[...linked(clean(v.t[k]))].filter(n=>n).sort((a,b)=>a-b)]).filter(x=>x[1].length).map(([k,a])=>`${k}\t${cfgName(v)}\t${a.join(",")}`);
   function cfgSave(old){
     const v=V0(),mine=cfgLines(v),has=new Set(mine.map(l=>l.slice(0,l.lastIndexOf("\t")))),l=[...old.filter(x=>!has.has(x.slice(0,x.lastIndexOf("\t")))),...mine];
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([Uint8Array.from(l.join("\r\n")+"\r\n",c=>c.charCodeAt(0))],{type:"application/octet-stream"}));a.download="skill_atlas_presets.cfg";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3);
@@ -251,7 +280,7 @@ const drawAtlas=(()=>{
   let queue=[];   // loaded characters still to be searched
   const next=()=>{const v=queue.shift();if(!v)return;const i=D.v.indexOf(v);if(i<0)return next();D.i=i;find()};
   function find(){
-    const v=V0(),p={};for(const [k] of ALL)p[k]=pts(k);
+    const v=V0(),p={};use();for(const [k] of all(v))p[k]=pts(k);
     const was=sum(v,calc(v).w),s=AtlasEng.best(A.T,adj,planOf(v),p,v.c,{lock:v.l||{},skip:v.x||{},key:v.q||{}});
     const fix=Object.entries(v.q||{}).some(([k,n])=>n&&v.t[k]&&!v.t[k].includes(n)&&!keyNo(+k,n));   // a wanted keystone is not there yet: the new trees count even with less damage
     const me=run={stop:false};say("");draw();
@@ -264,15 +293,14 @@ const drawAtlas=(()=>{
     if(!$("atSvg").childElementCount){build();view()}
     $("atTab").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===tab)));
     $("atSk").hidden=$("atHow").hidden=tab!=="s";$("atRes").hidden=tab==="s";
-    if(!A&&!load.on){load.on=true;load()}
+    const g=gOf(V0());use();if(!all(V0()).some(x=>x[0]===cur))cur=all(V0())[0][0];if(!A&&!LD[g])load(g).then(ok=>ok&&draw());
     bar();
-    $("atList").innerHTML=SK.map(([g,l])=>`<h2>${g}</h2>`+l.map(([k,n])=>{const u=tree(k).size-1,p=pts(k);return`<button data-k="${k}" aria-pressed="${k===cur}">${esc(n)}<small>${u}/${p}</small><i style="--p:${p?Math.min(100,u/p*100):0}%"></i></button>`}).join("")).join("");
+    $("atList").innerHTML=SK[g].map(([g,l])=>`<h2>${g}</h2>`+l.map(([k,n])=>{const u=tree(k).size-1,p=pts(k);return`<button data-k="${k}" aria-pressed="${k===cur}">${esc(n)}<small>${u}/${p}</small><i style="--p:${p?Math.min(100,u/p*100):0}%"></i></button>`}).join("")).join("");
     if(tab!=="s")$("atRes").innerHTML=tab==="b"?bestHtml():tab==="r"?resoHtml():dmgHtml();
     paint();
   }
-  async function load(){
-    try{const r=await fetch("/atlas.json".slice(HIST?0:1));if(!r.ok)throw 0;A=await r.json();draw()}catch(e){load.on=false;say("Could not load the node effects. Open the page again.",1)}
-  }
+  /* the effects of a class, loaded once; false when that did not work */
+  const load=g=>LD[g]??=fetch((HIST?"/":"")+"atlas/"+g+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{AS[g]=d;return true}).catch(()=>{delete LD[g];say("Could not load the node effects. Open the page again.",1);return false});
   const tipOff=()=>{$("atTip").hidden=true;if(pv){pv=null;paint()}};
   function tip(n,ev){
     const d=kind(n),p=plan(n),t=$("atTip"),m=$("atMap").getBoundingClientRect();pv=p;paint();
@@ -317,8 +345,15 @@ const drawAtlas=(()=>{
     else if(b==="cfg"){cfgO=!cfgO;bar()}
     else if(b==="mine"&&!run){const v=V0();for(const k in v.c.plan)v.t[k]=mineT(v,k);delete v.b;delete v.q;save();pv=null;say("These are the trees of your export.");draw()}
     else if(b==="del"&&!run){D.v.splice(D.i,1);D.i=Math.max(0,D.i-1);save();pv=null;say("");draw()}};
-  $("atBar").onchange=$("atWhoB").onchange=e=>{if(e.target.id==="atWho"&&!run){D.i=+e.target.value;save();pv=null;say("");draw();return}
+  $("atBar").onchange=$("atWhoB").onchange=e=>{if(e.target.id==="atCls"&&!run){V0().g=e.target.value;save();pv=null;say("");draw();return}
+    if(e.target.id==="atWho"&&!run){D.i=+e.target.value;save();pv=null;say("");draw();return}
     if(e.target.id==="atKeep"&&!run){(V0().l??={})[cur]=e.target.checked;save()}};
+  /* back to the empty page: every character, tree and choice is gone */
+  $("atReset").onclick=()=>{
+    if((D.v.length>1||D.v[0].c||used(D.v[0]))&&!confirm(T_("Reset the Skill Atlas? All loaded characters, trees and choices are removed.")))return;
+    if(run)run.drop=true;run=null;queue=[];try{localStorage.removeItem("cpAtlas")}catch(e){}
+    D={v:[own()],i:0,one:1};cur=76;tab="b";pv=null;cfgO=false;vb=[-720,-690,1440,1380];view();tipOff();say("The Skill Atlas was reset.");draw();
+  };
   $("atRes").onclick=e=>{const k=e.target.dataset.open;if(k){cur=+k;tab="s";draw()}};
   $("atRes").onchange=e=>{
     const k=e.target.dataset.keep;
@@ -329,18 +364,19 @@ const drawAtlas=(()=>{
   /* character exports of the game: the atlas of each becomes a character here, with the few numbers the formula needs; nothing is sent */
   $("atFile").onchange=async()=>{
     const fs=[...$("atFile").files];$("atFile").value="";if(!fs.length||run)return;
-    let ok=0,bad=[];const got=[],old=[V0(),...D.v.slice().reverse()].find(v=>v.c);if(!A)await load();
+    let ok=0,bad=[];const got=[],old=[V0(),...D.v.slice().reverse()].find(v=>v.c);
     for(const fl of fs){
       let a,j;try{j=JSON.parse(await fl.text());a=j.build.skill_atlas}catch(e){}
       if(!Array.isArray(a)||!a.length){bad.push(fl.name+": "+T_("no skill atlas in it"));continue}
       const m=/(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)/.exec(fl.name),v=fresh(T_("Character")+" "+(m?`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`:String(j.exported_at||"").slice(0,10)));let n=0;
+      const g=v.g=clsOf(j),ks=new Set(all(v).map(x=>x[0]));
       for(const t of a){
-        if(!NM.has(t.owner))continue;
-        const g=linked(clean(t.nodes));n++;
-        v.t[t.owner]=[...g].sort((x,y)=>x-y);v.p[t.owner]=Math.max(g.size-1,Math.min(PMAX,Math.round(+t.points)||PT));
+        if(!ks.has(t.owner))continue;
+        const w=linked(clean(t.nodes));n++;
+        v.t[t.owner]=[...w].sort((x,y)=>x-y);v.p[t.owner]=Math.max(w.size-1,Math.min(PMAX,Math.round(+t.points)||PT));
       }
-      if(!n){bad.push(fl.name+": "+T_("only the Black Magic Sura works for now"));continue}
-      if(A)try{j.build.skill_atlas=a.filter(t=>NM.has(t.owner));const c=AtlasEng.setup(A.T,j);if(Object.keys(c.K).length){v.c=c;if(old){v.l={...old.l};v.x={...old.x};v.q={...old.q}}got.push(v)}}catch(e){}
+      if(!n){bad.push(fl.name+": "+T_("no skill atlas in it"));continue}
+      if(await load(g))try{j.build.skill_atlas=a.filter(t=>ks.has(t.owner));const c=AtlasEng.setup(AS[g].T,j);if(Object.keys(c.K).length){v.c=c;if(old){v.l={...old.l};v.x={...old.x};v.q={...old.q}}got.push(v)}}catch(e){}
       const i=D.v.findIndex(x=>x.n===v.n||!x.c&&!used(x));   // the same export again, or the empty first plan: replaced
       if(i<0)D.v.push(v);else D.v[i]=v;D.i=D.v.indexOf(v);ok++;
     }
