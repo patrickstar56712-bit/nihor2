@@ -143,6 +143,8 @@ const drawAtlas=(()=>{
     shaman2:["Healing Shaman",{106:"Lightning Throw",107:"Summon Lightning",108:"Lightning Claw"},{109:"Cure",110:"Swiftness",111:"Attack Up"},{302:"Ball Lightning Spark",303:"Ball Lightning Chain",304:"Ball Lightning Arc",328:"Frost Bloom",329:"Ice Tomb"},{244:"Thunder Curse"}]};
   const SK={};for(const g in GR)SK[g]=["Skills","Buffs","V2 Skills","Extra Skills"].map((n,i)=>[n,Object.entries(GR[g][i+1]).map(([k,x])=>[+k,x])]).filter(x=>x[1].length);
   const gOf=v=>GR[v.g]?v.g:"sura2",all=v=>SK[gOf(v)].flatMap(x=>x[1]),NM=new Map(Object.values(SK).flat().flatMap(x=>x[1])),buff=k=>Object.values(GR).some(x=>x[2][k]);
+  /* the picture of a skill: its skill book; three have a book with another name */
+  const BK={254:"supernova",271:"darkflame",252:"meteorshower"},pic=k=>{const g=Object.values(GR).find(x=>x.slice(1).some(y=>y[k])),b=g[1][k]||g[2][k];return`<img class="atI" src="png/${BK[k]||NM.get(+k).toLowerCase().replace(/[^a-z0-9]/g,"")+(b?"skillbook":"")}gp.webp" alt="" width="28" height="28" onerror="this.remove()">`};
   /* the class of an export: by its job and skill group, else by the skills it has damage for */
   const clsOf=j=>{const g=["warrior","ninja","sura","shaman"][j.build.job]+j.build.skill_group,n=x=>(j.skill_sheets||[]).filter(s=>NM.has(s.skill_vnum)&&all({g:x}).some(([k])=>k===s.skill_vnum)).length;return GR[g]?g:Object.keys(GR).sort((a,b)=>n(b)-n(a))[0]};
   const PT=40,PMAX=168;
@@ -236,9 +238,9 @@ const drawAtlas=(()=>{
   /* the damage of every skill: as exported, with these trees */
   function dmgHtml(){
     const v=V0(),e=calc(v);if(!e)return'<p class="sub" style="margin-top:12px">Load a character export to see the damage of its skills.</p>';
-    const b=calc(v,v.c.plan),ex=Object.values(GR[gOf(v)][4]),rows=[];for(const k in v.c.K)for(const x in v.c.K[k])rows.push([x,v.c.K[k][x].n||NM.get(+k),b.w[x],e.w[x]]);rows.sort((p,q)=>q[3]-p[3]);
+    const b=calc(v,v.c.plan),ex=Object.values(GR[gOf(v)][4]),rows=[];for(const k in v.c.K)for(const x in v.c.K[k])rows.push([x,v.c.K[k][x].n||NM.get(+k),b.w[x],e.w[x],k]);rows.sort((p,q)=>q[3]-p[3]);
     return`<p class="sub" style="margin-top:12px">Damage of one hit on a boss, one target. It is not damage per second: how often you cast a skill is only counted where a node changes its cooldown. Untick a skill and it no longer counts for the total and for the search.</p><div style="overflow-x:auto"><table class="atd"><tr><th></th><th>Skill</th><th>As exported</th><th>These trees</th><th>Change</th></tr>`+
-      rows.map(([x,n,p,q])=>`<tr${v.x&&v.x[x]?' class="off"':""}><td><input type="checkbox" data-x="${x}" aria-label="Count ${esc(n)}"${v.x&&v.x[x]?"":" checked"}></td><td>${esc(n)}</td><td>${big(p)}</td><td>${big(q)}</td><td class="${q>=p?"up":"dn"}">${pc(q/p-1)}</td></tr>`).join("")+`</table></div>${ex.length?`<p class="sub">Not in this table: the own damage of ${ex.map(esc).join(", ")}. These trees count here through states and resonance, and the search gives their own damage nodes only a small weight.</p>`:""}${rough(v)}`;
+      rows.map(([x,n,p,q,k])=>`<tr${v.x&&v.x[x]?' class="off"':""}><td><input type="checkbox" data-x="${x}" aria-label="Count ${esc(n)}"${v.x&&v.x[x]?"":" checked"}></td><td>${pic(k)}<span>${esc(n)}</span></td><td>${big(p)}</td><td>${big(q)}</td><td class="${q>=p?"up":"dn"}">${pc(q/p-1)}</td></tr>`).join("")+`</table></div>${ex.length?`<p class="sub">Not in this table: the own damage of ${ex.map(esc).join(", ")}. These trees count here through states and resonance, and the search gives their own damage nodes only a small weight.</p>`:""}${rough(v)}`;
   }
   const mineT=(v,k)=>[...linked(clean(v.c.plan[k]))].sort((a,b)=>a-b);   // a tree as it is in the export
   function bar(){
@@ -266,7 +268,7 @@ const drawAtlas=(()=>{
       if(K){let x=0,y=0;for(const i in K){x+=b.w[i];y+=e.w[i]}c=y/x-1;g=`${pc(c)}<small>${big(x)} → ${big(y)}</small>`}
       else if(!buff(k)){c=ownOf(v,q,k)/ownOf(v,v.c.plan,k)-1;g=`${pc(c)}<small>own damage, not in the total</small>`}
       else g="<small>buff for all skills</small>";
-      return`<div class="atk"${key?` style="--e:${EL[kind(key).e][1]}"`:""}><h3>${esc(n)}</h3><div class="${g[0]==="<"?"":c>=0?"up":"dn"}">${g}</div><p>${key?`<i></i>${esc(text(k,key)[0])} (${EL[kind(key).e][0]})`:"No keystone"}<br><span class="muted">${t.size-1} points · ${add?add+" new node"+(add===1?"":"s"):"same as now"}</span>${key?`<small class="atn">${esc(text(k,key)[1])}${text(k,key)[2]?` · <em>${esc(text(k,key)[2])}</em>`:""}</small>`:""}</p><select data-ks="${k}" aria-label="Keystone of ${esc(n)}"><option value="">Keystone: the best one</option>${EL.map(([m],i)=>{const x=id(i,12);return`<option value="${x}"${want[k]===x?" selected":""}${keyNo(k,x)?" disabled":""}>${esc(text(k,x)[0])} (${m})</option>`}).join("")}</select><button data-open="${k}">Show tree</button><label><input type="checkbox" data-keep="${k}"${keep[k]?" checked":""}${run?" disabled":""}> Keep mine</label></div>`}).join("")+
+      return`<div class="atk"${key?` style="--e:${EL[kind(key).e][1]}"`:""}><h3>${pic(k)}<span>${esc(n)}</span></h3><div class="${g[0]==="<"?"":c>=0?"up":"dn"}">${g}</div><p>${key?`<i></i>${esc(text(k,key)[0])} (${EL[kind(key).e][0]})`:"No keystone"}<br><span class="muted">${t.size-1} points · ${add?add+" new node"+(add===1?"":"s"):"same as now"}</span>${key?`<small class="atn">${esc(text(k,key)[1])}${text(k,key)[2]?` · <em>${esc(text(k,key)[2])}</em>`:""}</small>`:""}</p><select data-ks="${k}" aria-label="Keystone of ${esc(n)}"><option value="">Keystone: the best one</option>${EL.map(([m],i)=>{const x=id(i,12);return`<option value="${x}"${want[k]===x?" selected":""}${keyNo(k,x)?" disabled":""}>${esc(text(k,x)[0])} (${m})</option>`}).join("")}</select><button data-open="${k}">Show tree</button><label><input type="checkbox" data-keep="${k}"${keep[k]?" checked":""}${run?" disabled":""}> Keep mine</label></div>`}).join("")+
       `</div><p class="sub">The total is one hit of every skill on one boss; it does not know how often you cast. Skills that are unticked under Damage do not count. Tick "Keep mine" for a tree you do not want changed, then search again. Pick a keystone and the trees are fitted to it. The next exports you load keep the same choices.</p>${rough(v)}`;
   }
   /* the preset file of the game, configs/skill_atlas_presets.cfg: "skill TAB preset name TAB taken nodes" on each line, the core not listed.
@@ -305,7 +307,7 @@ const drawAtlas=(()=>{
     $("atSk").hidden=$("atHow").hidden=tab!=="s";$("atRes").hidden=tab==="s";
     const g=gOf(V0());use();if(!all(V0()).some(x=>x[0]===cur))cur=all(V0())[0][0];if(!A&&!LD[g])load(g).then(ok=>ok&&draw());
     bar();
-    $("atList").innerHTML=SK[g].map(([g,l])=>`<h2>${g}</h2>`+l.map(([k,n])=>{const u=tree(k).size-1,p=pts(k);return`<button data-k="${k}" aria-pressed="${k===cur}">${esc(n)}<small>${u}/${p}</small><i style="--p:${p?Math.min(100,u/p*100):0}%"></i></button>`}).join("")).join("");
+    $("atList").innerHTML=SK[g].map(([g,l])=>`<h2>${g}</h2>`+l.map(([k,n])=>{const u=tree(k).size-1,p=pts(k);return`<button data-k="${k}" aria-pressed="${k===cur}">${pic(k)}<span>${esc(n)}</span><small>${u}/${p}</small><i style="--p:${p?Math.min(100,u/p*100):0}%"></i></button>`}).join("")).join("");
     if(tab!=="s")$("atRes").innerHTML=tab==="b"?bestHtml():tab==="r"?resoHtml():dmgHtml();
     paint();
   }
