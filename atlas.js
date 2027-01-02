@@ -143,8 +143,8 @@ const drawAtlas=(()=>{
     shaman2:["Healing Shaman",{106:"Lightning Throw",107:"Summon Lightning",108:"Lightning Claw"},{109:"Cure",110:"Swiftness",111:"Attack Up"},{302:"Ball Lightning Spark",303:"Ball Lightning Chain",304:"Ball Lightning Arc",328:"Frost Bloom",329:"Ice Tomb"},{244:"Thunder Curse"}]};
   const SK={};for(const g in GR)SK[g]=["Skills","Buffs","V2 Skills","Extra Skills"].map((n,i)=>[n,Object.entries(GR[g][i+1]).map(([k,x])=>[+k,x])]).filter(x=>x[1].length);
   const gOf=v=>GR[v.g]?v.g:"sura2",all=v=>SK[gOf(v)].flatMap(x=>x[1]),NM=new Map(Object.values(SK).flat().flatMap(x=>x[1])),buff=k=>Object.values(GR).some(x=>x[2][k]);
-  /* the picture of a skill: its skill book; Mini Supernova, Starfall and Black Flame have the icon of the skill */
-  const pic=k=>{const g=Object.values(GR).find(x=>x.slice(1).some(y=>y[k])),b=g[1][k]||g[2][k];return`<img class="atI" src="png/${NM.get(+k).toLowerCase().replace(/[^a-z0-9]/g,"")+(b?"skillbook":"")}gp.webp" alt="" width="28" height="28" onerror="this.remove()">`};
+  /* the icon of a skill in the game */
+  const pic=k=>`<img class="atI" src="png/skills/${k}.webp" alt="" width="28" height="28" onerror="this.remove()">`;
   /* the class of an export: by its job and skill group, else by the skills it has damage for */
   const clsOf=j=>{const g=["warrior","ninja","sura","shaman"][j.build.job]+j.build.skill_group,n=x=>(j.skill_sheets||[]).filter(s=>NM.has(s.skill_vnum)&&all({g:x}).some(([k])=>k===s.skill_vnum)).length;return GR[g]?g:Object.keys(GR).sort((a,b)=>n(b)-n(a))[0]};
   const PT=40,PMAX=168;
